@@ -2244,7 +2244,10 @@ export class GameUI {
         return;
       }
       if (this.pauseOpen) {
+        // Consume the event so the Game's keyboard source cannot toggle the
+        // pause a second time in the same key press.
         event.preventDefault();
+        event.stopImmediatePropagation();
         this.resumeGame();
         return;
       }

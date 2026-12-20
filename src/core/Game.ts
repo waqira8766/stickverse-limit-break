@@ -137,7 +137,7 @@ export class Game {
   private smaa!: SMAAEffect;
   private previewSims: [FighterSim, FighterSim] | null = null;
   private previewDefs: [FighterDefinition, FighterDefinition] | null = null;
-  private previewIds: [string, string] = ['goku', 'vegeta'];
+  private previewIds: [string, string] = ['goku', 'naruto'];
   private showMode: 'roster' | 'duel' | 'none' = 'duel';
   private ragdolls: RagdollHandle[] = [];
   private matchStats: MatchStats = emptyStats();
@@ -444,7 +444,9 @@ export class Game {
         castShadows: this.quality.shadowMap > 0,
         onKO: (v, sim) => this.spawnRagdoll(v, sim),
       });
-      view.setVisible(this.showMode !== 'none');
+      // A UI may set showcase mode to 'none' while the async match load is
+      // still in flight; battle rigs must still be visible when created.
+      view.setVisible(this.mode === 'battle' || this.showMode !== 'none');
       return view;
     };
     this.views = [make(a, 0), make(b, 1)];

@@ -113,7 +113,7 @@ export async function gotoTitle(page: Page): Promise<void> {
 
 /** Boot into the default auto-started CPU match (goku vs vegeta). */
 export async function gotoBattle(page: Page, timeout?: number): Promise<void> {
-  await gotoGame(page, CHEAP_RENDER, timeout);
+  await gotoGame(page, `autostart=1&${CHEAP_RENDER}`, timeout);
 }
 
 export async function uiMounted(page: Page): Promise<boolean> {
