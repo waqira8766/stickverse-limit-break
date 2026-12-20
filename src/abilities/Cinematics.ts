@@ -218,8 +218,13 @@ function buildGeneratedScript(definition: FighterDefinition): UltimateScript {
   const accent = definition.style.accent;
   const duration = ultimate?.duration ?? 540;
   const total = Math.round(definition.stats.maxHealth * (ultimate?.damageMultiplier ?? 0.36));
-  const early = Math.round((total * 0.3) / 5);
-  const final = total - early * 5;
+  // Split the damage budget evenly across the barrage (one shared rounding
+  // step) so the finisher keeps its authored share. Rounding each flinch down
+  // and folding the remainder into the final hit made slow pacing rounds swing
+  // the finish damage by ~2x between fighters.
+  const earlyTicks = [125, 155, 185, 215, 245];
+  const earlyCombined = Math.round(total * 0.3);
+  const final = total - earlyCombined;
   const finalTick = Math.round(duration * 0.64);
   const baseCamera = chooseCamera(kind);
   const seed = hashString(id);
@@ -318,17 +323,22 @@ function buildGeneratedScript(definition: FighterDefinition): UltimateScript {
       defenderClip: 'launched',
     },
   ];
-  const hitTicks = [125, 155, 185, 215, 245].map((t) => Math.round(t * beatScale));
-  const perHit = Math.max(1, Math.round(early / hitTicks.length));
+  const hitTicks = earlyTicks.map((t) => Math.round(t * beatScale));
   const hits: CinematicHit[] = [
-    ...hitTicks.map((tick, index) => ({
-      tick,
-      damage: index === hitTicks.length - 1 ? Math.max(1, early - perHit * (hitTicks.length - 1)) : perHit,
-      flinch: index >= 3 ? 'hitHeavy' : 'hitLight',
-      vfx: 'ultimate_hit',
-      scale: index >= 3 ? 1.2 : 1,
-      shake: index >= 3 ? 0.5 : 0.4,
-    })),
+    ...hitTicks.map((tick, index) => {
+      // Spread the shared early budget with running remainders so the five
+      // flinches always sum to `earlyCombined`.
+      const before = Math.round((earlyCombined * index) / hitTicks.length);
+      const after = Math.round((earlyCombined * (index + 1)) / hitTicks.length);
+      return {
+        tick,
+        damage: Math.max(1, after - before),
+        flinch: index >= 3 ? 'hitHeavy' : 'hitLight',
+        vfx: 'ultimate_hit',
+        scale: index >= 3 ? 1.2 : 1,
+        shake: index >= 3 ? 0.5 : 0.4,
+      };
+    }),
     { tick: finalTick, damage: final, flinch: 'launched', vfx: 'ultimate_finish', scale: 2.4, shake: 1.3, final: true },
   ];
   return {
@@ -421,6 +431,12 @@ export class CinematicDirector {
       this.applyHit(battle, this.script.hits[this.hitIndex], attacker, defender);
       this.hitIndex++;
     }
+    // A pacing round can land an early flinch that drops the defender before
+    // the finisher. Hold the KO until the final hit so the ultimate always
+    // resolves its scripted finish instead of falling back to a plain KO.
+    if (defender.health <= 0 && this.hitIndex < this.script.hits.length && defender.state !== 'ko') {
+      defender.health = 1;
+    }
     this.updateCamera();
 
     if (this.tick >= this.script.duration && !this.pendingEnd) {
@@ -467,7 +483,10 @@ export class CinematicDirector {
 
   private applyHit(battle: Battle, hit: CinematicHit, attacker: FighterSim, defender: FighterSim): void {
     defender.health = Math.max(0, defender.health - hit.damage);
+    // Attackers transition to their cinematic idles every frame, so refresh the
+    // combo window here; otherwise the streak would drop between beats.
     attacker.addCombo(hit.damage);
+    attacker.comboTimer = 90;
     this.defenderClip = hit.flinch;
     this.flinchVersion++;
     if (!hit.final) {
