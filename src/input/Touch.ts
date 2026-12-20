@@ -1,7 +1,15 @@
 import { BTN, type ButtonKey, type ButtonMask, type InputSource, type RawInput } from './InputFrame';
 
-/** Below this normalized magnitude the virtual stick is treated as neutral. */
-const STICK_DEADZONE = 0.35;
+/**
+ * Neutral-radius bounds accepted by `setDeadzone`. The upper bound is the
+ * original fixed deadzone, so sources that never opt in keep their shipped feel.
+ */
+export const STICK_DEADZONE_RANGE = { min: 0.05, max: 0.35 } as const;
+
+export interface TouchSourceOptions {
+  /** Neutral stick radius in normalized units, clamped to `STICK_DEADZONE_RANGE`. */
+  deadzone?: number;
+}
 
 export type PreferredInputHint = 'touch' | 'gamepad' | 'keyboard';
 
@@ -72,12 +80,29 @@ export class TouchSource implements InputSource {
   private dirX = 0;
   private dirY = 0;
   private enabled: boolean;
+  private deadzone: number = STICK_DEADZONE_RANGE.max;
   private readonly disposers: Array<() => void> = [];
 
-  constructor(label = 'Touch') {
+  constructor(label = 'Touch', options: TouchSourceOptions = {}) {
     this.label = label;
     this.enabled = isTouchDevice();
+    if (options.deadzone !== undefined) this.setDeadzone(options.deadzone);
     this.attachSafetyListeners();
+  }
+
+  /**
+   * Sets the neutral stick radius. Pure configuration for the deterministic
+   * sample step: same inputs at the same deadzone always yield the same bits,
+   * and changing it mid-match is safe because it only thresholds stateless math.
+   */
+  setDeadzone(deadzone: number): void {
+    const value = Number(deadzone);
+    if (!Number.isFinite(value)) return;
+    this.deadzone = Math.min(STICK_DEADZONE_RANGE.max, Math.max(STICK_DEADZONE_RANGE.min, value));
+  }
+
+  getDeadzone(): number {
+    return this.deadzone;
   }
 
   setEnabled(enabled: boolean): void {
@@ -99,7 +124,7 @@ export class TouchSource implements InputSource {
     if (!this.enabled) return;
     const cx = clampUnit(x);
     const cy = clampUnit(y);
-    const active = Math.hypot(cx, cy) > STICK_DEADZONE;
+    const active = Math.hypot(cx, cy) > this.deadzone;
     this.dirX = active ? cx : 0;
     this.dirY = active ? cy : 0;
     this.stickHeld = 0;
