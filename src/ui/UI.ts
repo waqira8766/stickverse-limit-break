@@ -1381,7 +1381,7 @@ export class GameUI {
     const winnerDef = winner === null ? null : winner === 0 ? p1Def : p2Def;
     const winsA = fighterA?.roundsWon ?? 0;
     const winsB = fighterB?.roundsWon ?? 0;
-    const color = winnerDef?.theme.primary ?? 'var(--sv-ink)';
+    const color = readableAccent(winnerDef?.theme.primary, winnerDef?.theme.glow);
     screen.style.setProperty('--result-color', color);
     screen.style.setProperty('--result-alt', winner === null ? p2Def.theme.primary : winner === 0 ? p2Def.theme.primary : p1Def.theme.primary);
     screen.dataset.winner = winner === null ? 'draw' : String(winner);
@@ -2378,4 +2378,20 @@ export class GameUI {
       this.padButtons = pressed;
     }, 120);
   }
+}
+
+/** Pick a result accent that stays readable as a filled title strip. */
+function readableAccent(primary: string | undefined, glow: string | undefined): string {
+  const fallback = glow ?? '#ffb21f';
+  if (!primary) return fallback;
+  const value = primary.trim();
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value);
+  if (!match) return value;
+  const raw = match[1];
+  const hex = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw;
+  const r = parseInt(hex.slice(0, 2), 16) / 255;
+  const g = parseInt(hex.slice(2, 4), 16) / 255;
+  const b = parseInt(hex.slice(4, 6), 16) / 255;
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return luminance >= 0.22 ? value : fallback;
 }

@@ -467,7 +467,7 @@ export class BattleHud {
       side.pips.setAttribute('aria-label', `${pips} of ${FIGHT.roundsToWin} rounds won`);
     }
 
-    side.stateStamp.textContent = fighter.transformed ? 'LIMIT BREAK' : '';
+    side.stateStamp.textContent = fighter.form?.name ?? (fighter.transformed ? 'LIMIT BREAK' : '');
     side.root.classList.toggle('is-transformed', fighter.transformed);
     side.root.classList.toggle('is-low', target <= 0.25);
     side.root.classList.toggle('is-ko', fighter.state === 'ko');

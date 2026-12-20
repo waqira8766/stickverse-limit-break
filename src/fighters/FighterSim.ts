@@ -459,6 +459,8 @@ export class FighterSim {
       if (this.stateTicks >= 44) {
         this.state = 'idle';
         this.stateTicks = 0;
+        this.vz = 0;
+        this.z = clamp(this.z, -1.1, 1.1);
         this.invulnTicks = Math.max(this.invulnTicks, 8);
         this.pushEvent('wakeup');
       }
@@ -903,6 +905,10 @@ export class FighterSim {
     this.x += this.vx / 60;
     this.y += this.vy / 60;
     this.z += this.vz / 60;
+    // The z lane is depth, not a second runway. Knockback may nudge it, but
+    // without damping every normal leaves a permanent lane offset and both
+    // fighters stop connecting (the AI mitigation was only a band-aid).
+    this.vz = approach(this.vz, 0, this.grounded ? 1.1 : 0.12);
 
     if (this.y > 0 || this.vy > 0) {
       this.vy += PHYSICS.gravity / 60;
@@ -961,6 +967,8 @@ export class FighterSim {
     this.stateTicks = 0;
     this.vy = 0;
     this.vx *= 0.25;
+    this.vz = 0;
+    this.z = clamp(this.z, -1.2, 1.2);
     this.pushEvent('knockdown');
   }
 

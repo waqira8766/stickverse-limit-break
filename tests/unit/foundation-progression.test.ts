@@ -331,20 +331,7 @@ describe('progression: rewards and persistence', () => {
     expect(reloaded.fighters.zoro.upgradeRanks.energyEfficiency).toBe(1);
   });
 
-  /**
-   * Defect reproduction (reported, not fixed by this test suite).
-   *
-   * `ProfileStore.importJson(store.exportJson())` throws
-   * "TypeError: Cannot convert undefined or null to object":
-   * `exportJson` writes the bare profile with a top-level `fighters` key,
-   * `parseProfileJson` -> `unwrapProfileDocument` therefore skips the
-   * `{ profile }` wrapper, and `migrateProfileRaw` then stamps
-   * `schemaVersion: 1`. Every schema version >= 1 skips the version-1
-   * identity migration, so the returned object has no `fighters` map and the
-   * following `normalizeProfile` loop over `ALL_FIGHTER_IDS` assigns into
-   * `undefined`. Un-skip once ProfileStore is fixed.
-   */
-  it.skip('round-trips ProfileStore.exportJson through ProfileStore.importJson', async () => {
+  it('round-trips ProfileStore.exportJson through ProfileStore.importJson', async () => {
     const s = await freshProfileStore();
     const p = profile();
     p.currency = 1234;

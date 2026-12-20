@@ -4,7 +4,7 @@ import type { EventBus } from '../core/Events';
 import { Rng } from '../core/Rng';
 import type { InputFrame } from '../input/InputFrame';
 import { BTN } from '../input/InputFrame';
-import { isBlocked, pushOut, scaledDamage, testAttack } from './geometry';
+import { isBlocked, scaledDamage, testAttack } from './geometry';
 import type { AttackWindow, HurtState, MoveDef } from './MoveTypes';
 import { FighterSim, type FighterEvent } from '../fighters/FighterSim';
 import type { FighterDefinition } from '../fighters/types';
@@ -629,11 +629,17 @@ export class Battle {
     const [a, b] = this.fighters;
     if (a.state === 'ko' || b.state === 'ko') return;
     if (Math.abs(a.y - b.y) > 2.2) return;
-    const push = pushOut(a.x, a.z, b.x, b.z, 0.56);
-    a.x = clamp(push.ax, ARENA.minX, ARENA.maxX);
-    a.z = clamp(push.az, ARENA.minZ, ARENA.maxZ);
-    b.x = clamp(push.bx, ARENA.minX, ARENA.maxX);
-    b.z = clamp(push.bz, ARENA.minZ, ARENA.maxZ);
+    // 2.5D pushbox: resolve overlap on the screen axis only. Resolving along
+    // depth made every close exchange ratchet both fighters into separate z
+    // lanes, after which all melee whiffed. Depth stays cosmetic knockback.
+    const minGap = 0.56 * 2;
+    const dx = b.x - a.x;
+    const gap = Math.abs(dx);
+    if (gap >= minGap) return;
+    const dir = gap < 0.0001 ? (a.facing >= 0 ? 1 : -1) : Math.sign(dx);
+    const overlap = minGap - gap;
+    a.x = clamp(a.x - dir * overlap * 0.5, ARENA.minX, ARENA.maxX);
+    b.x = clamp(b.x + dir * overlap * 0.5, ARENA.minX, ARENA.maxX);
   }
 
   private startUltimate(index: 0 | 1): void {

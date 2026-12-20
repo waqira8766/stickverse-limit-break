@@ -7299,3 +7299,14 @@
   .sv-rival__choices { max-height: 24vh; }
   .sv-fighter-tabs { max-width: 100%; }
 }
+
+/* Roster-safe long names: never let a rival card push out of its column. */
+.sv-rival__display > strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: clamp(44px, 7.4vh, 78px);
+}
+.sv-rival {
+  min-width: 0;
+  overflow: hidden;
+}
