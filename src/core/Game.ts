@@ -2,7 +2,7 @@ import {
   ACESFilmicToneMapping,
   Color,
   HalfFloatType,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   Scene,
   SRGBColorSpace,
   Vector3,
@@ -117,6 +117,7 @@ export class Game {
   aiSource: AISource | null = null;
   paused = false;
   loading = true;
+  audioEnabled = true;
   fps = 60;
   lastReward: MatchReward | null = null;
   matchConfig: MatchConfig | null = null;
@@ -187,7 +188,7 @@ export class Game {
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.toneMapping = ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
-    this.renderer.shadowMap.type = PCFSoftShadowMap;
+    this.renderer.shadowMap.type = PCFShadowMap;
     this.renderer.setClearColor(new Color('#0b0a13'), 1);
     this.applyRendererQuality();
 
@@ -401,6 +402,19 @@ export class Game {
     this.camera.showcase(new Vector3(sim.x, 0, sim.z), sim.facing);
   }
 
+  /** Change one showcase slot without reloading the whole select screen. */
+  setPreviewFighter(slot: 0 | 1, id: string): void {
+    if (this.previewIds[slot] === id) {
+      this.setPreviewFocus(slot);
+      return;
+    }
+    const next: [string, string] = [this.previewIds[0], this.previewIds[1]];
+    next[slot] = id;
+    this.previewIds = next;
+    if (this.mode === 'battle' || this.mode === 'results') return;
+    void this.setPreviewFighters(next[0], next[1]).then(() => this.setPreviewFocus(slot));
+  }
+
   setShowcaseMode(mode: 'roster' | 'duel' | 'none'): void {
     this.showMode = mode;
     if (mode === 'none') {
@@ -552,6 +566,7 @@ export class Game {
     this.paused = paused;
     this.loop.setPaused(paused);
     this.audio.setPaused(paused);
+    this.uiCallbacks?.onPause?.(paused);
   }
 
   applySettings(settings: GameSettings): void {
@@ -589,7 +604,8 @@ export class Game {
   }
 
   setAudioEnabled(enabled: boolean): void {
-    const v = enabled ? this.settings.masterVolume || 0.8 : 0;
+    this.audioEnabled = enabled;
+    const v = enabled ? Math.max(0.8, this.settings.masterVolume) : 0;
     this.settings = { ...this.settings, masterVolume: enabled ? Math.max(0.8, this.settings.masterVolume) : 0 };
     saveSettings(this.settings);
     this.audio.setVolumes(v, this.settings.sfxVolume, this.settings.musicVolume);
@@ -778,10 +794,8 @@ export class Game {
     if (this.showMode === 'none' && this.mode === 'battle' && this.views) {
       // Already positioned by FighterView; nothing extra.
     }
-    console.log('[render] draw', this.renderer.info.render.calls, this.renderer.info.render.triangles, this.noPost?'direct':'post');
     if (this.noPost) this.renderer.render(this.scene, this.camera.camera);
     else this.composer.render(dt);
-    console.log('[render] done');
     if (this.renderOnce) {
       this.renderedFrames++;
       if (this.renderedFrames >= 1) this.renderPaused = true;
@@ -793,6 +807,7 @@ export class Game {
     onFullscreen?: (on: boolean) => void;
     onResults?: (winner: 0 | 1 | null, reward: MatchReward | null) => void;
     onFrame?: (fps: number, battle: Battle | null) => void;
+    onPause?: (paused: boolean) => void;
   } | null = null;
 
   attachUi(callbacks: NonNullable<Game['uiCallbacks']>): void {

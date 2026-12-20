@@ -146,6 +146,17 @@ export class GameUI {
   // Public API
   // ---------------------------------------------------------------------------
 
+  /** Select two registered fighters before the title screen is shown. */
+  setSelection(p1: string, p2: string): void {
+    if (!Object.prototype.hasOwnProperty.call(FIGHTERS, p1)) return;
+    if (!Object.prototype.hasOwnProperty.call(FIGHTERS, p2)) return;
+    this.p1 = p1 as FighterId;
+    this.p2 = p2 as FighterId;
+    this.focusFighter = this.p1;
+    this.controlsFighter = this.p1;
+    this.refreshSelect();
+  }
+
   showTitle(): void {
     this.dismissBoot();
     this.clearBattleBinding();
@@ -1582,7 +1593,6 @@ export class GameUI {
   private syncTouch(): void {
     const visible = this.screen === 'battle' && !this.pauseOpen && !this.vsOpen && touchEnabled(this.settings);
     this.touch.setVisible(visible);
-    this.callHost(() => this.host.setTouchControls(visible), 'setTouchControls');
   }
 
   private preview(slot: 0 | 1, id: FighterId): void {
