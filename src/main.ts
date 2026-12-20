@@ -1,8 +1,17 @@
 import './style.css';
 import '../assets/fonts/fonts.css';
 import { Game, type MatchConfig as GameMatchConfig } from './core/Game';
-import { GameUI, type UIHost, type MatchConfig as UiMatchConfig } from './ui/UI';
+import { GameUI, type GameUIHost, type MatchConfig as UiMatchConfig } from './ui/UI';
 import type { AIDifficulty } from './ai/AdaptiveAI';
+import { ALL_FIGHTER_SPECS, loadFighterDefinition } from './fighters/roster';
+import { registerUiFighters } from './ui/data';
+import { fighterUnlockCost } from './progression/Progression';
+import {
+  canStartMatch,
+  purchaseUpgradeAndPersist,
+  unlockFighterAndPersist,
+  unlockFormAndPersist,
+} from './progression/ProgressionApi';
 
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 const uiRoot = document.getElementById('ui-root') as HTMLElement;
@@ -24,15 +33,22 @@ async function bootGame(): Promise<void> {
   const params = new URLSearchParams(location.search);
   if (params.get('unlock') === '1') game.debugUnlockAll();
 
+  // The roster definitions are data-only; rigs stay lazy per match (D18).
+  const definitions = await Promise.all(ALL_FIGHTER_SPECS.map((spec) => loadFighterDefinition(spec.id)));
+  registerUiFighters(definitions);
+
   let ui: GameUI | null = null;
 
-  const host: UIHost = {
+  const host: GameUIHost = {
     startMatch(config: UiMatchConfig): void {
+      const gate = canStartMatch(game.profile, config.p1, config.p2, { mode: config.mode });
+      if (!gate.ok) throw new Error(gate.reasons.join(' · '));
       const match: GameMatchConfig = {
         p1: config.p1,
         p2: config.p2,
         mode: config.mode,
         difficulty: config.difficulty,
+        stage: config.stage,
       };
       void game.startMatch(match).catch((error: unknown) => {
         console.error('[ui] startMatch failed', error);
@@ -67,6 +83,18 @@ async function bootGame(): Promise<void> {
     setAudioEnabled(on): void {
       game.setAudioEnabled(on);
     },
+    isFighterUnlocked: (id) => game.isUnlocked(id),
+    unlockFighter: (id) => unlockFighterAndPersist(game.profile, game.profileStore, id as never).ok,
+    fighterUnlockCost: (id) => fighterUnlockCost(id as never),
+    getProfile: () => game.profile,
+    getSpecs: () => ALL_FIGHTER_SPECS,
+    setStage: (id) => game.setStage(id),
+    getStage: () => game.selectedStage,
+    unlockForm: (id, index) => {
+      const spec = ALL_FIGHTER_SPECS.find((entry) => entry.id === id);
+      return spec ? unlockFormAndPersist(game.profile, game.profileStore, spec, index).ok : false;
+    },
+    purchaseUpgrade: (id, track) => purchaseUpgradeAndPersist(game.profile, game.profileStore, id as never, track).ok,
   };
 
   ui = new GameUI(uiRoot, host, game.settings);
@@ -75,8 +103,8 @@ async function bootGame(): Promise<void> {
     onFrame: (fps, battle) => {
       ui?.update(battle, { fps, paused: game.paused });
     },
-    onResults: (winner) => {
-      ui?.showResults(winner);
+    onResults: (winner, reward) => {
+      ui?.showResults(winner, reward);
     },
     onPause: (paused) => {
       ui?.showPause(paused);

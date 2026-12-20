@@ -81,6 +81,8 @@ export interface GameSettings {
   showFps: boolean;
   touchControls: 'auto' | 'on' | 'off';
   touchScale: number;
+  touchOpacity: number;
+  touchDeadzone: number;
   leftHanded: boolean;
   showHitboxes: boolean;
   language: 'en';
@@ -105,6 +107,8 @@ export function defaultSettings(): GameSettings {
     showFps: false,
     touchControls: 'auto',
     touchScale: 1,
+    touchOpacity: 0.9,
+    touchDeadzone: 0.14,
     leftHanded: false,
     showHitboxes: false,
     language: 'en',

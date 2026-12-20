@@ -604,5 +604,5 @@ export function touchEnabled(settings: GameSettings): boolean {
   if (settings.touchControls === 'on') return true;
   if (settings.touchControls === 'off') return false;
   if (typeof window === 'undefined') return false;
-  return window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints ?? 0) > 1;
+  return window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints ?? 0) > 0;
 }

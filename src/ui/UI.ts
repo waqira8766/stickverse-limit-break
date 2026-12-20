@@ -5,17 +5,24 @@ import type { GameSettings, QualitySetting } from '../core/Settings';
 import { defaultSettings } from '../core/Settings';
 import type { Battle } from '../combat/Battle';
 import type { MoveDef } from '../combat/MoveTypes';
+import type { MatchReward, PlayerProfile } from '../progression/ProfileTypes';
+import type { FighterSpec, UniverseId } from '../fighters/roster/Shared';
 import { icon, iconSprite, fighterSigil, specialIcon } from './Icons';
 import { BattleHud } from './Hud';
 import { TouchControls } from './TouchControls';
+import { StageSelect, STAGE_OPTIONS } from './StageSelect';
+import { ProgressionPanel } from './ProgressionPanel';
 import {
   DIFFICULTIES,
   FIGHTERS,
+  FIGHTER_IDS,
+  UNIVERSES,
   QUALITY_OPTIONS,
   SYSTEM_CONTROLS,
   cooldownSeconds,
   difficultyMeta,
   fighterStatBars,
+  isStartingFighter,
   keyForButton,
   modeLabel,
   modeShort,
@@ -23,8 +30,10 @@ import {
   moveSummary,
   normalMoves,
   specialMoves,
+  rosterUiGroups,
   touchEnabled,
   ultimateMove,
+  universeOf,
   type DeviceKind,
 } from './data';
 import { clamp01, esc, focusElement, focusables, prefersReducedMotion, q, qa } from './dom';
@@ -40,6 +49,22 @@ import {
 } from './types';
 
 export type { AIDifficulty, FighterId, MatchConfig, MatchMode, TouchSource, UIHost } from './types';
+
+/**
+ * Optional capabilities the Game can expose to the UI. Everything is optional
+ * so the original 2-fighter preview harness still typechecks.
+ */
+export interface GameUIHost extends UIHost {
+  isFighterUnlocked?(id: string): boolean;
+  unlockFighter?(id: string): boolean;
+  fighterUnlockCost?(id: string): number;
+  getProfile?(): PlayerProfile | null;
+  getSpecs?(): readonly FighterSpec[];
+  setStage?(id: string): void;
+  getStage?(): string;
+  unlockForm?(id: string, index: number): boolean;
+  purchaseUpgrade?(id: string, track: string): boolean;
+}
 
 type Screen = 'title' | 'mode' | 'select' | 'battle' | 'results';
 type SheetKind = 'settings' | 'controls' | null;
@@ -70,7 +95,7 @@ function pad2(value: number): string {
  * screen, asks the host for intents and never mutates a Battle.
  */
 export class GameUI {
-  private readonly host: UIHost;
+  private readonly host: GameUIHost;
   private readonly mount: HTMLElement;
   private readonly el: HTMLElement;
   private readonly hud: BattleHud;
@@ -78,17 +103,22 @@ export class GameUI {
 
   private settings: GameSettings;
   private screen: Screen = 'title';
-  private p1: FighterId = 'ryujin';
-  private p2: FighterId = 'shiro';
+  private p1: FighterId = 'goku';
+  private p2: FighterId = 'naruto';
   private mode: MatchMode = 'cpu';
   private difficulty: AIDifficulty = 'standard';
-  private focusFighter: FighterId = 'ryujin';
+  private focusFighter: FighterId = 'goku';
   private selectReturn: 'title' | 'mode' = 'title';
-  private controlsFighter: FighterId = 'ryujin';
+  private controlsFighter: FighterId = 'goku';
+  private universeFilter: UniverseId | 'all' = 'all';
+  private stageId = 'celestial-torii';
+  private readonly stageSelect: StageSelect;
+  private progressionPanel: ProgressionPanel | null = null;
   private controlsDevice: DeviceKind = 'keyboard';
   private controlsPlayer: 0 | 1 = 0;
 
   private battle: Battle | null = null;
+  private lastReward: MatchReward | null = null;
   private battleUnsubs: Array<() => void> = [];
   private resultTimer = 0;
   private vsTimer = 0;
@@ -114,7 +144,7 @@ export class GameUI {
   private padDir = '';
   private padRepeatAt = 0;
 
-  constructor(root: HTMLElement, host: UIHost, settings: GameSettings) {
+  constructor(root: HTMLElement, host: GameUIHost, settings: GameSettings) {
     this.host = host;
     this.mount = root;
     this.settings = { ...settings };
@@ -127,13 +157,32 @@ export class GameUI {
     q(this.el, '[data-hud-mount]').appendChild(this.hud.root);
     this.touch = new TouchControls(() => this.touchOverride ?? this.host.touchSource);
     this.el.appendChild(this.touch.root);
+    this.stageId = this.host.getStage?.() ?? this.stageId;
+    this.stageSelect = new StageSelect({
+      mount: this.el,
+      stages: STAGE_OPTIONS,
+      selectedId: this.stageId,
+      onSelect: (id) => {
+        this.stageId = id;
+        this.host.setStage?.(id);
+        this.refreshStageLabel();
+      },
+      onClose: () => {
+        this.refreshUtility();
+      },
+    });
     this.buildRoster();
     this.buildRivalChoices();
+    this.buildUniverseTabs();
+    this.buildControlsTabs();
+    this.refreshTitleFighters();
+    this.refreshStageLabel();
     this.bind();
     this.applyUiPrefs();
     this.refreshUtility();
     this.refreshMode();
     this.refreshSelect();
+    this.refreshCurrency();
     this.refreshSettings();
     this.setFullscreen(Boolean(document.fullscreenElement));
     this.syncTouch();
@@ -159,6 +208,7 @@ export class GameUI {
 
   showTitle(): void {
     this.dismissBoot();
+    this.refreshCurrency();
     this.clearBattleBinding();
     this.closeSheet(true);
     this.setPauseVisual(false);
@@ -208,7 +258,8 @@ export class GameUI {
     if (!this.vsOpen) this.focusBattle();
   }
 
-  showResults(winner: 0 | 1 | null): void {
+  showResults(winner: 0 | 1 | null, reward: MatchReward | null = null): void {
+    this.lastReward = reward;
     this.dismissBoot();
     this.closeSheet(true);
     this.setPauseVisual(false);
@@ -218,6 +269,7 @@ export class GameUI {
     this.setScreen('results');
     this.syncTouch();
     this.renderResults(winner);
+    this.refreshCurrency();
     this.callHost(() => this.host.setShowcaseMode('duel'), 'setShowcaseMode');
     this.preview(0, this.p1);
     this.preview(1, this.p2);
@@ -289,6 +341,8 @@ export class GameUI {
     this.el.removeEventListener('change', this.onChange);
     this.hud.destroy();
     this.touch.destroy();
+    this.stageSelect.destroy();
+    this.progressionPanel?.destroy();
     this.el.remove();
   }
 
@@ -360,12 +414,12 @@ export class GameUI {
               <span class="sv-title__card-kicker">MAIN EVENT</span>
               <div class="sv-title__fighter sv-title__fighter--sun">
                 <span class="sv-title__fighter-num">01</span>
-                <div><b>RYUJIN</b><small>SOLAR FANG · RUSHDOWN</small></div>
+                <div><b data-title-p1>GOKU</b><small data-title-p1-sub>DRAGON BALL · BALANCED</small></div>
                 <i aria-hidden="true"></i>
               </div>
               <div class="sv-title__fighter sv-title__fighter--void">
                 <span class="sv-title__fighter-num">02</span>
-                <div><b>SHIRO</b><small>VOID SOVEREIGN · FOOTSIES</small></div>
+                <div><b data-title-p2>NARUTO</b><small data-title-p2-sub>NARUTO · BALANCED</small></div>
                 <i aria-hidden="true"></i>
               </div>
               <div class="sv-title__card-foot">BEST OF THREE <span></span> 99 SECOND CLOCK</div>
@@ -385,8 +439,14 @@ export class GameUI {
                 <span class="sv-mainmenu__icon">${icon('keyboard', { size: 24 })}</span>
                 <span class="sv-mainmenu__chevron">${icon('chevronRight', { size: 20 })}</span>
               </button>
-              <button type="button" class="sv-mainmenu__item" data-action="settings">
+              <button type="button" class="sv-mainmenu__item" data-action="progression">
                 <span class="sv-mainmenu__num">03</span>
+                <span class="sv-mainmenu__copy"><b>PROGRESSION</b><small>Mastery, forms, upgrades, challenges</small></span>
+                <span class="sv-mainmenu__icon">${icon('charge', { size: 24 })}</span>
+                <span class="sv-mainmenu__chevron">${icon('chevronRight', { size: 20 })}</span>
+              </button>
+              <button type="button" class="sv-mainmenu__item" data-action="settings">
+                <span class="sv-mainmenu__num">04</span>
                 <span class="sv-mainmenu__copy"><b>SETTINGS</b><small>Image, sound, touch, accessibility</small></span>
                 <span class="sv-mainmenu__icon">${icon('sliders', { size: 24 })}</span>
                 <span class="sv-mainmenu__chevron">${icon('chevronRight', { size: 20 })}</span>
@@ -407,7 +467,7 @@ export class GameUI {
               <span><kbd>ENTER</kbd> SELECT</span>
               <span><kbd>ESC</kbd> BACK</span>
             </div>
-            <span class="sv-build">BUILD 0.4 <i>/</i> UI-02</span>
+            <span class="sv-build"><span data-currency>0 CR</span> <i>/</i> BUILD 0.5 <i>/</i> FOUNDATION</span>
           </footer>
         </div>
       </section>
@@ -493,8 +553,10 @@ export class GameUI {
           <div class="sv-select__modechip">
             <span data-mode-chip>CPU · STANDARD</span>
             <button type="button" data-action="select-mode">CHANGE</button>
+            <button type="button" data-action="stage">STAGE · <span data-stage-label>CELESTIAL TORII</span></button>
           </div>
         </header>
+        <div class="sv-universe-tabs" data-universe-tabs role="tablist" aria-label="Filter roster by universe"></div>
         <div class="sv-select__stage">
           <aside class="sv-roster sv-reveal" aria-label="Player one roster" style="--i:1">
             <div class="sv-roster__head"><span>PLAYER ONE</span><i class="sv-rule"></i><span class="sv-roster__mark">P1</span></div>
@@ -636,6 +698,8 @@ export class GameUI {
                   </div>
                 </div>
                 ${this.sliderMarkup('touchScale', 'TOUCH SCALE', 0.8, 1.3, 0.05, 1)}
+                ${this.sliderMarkup('touchOpacity', 'TOUCH OPACITY', 0.35, 1, 0.05, 0.9)}
+                ${this.sliderMarkup('touchDeadzone', 'STICK DEADZONE', 0.05, 0.35, 0.01, 0.14)}
                 ${this.toggleMarkup('leftHanded', 'LEFT-HANDED LAYOUT', 'Mirror stick and action cluster')}
                 <div class="sv-field sv-field--input">
                   <span class="sv-field__label">ACTIVE INPUTS</span>
@@ -680,10 +744,7 @@ export class GameUI {
             </div>
           </header>
           <div class="sv-controls__subhead">
-            <div class="sv-fighter-tabs" data-nav-group role="tablist" aria-label="Fighter">
-              <button type="button" data-action="controls-fighter" data-fighter="ryujin" role="tab" aria-selected="true">${icon('sigilRyujin', { size: 22 })} RYUJIN</button>
-              <button type="button" data-action="controls-fighter" data-fighter="shiro" role="tab" aria-selected="false">${icon('sigilShiro', { size: 22 })} SHIRO</button>
-            </div>
+            <div class="sv-fighter-tabs" data-fighter-tabs data-nav-group role="tablist" aria-label="Fighter"></div>
             <div class="sv-player-tabs" data-nav-group role="radiogroup" aria-label="Key bindings for player">
               <button type="button" data-action="controls-player" data-player="0" role="radio" aria-checked="true">1P</button>
               <button type="button" data-action="controls-player" data-player="1" role="radio" aria-checked="false">2P</button>
@@ -800,11 +861,17 @@ export class GameUI {
     `;
   }
 
+  private rosterIds(): readonly FighterId[] {
+    return FIGHTER_IDS.length > 0 ? FIGHTER_IDS : (['ryujin', 'shiro'] as FighterId[]);
+  }
+
   private buildRoster(): void {
     const host = q(this.el, '[data-roster]');
-    host.innerHTML = (['ryujin', 'shiro'] as FighterId[])
+    host.innerHTML = this.rosterIds()
       .map((id, index) => {
             const def = FIGHTERS[id];
+            const locked = !this.isUnlocked(id);
+            const universe = universeOf(id) ?? 'legacy';
             const stats = fighterStatBars(def)
               .map(
                 (stat) =>
@@ -812,7 +879,7 @@ export class GameUI {
               )
               .join('');
             return `
-              <button type="button" class="sv-roster-card" data-action="pick-p1" data-id="${id}" data-fighter-focus="${id}" role="radio" aria-checked="false">
+              <button type="button" class="sv-roster-card${locked ? ' is-locked' : ''}" data-action="pick-p1" data-id="${id}" data-universe="${universe}" data-fighter-focus="${id}" role="radio" aria-checked="false">
                 <span class="sv-roster-card__num">${pad2(index + 1)}</span>
                 <span class="sv-roster-card__sigil" style="--fighter:${def.theme.primary};--fighter-glow:${def.theme.glow}">${icon(fighterSigil(id), { size: 54 })}</span>
                 <span class="sv-roster-card__copy">
@@ -821,7 +888,7 @@ export class GameUI {
                   <span class="sv-roster-card__archetype">${esc(def.archetype.toUpperCase())}</span>
                   <span class="sv-roster-card__stats">${stats}</span>
                 </span>
-                <span class="sv-roster-card__flag" data-card-flag>SELECT</span>
+                <span class="sv-roster-card__flag" data-card-flag>${locked ? `LOCKED · ${this.unlockCost(id)} CR` : 'SELECT'}</span>
               </button>
             `;
       })
@@ -830,17 +897,100 @@ export class GameUI {
 
   private buildRivalChoices(): void {
     const host = q(this.el, '[data-rival-choices]');
-    host.innerHTML = (['ryujin', 'shiro'] as FighterId[])
+    host.innerHTML = this.rosterIds()
       .map((id) => {
         const def = FIGHTERS[id];
+        const locked = !this.isUnlocked(id);
+        const universe = universeOf(id) ?? 'legacy';
         return `
-          <button type="button" class="sv-rival-choice" data-action="pick-p2" data-id="${id}" data-fighter-focus="${id}" role="radio" aria-checked="false">
+          <button type="button" class="sv-rival-choice${locked ? ' is-locked' : ''}" data-action="pick-p2" data-id="${id}" data-universe="${universe}" data-fighter-focus="${id}" role="radio" aria-checked="false">
             ${icon(fighterSigil(id), { size: 22 })}
             <span>${esc(def.name)}</span>
+            ${locked ? `<em class="sv-rival-choice__lock">${this.unlockCost(id)}</em>` : ''}
           </button>
         `;
       })
       .join('');
+  }
+
+  private buildUniverseTabs(): void {
+    const host = q(this.el, '[data-universe-tabs]');
+    if (!host) return;
+    const tabs = [
+      `<button type="button" class="sv-universe-tab is-selected" data-action="universe" data-universe="all" role="tab" aria-selected="true">ALL <b>${this.rosterIds().length}</b></button>`,
+      ...UNIVERSES.map(
+        (universe) =>
+          `<button type="button" class="sv-universe-tab" data-action="universe" data-universe="${universe.id}" role="tab" aria-selected="false" style="--uni:${universe.color}">${esc(universe.short)} <b>${this.rosterIds().filter((id) => universeOf(id) === universe.id).length}</b></button>`,
+      ),
+    ];
+    host.innerHTML = tabs.join('');
+  }
+
+  private buildControlsTabs(): void {
+    const host = q(this.el, '[data-fighter-tabs]');
+    if (!host) return;
+    host.innerHTML = this.rosterIds()
+      .map(
+        (id) =>
+          `<button type="button" data-action="controls-fighter" data-fighter="${id}" role="tab" aria-selected="${id === this.controlsFighter}">${icon(fighterSigil(id), { size: 20 })} ${esc(FIGHTERS[id].name)}</button>`,
+      )
+      .join('');
+  }
+
+  private refreshTitleFighters(): void {
+    const p1 = FIGHTERS[this.p1];
+    const p2 = FIGHTERS[this.p2];
+    const set = (selector: string, text: string): void => {
+      const node = this.el.querySelector<HTMLElement>(selector);
+      if (node) node.textContent = text;
+    };
+    set('[data-title-p1]', p1.name);
+    set('[data-title-p2]', p2.name);
+    set('[data-title-p1-sub]', `${p1.universe ?? 'LIMIT BREAK'} · ${p1.archetype}`.toUpperCase());
+    set('[data-title-p2-sub]', `${p2.universe ?? 'LIMIT BREAK'} · ${p2.archetype}`.toUpperCase());
+  }
+
+  private refreshStageLabel(): void {
+    const stage = STAGE_OPTIONS.find((entry) => entry.id === this.stageId) ?? STAGE_OPTIONS[0];
+    for (const node of qa<HTMLElement>(this.el, '[data-stage-label]')) node.textContent = stage.label.toUpperCase();
+    this.stageSelect?.refresh(STAGE_OPTIONS, this.stageId);
+  }
+
+  private isUnlocked(id: string): boolean {
+    return this.host.isFighterUnlocked?.(id) ?? true;
+  }
+
+  private unlockCost(id: string): number {
+    return this.host.fighterUnlockCost?.(id) ?? 0;
+  }
+
+  private tryUnlock(id: string): boolean {
+    if (this.isUnlocked(id) || !this.host.unlockFighter) return this.isUnlocked(id);
+    const ok = this.host.unlockFighter(id);
+    if (ok) {
+      this.toast(`${FIGHTERS[id].name} UNLOCKED`);
+      this.sound('select');
+      this.refreshSelect();
+      return true;
+    }
+    this.toast(`NEED ${this.unlockCost(id)} CR — EARN IT IN BATTLE`);
+    this.sound('error');
+    return false;
+  }
+
+  private applyUniverseFilter(): void {
+    const filter = this.universeFilter;
+    for (const tab of qa<HTMLElement>(this.el, '.sv-universe-tab')) {
+      const active = tab.dataset.universe === filter;
+      tab.classList.toggle('is-selected', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+    for (const card of qa<HTMLElement>(this.el, '.sv-roster-card, .sv-rival-choice')) {
+      const show = filter === 'all' || card.dataset.universe === filter;
+      card.classList.toggle('is-hidden', !show);
+      if (show) card.removeAttribute('aria-hidden');
+      else card.setAttribute('aria-hidden', 'true');
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -943,18 +1093,23 @@ export class GameUI {
   }
 
   private setP1(id: FighterId): void {
+    if (!this.tryUnlock(id)) return;
     if (this.p1 === id) return;
     this.p1 = id;
     this.focusFighter = id;
+    this.controlsFighter = id;
     this.refreshSelect();
+    this.refreshTitleFighters();
     this.sound('select');
   }
 
   private setP2(id: FighterId): void {
+    if (!this.tryUnlock(id)) return;
     if (this.p2 === id) return;
     this.p2 = id;
     this.focusFighter = id;
     this.refreshSelect();
+    this.refreshTitleFighters();
     this.sound('select');
   }
 
@@ -998,18 +1153,24 @@ export class GameUI {
     q(screen, '[data-rival-mark]').textContent = this.mode === 'cpu' ? 'CPU' : 'P2';
 
     for (const card of qa<HTMLElement>(screen, '.sv-roster-card')) {
-      const selected = card.dataset.id === this.p1;
+      const id = card.dataset.id as FighterId;
+      const selected = id === this.p1;
+      const locked = !this.isUnlocked(id);
       card.classList.toggle('is-selected', selected);
+      card.classList.toggle('is-locked', locked);
       card.setAttribute('aria-checked', selected ? 'true' : 'false');
-      card.style.setProperty('--fighter', FIGHTERS[card.dataset.id as FighterId].theme.primary);
-      card.style.setProperty('--fighter-glow', FIGHTERS[card.dataset.id as FighterId].theme.glow);
+      card.style.setProperty('--fighter', FIGHTERS[id].theme.primary);
+      card.style.setProperty('--fighter-glow', FIGHTERS[id].theme.glow);
       const flag = card.querySelector<HTMLElement>('[data-card-flag]');
-      if (flag) flag.textContent = selected ? 'PLAYER ONE' : 'SELECT';
+      if (flag) flag.textContent = selected ? 'PLAYER ONE' : locked ? `LOCKED · ${this.unlockCost(id)} CR` : isStartingFighter(id) ? 'START' : 'SELECT';
     }
 
     for (const choice of qa<HTMLElement>(screen, '.sv-rival-choice')) {
-      const selected = choice.dataset.id === this.p2;
+      const id = choice.dataset.id as FighterId;
+      const selected = id === this.p2;
+      const locked = !this.isUnlocked(id);
       choice.classList.toggle('is-selected', selected);
+      choice.classList.toggle('is-locked', locked);
       choice.setAttribute('aria-checked', selected ? 'true' : 'false');
     }
 
@@ -1039,6 +1200,8 @@ export class GameUI {
 
     this.refreshDossier();
     this.refreshCardFocus();
+    this.applyUniverseFilter();
+    this.refreshTitleFighters();
     this.syncTouchSpecials();
     this.preview(0, this.p1);
     this.preview(1, this.p2);
@@ -1088,7 +1251,8 @@ export class GameUI {
   // ---------------------------------------------------------------------------
 
   private startMatchFlow(): void {
-    const config: MatchConfig = { p1: this.p1, p2: this.p2, mode: this.mode, difficulty: this.difficulty };
+    this.lastReward = null;
+    const config: MatchConfig = { p1: this.p1, p2: this.p2, mode: this.mode, difficulty: this.difficulty, stage: this.stageId };
     this.sound('start');
     this.dismissBoot();
     this.closeSheet(true);
@@ -1243,6 +1407,7 @@ export class GameUI {
         ${this.resultStat('BEST COMBO', `${fighterA?.maxComboThisRound ?? 0} / ${fighterB?.maxComboThisRound ?? 0}`)}
         ${this.resultStat('VITALITY', `${Math.round((fighterA?.healthRatio ?? 0) * 100)}% / ${Math.round((fighterB?.healthRatio ?? 0) * 100)}%`)}
         ${this.resultStat('KI LEFT', `${Math.round(fighterA?.meter ?? 0)} / ${Math.round(fighterB?.meter ?? 0)}`)}
+        ${this.rewardStats()}
       `;
       return;
     }
@@ -1257,6 +1422,17 @@ export class GameUI {
       ${this.resultStat('KI REMAINING', `${Math.round(winner === 0 ? fighterA?.meter ?? 0 : fighterB?.meter ?? 0)}`)}
       ${this.resultStat('VITALITY', `${Math.round((winner === 0 ? fighterA?.healthRatio ?? 0 : fighterB?.healthRatio ?? 0) * 100)}%`)}
       ${this.resultStat('OPPONENT', loserName)}
+      ${this.rewardStats()}
+    `;
+  }
+
+  private rewardStats(): string {
+    const reward = this.lastReward;
+    if (!reward) return '';
+    const forms = reward.formsReady.length > 0 ? ` · ${reward.formsReady.length} FORM READY` : '';
+    return `
+      ${this.resultStat('REWARD', `+${reward.currencyTotal} CR · +${reward.xpTotal} XP`)}
+      ${this.resultStat('MASTERY', `${reward.masteryBefore} → ${reward.masteryAfter}${reward.levelsGained ? ` · +${reward.levelsGained}` : ''}${forms}`)}
     `;
   }
 
@@ -1267,6 +1443,43 @@ export class GameUI {
   // ---------------------------------------------------------------------------
   // Settings
   // ---------------------------------------------------------------------------
+
+  private openProgression(): void {
+    const profile = this.host.getProfile?.();
+    const specs = this.host.getSpecs?.();
+    if (!profile || !specs || specs.length === 0) {
+      this.toast('PROGRESSION DATA UNAVAILABLE');
+      return;
+    }
+    if (!this.progressionPanel) {
+      this.progressionPanel = new ProgressionPanel({
+        mount: this.el,
+        profile,
+        specs,
+        callbacks: {
+          unlockFighter: (id) => this.host.unlockFighter?.(id) ?? false,
+          unlockForm: (id, index) => this.host.unlockForm?.(id, index) ?? false,
+          purchaseUpgrade: (id, track) => this.host.purchaseUpgrade?.(id, track) ?? false,
+          onClose: () => {
+            this.refreshCurrency();
+            this.refreshSelect();
+          },
+        },
+      });
+    } else {
+      this.progressionPanel.refresh(profile);
+    }
+    this.progressionPanel.open();
+    this.sound('tab');
+  }
+
+  private refreshCurrency(): void {
+    const profile = this.host.getProfile?.();
+    if (!profile) return;
+    for (const node of qa<HTMLElement>(this.el, '[data-currency]')) {
+      node.textContent = `${Math.round(profile.currency)} CR`;
+    }
+  }
 
   private openSettings(): void {
     if (this.screen === 'battle' && !this.pauseOpen) this.pauseGame();
@@ -1362,6 +1575,14 @@ export class GameUI {
     this.el.dataset.quality = this.settings.quality;
     this.el.dataset.showFps = this.settings.showFps ? 'true' : 'false';
     this.el.style.setProperty('--sv-touch-scale', this.settings.touchScale.toFixed(2));
+    this.touch.setOptions({
+      scale: this.settings.touchScale,
+      opacity: this.settings.touchOpacity,
+      deadzone: this.settings.touchDeadzone,
+      leftHanded: this.settings.leftHanded,
+      safeArea: true,
+      compact: window.innerHeight < 500 && window.innerWidth > window.innerHeight,
+    });
     this.hud.setFpsVisible(this.settings.showFps);
   }
 
@@ -1381,6 +1602,8 @@ export class GameUI {
       case 'sfxVolume':
       case 'musicVolume':
       case 'touchScale':
+      case 'touchOpacity':
+      case 'touchDeadzone':
         this.settings[key] = value;
         break;
       default:
@@ -1399,8 +1622,8 @@ export class GameUI {
   }
 
   private sliderOutput(key: string, value: number): string {
-    if (key === 'screenShake' || key === 'flashIntensity') return `${Math.round(value * 100)}%`;
-    if (key === 'touchScale') return `${Math.round(value * 100)}%`;
+    if (key === 'touchDeadzone') return `${Math.round(value * 100)}%`;
+    if (key === 'screenShake' || key === 'flashIntensity' || key === 'touchScale' || key === 'touchOpacity') return `${Math.round(value * 100)}%`;
     return `${Math.round(value * 100)}%`;
   }
 
@@ -1825,6 +2048,20 @@ export class GameUI {
         this.sound('tab');
         this.openModeSelect();
         break;
+      case 'stage':
+        this.sound('tab');
+        this.stageSelect.refresh(STAGE_OPTIONS, this.stageId);
+        this.stageSelect.open();
+        break;
+      case 'universe': {
+        const universe = target.dataset.universe;
+        if (universe === 'all' || UNIVERSES.some((entry) => entry.id === universe)) {
+          this.universeFilter = universe as UniverseId | 'all';
+          this.applyUniverseFilter();
+          this.sound('tab');
+        }
+        break;
+      }
       case 'pick-p1': {
         const id = target.dataset.id as FighterId | undefined;
         if (id) this.setP1(id);
@@ -1837,6 +2074,9 @@ export class GameUI {
       }
       case 'select-start':
         this.startMatchFlow();
+        break;
+      case 'progression':
+        this.openProgression();
         break;
       case 'audio':
         this.toggleAudio();
@@ -1984,6 +2224,7 @@ export class GameUI {
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (event.defaultPrevented) return;
+    if (this.stageSelect?.isOpen) return;
     const key = event.key;
 
     if (key === 'Escape') {

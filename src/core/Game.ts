@@ -30,6 +30,7 @@ import {
   type QualityTier,
 } from './Settings';
 import { CelestialArena } from '../arenas/CelestialArena';
+import { StageManager, CORE_STAGE_ID, isStageId, type StageId } from '../arenas/StageManager';
 import { createRadialShadowTexture } from '../arenas/textures';
 import { FightCamera } from '../camera/FightCamera';
 import { FighterView } from '../fighters/FighterView';
@@ -62,6 +63,7 @@ import {
   registerFighterSpecs,
   unlockedFormCount,
 } from '../progression/Progression';
+import { canStartMatch } from '../progression/ProgressionApi';
 import { FIGHTER_ARCHETYPES } from '../progression/Upgrades';
 import type { PlayerProfile } from '../progression/ProfileTypes';
 import type { MatchReward } from '../progression/ProfileTypes';
@@ -75,6 +77,7 @@ export interface MatchConfig {
   p2: FighterId | string;
   mode: MatchMode;
   difficulty: AIDifficulty;
+  stage?: string;
 }
 
 export interface GameSettingsUpdate {
@@ -96,7 +99,7 @@ export class Game {
   readonly scene = new Scene();
   readonly bus = new EventBus();
   readonly camera: FightCamera;
-  readonly arena: CelestialArena;
+  readonly stages: StageManager;
   readonly effect: AnimeScreenEffect;
   vfx: VFXManager | null = null;
   readonly audio: AudioEngine;
@@ -144,6 +147,7 @@ export class Game {
   private refreshQualityQueued = false;
   private resultTimer = 0;
   private debugSeed = 0x51c7;
+  private stage: StageId = CORE_STAGE_ID;
   private renderThrottleMs = 0;
   private lastRenderAt = -1;
   private renderPaused = false;
@@ -164,6 +168,7 @@ export class Game {
     audio: AudioEngine,
   ) {
     this.settings = settings;
+    this.audioEnabled = settings.masterVolume > 0;
     const bootParams = new URLSearchParams(location.search);
     this.renderThrottleMs = Math.max(0, Number(bootParams.get('renderEvery') ?? '0') || 0);
     this.renderOnce = bootParams.get('renderOnce') === '1';
@@ -192,7 +197,7 @@ export class Game {
     this.renderer.setClearColor(new Color('#0b0a13'), 1);
     this.applyRendererQuality();
 
-    this.arena = new CelestialArena(this.scene, this.quality);
+    this.stages = StageManager.create(this.scene, this.quality, this.selectedStage);
     this.camera = new FightCamera(this.bus);
     this.camera.setReduceMotion(settings.reduceMotion);
     this.effect = new AnimeScreenEffect(this.bus, this.camera.camera, {
@@ -210,6 +215,7 @@ export class Game {
     this.composer = this.buildComposer();
     this.touch = new TouchSource();
     this.touch.setEnabled(this.shouldUseTouch());
+    this.touch.setDeadzone(this.settings.touchDeadzone);
     this.keyboardP1 = new KeyboardSource(loadBindings(0), 'P1 Keyboard', () => this.togglePause());
     this.keyboardP2 = new KeyboardSource(loadBindings(1), 'P2 Keyboard', () => this.togglePause());
     this.gamepad1 = new GamepadSource(0);
@@ -471,7 +477,10 @@ export class Game {
 
   async startMatch(config: MatchConfig): Promise<void> {
     if (this.loading) return;
+    const gate = canStartMatch(this.profile, config.p1, config.p2, { mode: config.mode });
+    if (!gate.ok) throw new Error(`Match blocked: ${gate.reasons.join(' · ')}`);
     this.matchConfig = config;
+    if (config.stage) this.setStage(config.stage);
     this.mode = 'battle';
     this.paused = false;
     this.rewardGranted = false;
@@ -542,6 +551,21 @@ export class Game {
     void this.startMatch(this.matchConfig);
   }
 
+  get selectedStage(): StageId {
+    return this.stage;
+  }
+
+  get arena(): CelestialArena | null {
+    return this.stages.arena;
+  }
+
+  setStage(id: StageId | string): void {
+    if (!isStageId(id)) return;
+    this.stage = id;
+    this.stages.setStage(id);
+    this.uiCallbacks?.onStage?.(id, this.stages.descriptor.label);
+  }
+
   exitToTitle(): void {
     if (this.mode !== 'battle' && this.mode !== 'results') return;
     this.mode = 'title';
@@ -572,6 +596,7 @@ export class Game {
   applySettings(settings: GameSettings): void {
     const oldQuality = this.qualityTier;
     this.settings = { ...settings };
+    this.audioEnabled = settings.masterVolume > 0;
     saveSettings(this.settings);
     this.qualityTier = resolveQuality(settings.quality);
     this.quality = QUALITY_PRESETS[this.qualityTier];
@@ -593,6 +618,7 @@ export class Game {
       this.effect.setQuality(this.quality);
     }
     this.touch.setEnabled(this.shouldUseTouch());
+    this.touch.setDeadzone(this.settings.touchDeadzone);
     this.applyTouchToSources();
   }
 
@@ -612,11 +638,28 @@ export class Game {
   }
 
   requestFullscreen(on: boolean): void {
+    type FsElement = HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    };
+    type FsDocument = Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const doc = document as FsDocument;
+    const root = document.documentElement as FsElement;
     try {
-      if (on) void document.documentElement.requestFullscreen?.();
-      else if (document.fullscreenElement) void document.exitFullscreen?.();
+      if (on) {
+        if (root.requestFullscreen) {
+          void root.requestFullscreen().catch(() => undefined);
+        } else {
+          void Promise.resolve(root.webkitRequestFullscreen?.()).catch(() => undefined);
+        }
+      } else if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        if (doc.exitFullscreen) void doc.exitFullscreen().catch(() => undefined);
+        else void Promise.resolve(doc.webkitExitFullscreen?.()).catch(() => undefined);
+      }
     } catch {
-      // Fullscreen is optional; some embeds block it.
+      // Fullscreen is optional; embeds and iOS Safari can block it.
     }
   }
 
@@ -708,13 +751,13 @@ export class Game {
 
   private maybeBreakArena(x: number, z: number, facing: 1 | -1): void {
     if (!this.physics?.ready) return;
-    const index = this.arena.nearestBreakable(x, z, 2.2);
+    const index = this.stages.nearestBreakable(x, z, 2.2);
     if (index < 0) return;
-    const lantern = this.arena.breakLantern(index);
+    const lantern = this.stages.breakLantern(index);
     if (!lantern) return;
     const impulse = new Vector3(facing * 0.8, 1.2, (Math.random() - 0.5) * 0.4);
     this.physics.spawnDebris(new Vector3(lantern.x, lantern.height * 0.6, lantern.z), impulse, ['#6d615f', '#918982', '#403a44']);
-    this.arena.ringBell(0.8);
+    this.stages.ringBell(0.8);
   }
 
   private spawnRagdoll(view: FighterView, sim: FighterSim): void {
@@ -787,8 +830,8 @@ export class Game {
       this.camera.setMode('menu');
     }
     this.camera.update(dt, activeBattle);
-    this.arena.update(dt, elapsed);
-    this.arena.followCamera(this.camera.camera.position);
+    this.stages.update(dt, elapsed);
+    this.stages.followCamera(this.camera.camera.position);
     if (!this.noVfx) this.vfx?.update(dt, elapsed, activeBattle);
     this.physics?.update(dt);
     if (this.showMode === 'none' && this.mode === 'battle' && this.views) {
@@ -808,6 +851,7 @@ export class Game {
     onResults?: (winner: 0 | 1 | null, reward: MatchReward | null) => void;
     onFrame?: (fps: number, battle: Battle | null) => void;
     onPause?: (paused: boolean) => void;
+    onStage?: (id: string, label: string) => void;
   } | null = null;
 
   attachUi(callbacks: NonNullable<Game['uiCallbacks']>): void {
@@ -881,7 +925,7 @@ export class Game {
     this.vfx?.dispose();
     this.audio.dispose();
     this.camera.dispose();
-    this.arena.dispose();
+    this.stages.dispose();
     this.composer.dispose();
     this.renderer.dispose();
     this.keyboardP1.dispose();

@@ -7181,3 +7181,121 @@
 .sv-vs {
   max-width: 100vw;
 }
+
+/* --------------------------------------------------------------------------
+   25-fighter roster additions: universe filter, scrollable cards, lock states
+   -------------------------------------------------------------------------- */
+
+.sv-universe-tabs {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  padding: 8px clamp(18px, 3.4vw, 58px) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sv-universe-tabs::-webkit-scrollbar { display: none; }
+
+.sv-universe-tab {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid rgba(247, 240, 223, 0.22);
+  color: rgba(247, 240, 223, 0.66);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  background: rgba(11, 9, 13, 0.3);
+  transition: color 140ms var(--sv-ease), border-color 140ms var(--sv-ease), background-color 140ms var(--sv-ease);
+}
+.sv-universe-tab b {
+  font-weight: 600;
+  opacity: 0.5;
+  margin-left: 4px;
+}
+.sv-universe-tab::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--uni, var(--sv-sun));
+  vertical-align: 1px;
+}
+.sv-universe-tab:hover,
+.sv-universe-tab:focus-visible {
+  color: var(--sv-cream);
+  border-color: rgba(247, 240, 223, 0.6);
+}
+.sv-universe-tab.is-selected {
+  color: var(--sv-ink);
+  border-color: var(--sv-cream);
+  background: var(--sv-cream);
+}
+
+.sv-roster__list {
+  max-height: min(46vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(247, 240, 223, 0.24) transparent;
+}
+.sv-roster__list::-webkit-scrollbar { width: 6px; }
+.sv-roster__list::-webkit-scrollbar-thumb { background: rgba(247, 240, 223, 0.24); }
+
+.sv-roster-card.is-locked {
+  opacity: 0.58;
+  border-style: dashed;
+}
+.sv-roster-card.is-locked.is-selected {
+  opacity: 0.8;
+}
+.sv-roster-card.is-locked .sv-roster-card__flag {
+  color: var(--sv-sun);
+}
+.sv-roster-card.is-hidden,
+.sv-rival-choice.is-hidden {
+  display: none;
+}
+
+.sv-rival__choices {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  max-height: min(34vh, 300px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(247, 240, 223, 0.24) transparent;
+}
+.sv-rival__choices::-webkit-scrollbar { width: 6px; }
+.sv-rival__choices::-webkit-scrollbar-thumb { background: rgba(247, 240, 223, 0.24); }
+.sv-rival-choice.is-locked {
+  opacity: 0.55;
+  border-style: dashed;
+}
+.sv-rival-choice__lock {
+  font-style: normal;
+  font-size: 7px;
+  color: var(--sv-sun);
+  opacity: 0.8;
+}
+
+.sv-fighter-tabs {
+  max-width: min(66vw, 860px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sv-fighter-tabs::-webkit-scrollbar { display: none; }
+.sv-fighter-tabs button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 880px) {
+  .sv-universe-tabs { padding-inline: 18px; }
+  .sv-roster__list { max-height: 34vh; }
+  .sv-rival__choices { max-height: 24vh; }
+  .sv-fighter-tabs { max-width: 100%; }
+}

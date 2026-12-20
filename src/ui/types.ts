@@ -37,6 +37,8 @@ export interface MatchConfig {
   p2: FighterId;
   mode: MatchMode;
   difficulty: AIDifficulty;
+  /** Presentation stage id (StageManager); defaults to Celestial Torii. */
+  stage?: string;
 }
 
 /**
