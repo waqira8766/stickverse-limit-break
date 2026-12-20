@@ -11,10 +11,12 @@ import {
 import { FighterAnimator, type AnimationContext } from '../animation/Animator';
 import type { FighterSim } from './FighterSim';
 import type { FighterDefinition } from './types';
+import type { FormBlueprint } from './roster/Shared';
 import type { FighterRig } from './Rig';
 import type { Battle } from '../combat/Battle';
 import type { EventBus } from '../core/Events';
 import { clamp, damp } from '../core/math';
+import { describeFormTags } from './FormLayer';
 import type { InputFrame } from '../input/InputFrame';
 import { BTN } from '../input/InputFrame';
 
@@ -57,6 +59,8 @@ export class FighterView {
   private lastPrevX = 0;
   private snapNextFrame = true;
   private facingCheat = 0.52;
+  /** Form identity currently painted onto the rig; '' means base appearance. */
+  private formKey = '';
 
   constructor(definition: FighterDefinition, options: ViewOptions) {
     this.definition = definition;
@@ -105,6 +109,17 @@ export class FighterView {
     return !this.hidden;
   }
 
+  /** Tag families this fighter's forms can show (QA/debug view of the mapping). */
+  get formTags(): readonly string[] {
+    const style = this.rig.styleRef;
+    const options = { hasStand: this.definition.universe === 'jojo', hairType: style.hairType, traits: style.traits ?? [] };
+    const tags: string[] = [];
+    for (const form of this.definition.forms ?? []) {
+      tags.push(...describeFormTags({ id: form.name, aura: form.aura, vfxTags: form.vfxTags }, options));
+    }
+    return tags;
+  }
+
   setVisible(visible: boolean): void {
     this.hidden = !visible;
     this.group.visible = visible;
@@ -131,6 +146,8 @@ export class FighterView {
         this.koHandled = true;
         this.animator.clearAction(0);
         this.rig.root.visible = false;
+        // Form dressing follows the hidden rig; drop it with the fighter.
+        this.setFormKey(null);
         this.opts.onKO?.(this, sim);
       }
       this.shadow.visible = false;
@@ -160,6 +177,8 @@ export class FighterView {
       if (moveId !== this.lastMoveId) {
         this.lastMoveId = moveId;
         this.animator.playAction(sim.move.animation, { fadeTicks: 2 });
+        // Stands counter-punch on the committed move, not on every hit event.
+        this.rig.formLayerRef.punchNow();
         this.opts.onAttack?.(this, sim);
       }
     } else {
@@ -170,6 +189,7 @@ export class FighterView {
       this.animator.playAction('awaken', { fadeTicks: 2 });
     }
     this.lastTransformState = sim.state === 'transform';
+    this.syncForm(sim);
 
     if (sim.state === 'hitstun' && this.lastState !== 'hitstun') {
       this.animator.playAction(sim.hitstunTicks > 26 ? 'hitHeavy' : 'hitLight', { fadeTicks: 1 });
@@ -257,9 +277,9 @@ export class FighterView {
       z = sim.prevZ + (sim.z - sim.prevZ) * alpha;
     }
     if (!Number.isFinite(x)) x = sim.x;
-    this.group.position.set(x, y, z);
     const targetYaw = sim.facing * (Math.PI / 2 - this.facingCheat);
     this.visualYaw = dampAngle(this.visualYaw, targetYaw, 12, dt);
+    this.group.position.set(x, y, z);
     this.group.rotation.y = this.visualYaw;
     this.group.visible = this.rig.root.visible;
     this.shadow.visible = this.rig.root.visible;
@@ -273,8 +293,42 @@ export class FighterView {
     this.shadow.scale.set(scale, scale, scale);
     (this.shadow.material as MeshBasicMaterial).opacity = clamp(0.75 - height * 0.1, 0.14, 0.75);
     this.shadow.rotation.z = this.visualYaw;
-    this.rig.getBone('head');
+    const layer = this.rig.formLayerRef;
+    const attacking = sim.state === 'attack' && !!sim.move && sim.moveTick <= LOOK_ACTIVE_TICKS;
+    const auraTarget = this.formTarget(sim);
+    layer.setPose(x, z, sim.facing, sim.stateAge * 0.28, Math.abs(sim.vx) > 0.8);
+    layer.update(dt, auraTarget, sim.meter / 100, attacking);
     void cameraPosition;
+  }
+
+  /**
+   * Aura presence target for the current sim state. Lifecycle (which form is
+   * painted onto the rig) is handled in fixedUpdate; this is purely render-side
+   * fade and presentation and never feeds back into combat.
+   */
+  private formTarget(sim: FighterSim): number {
+    const form = this.rig.formLayerRef.form;
+    if (!form || sim.state === 'ko' || !this.rig.root.visible) return 0;
+    // Stay lit through the transform cutscene and brief hitstop so the aura
+    // lands with the form instead of popping in after it.
+    if (sim.state === 'transform') return 0.85;
+    return 1;
+  }
+
+  /**
+   * Applies the form palette whenever the sim's active form changes. Runs in the
+   * fixed step so the visual swap is deterministic with combat, but the palette
+   * change itself is presentation only.
+   */
+  private syncForm(sim: FighterSim): void {
+    this.setFormKey(sim.form);
+  }
+
+  private setFormKey(form: FormBlueprint | null): void {
+    const key = form ? form.name : '';
+    if (key === this.formKey) return;
+    this.formKey = key;
+    this.rig.applyForm(form);
   }
 
   currentSim: FighterSim | null = null;
@@ -287,6 +341,10 @@ export class FighterView {
       this.lastMoveId = '';
       this.koHandled = false;
       this.rig.root.visible = true;
+      // A rematch or preview swap re-enters from whatever the new sim holds;
+      // clearing the key first guarantees KO-hidden forms are restored.
+      this.formKey = '\u0000';
+      this.setFormKey(sim.form);
     }
     this.currentSim = sim;
     this.currentBattle = battle;
@@ -309,6 +367,9 @@ export class FighterView {
     this.rig.dispose();
   }
 }
+
+/** Ticks into an attack that still count as the committed strike for pulses. */
+const LOOK_ACTIVE_TICKS = 14;
 
 function dampAngle(current: number, target: number, lambda: number, dt: number): number {
   let diff = target - current;
