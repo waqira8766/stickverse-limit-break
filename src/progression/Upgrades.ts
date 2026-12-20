@@ -1,5 +1,7 @@
 import type { FighterId, RosterArchetype } from '../fighters/roster/Shared';
+import { STARTING_FIGHTERS } from '../fighters/roster/Shared';
 import type { FighterStats } from '../fighters/types';
+import type { UpgradeBlockReason } from './ApiTypes';
 import { normalizeFighterStats } from './Mastery';
 import {
   UPGRADE_NODE_IDS,
@@ -59,14 +61,7 @@ export interface UpgradeEffects {
   totalRanks: number;
 }
 
-export type UpgradeBlockReason =
-  | 'unknown-fighter'
-  | 'fighter-locked'
-  | 'unknown-node'
-  | 'max-rank'
-  | 'mastery'
-  | 'prerequisite'
-  | 'currency';
+export type { UpgradeBlockReason };
 
 export interface UpgradePurchaseCheck {
   ok: boolean;
@@ -420,8 +415,20 @@ export function getUpgradeStates(profile: PlayerProfile, fighterId: FighterId): 
       requiredMastery: maxed ? null : requiredMasteryFor(node, rank),
       canPurchase: check.ok,
       maxed,
+      reason: check.reason,
     };
   });
+}
+
+/**
+ * Fighter ownership gate that also honours `STARTING_FIGHTERS`. `canPurchase`
+ * compares against `unlockedFighters` directly, so a partial profile that does
+ * not list a starter would block its upgrades; the UI API uses this instead.
+ */
+export function isFighterOwnedForUpgrades(profile: PlayerProfile, fighterId: FighterId): boolean {
+  if (profile?.flags?.debugUnlockAll === true) return true;
+  if (STARTING_FIGHTERS.includes(fighterId)) return true;
+  return Array.isArray(profile?.unlockedFighters) && profile.unlockedFighters.includes(fighterId);
 }
 
 /**
