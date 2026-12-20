@@ -21,6 +21,9 @@ type JBodyInterface = InstanceType<JoltApi['BodyInterface']>;
 type JJoltInterface = InstanceType<JoltApi['JoltInterface']>;
 type JGroupFilterTable = InstanceType<JoltApi['GroupFilterTable']>;
 type JConstraint = InstanceType<JoltApi['Constraint']>;
+type JObjectLayerPairFilter = InstanceType<JoltApi['ObjectLayerPairFilterTable']>;
+type JBroadPhaseLayerInterface = InstanceType<JoltApi['BroadPhaseLayerInterfaceTable']>;
+type JObjectVsBroadPhaseLayerFilter = InstanceType<JoltApi['ObjectVsBroadPhaseLayerFilterTable']>;
 
 const OBJECT_LAYER_STATIC = 0;
 const OBJECT_LAYER_MOVING = 1;
@@ -79,6 +82,13 @@ export class JoltAdapter {
   private readonly tmpPosition: JRVec3;
   private readonly tmpRotation: JQuat;
 
+  // The layer tables are read by the physics system for its whole lifetime, so
+  // they are kept alive and only released in dispose(), after the world is gone.
+  // (The pair filter is JS-managed by the bindings and needs no manual destroy.)
+  private readonly objectLayerPairFilter: JObjectLayerPairFilter;
+  private readonly broadPhaseLayerInterface: JBroadPhaseLayerInterface;
+  private readonly objectVsBroadPhaseLayerFilter: JObjectVsBroadPhaseLayerFilter;
+
   private readonly bodyRecords = new Map<number, BodyRecord>();
   private readonly constraintRecords = new Map<number, ConstraintRecord>();
   private readonly filterRecords = new Map<number, FilterRecord>();
@@ -95,12 +105,14 @@ export class JoltAdapter {
     const objectLayerPairFilter = new J.ObjectLayerPairFilterTable(NUM_OBJECT_LAYERS);
     objectLayerPairFilter.EnableCollision(OBJECT_LAYER_STATIC, OBJECT_LAYER_MOVING);
     objectLayerPairFilter.EnableCollision(OBJECT_LAYER_MOVING, OBJECT_LAYER_MOVING);
+    this.objectLayerPairFilter = objectLayerPairFilter;
 
     const bpStatic = new J.BroadPhaseLayer(BP_LAYER_STATIC);
     const bpMoving = new J.BroadPhaseLayer(BP_LAYER_MOVING);
     const broadPhaseInterface = new J.BroadPhaseLayerInterfaceTable(NUM_OBJECT_LAYERS, NUM_BP_LAYERS);
     broadPhaseInterface.MapObjectToBroadPhaseLayer(OBJECT_LAYER_STATIC, bpStatic);
     broadPhaseInterface.MapObjectToBroadPhaseLayer(OBJECT_LAYER_MOVING, bpMoving);
+    this.broadPhaseLayerInterface = broadPhaseInterface;
 
     const settings = new J.JoltSettings();
     settings.mMaxBodies = MAX_BODIES;
@@ -108,12 +120,14 @@ export class JoltAdapter {
     settings.mMaxContactConstraints = MAX_CONTACT_CONSTRAINTS;
     settings.mObjectLayerPairFilter = objectLayerPairFilter;
     settings.mBroadPhaseLayerInterface = broadPhaseInterface;
-    settings.mObjectVsBroadPhaseLayerFilter = new J.ObjectVsBroadPhaseLayerFilterTable(
+    const objectVsBroadPhaseLayerFilter = new J.ObjectVsBroadPhaseLayerFilterTable(
       broadPhaseInterface,
       NUM_BP_LAYERS,
       objectLayerPairFilter,
       NUM_OBJECT_LAYERS,
     );
+    settings.mObjectVsBroadPhaseLayerFilter = objectVsBroadPhaseLayerFilter;
+    this.objectVsBroadPhaseLayerFilter = objectVsBroadPhaseLayerFilter;
 
     this.world = new J.JoltInterface(settings);
     J.destroy(settings);
@@ -158,7 +172,9 @@ export class JoltAdapter {
 
   step(dt: number): void {
     if (this.disposed) return;
-    this.world.Step(dt, 1);
+    // A NaN/absurd delta would poison every body in the world; drop it instead.
+    if (!Number.isFinite(dt) || dt <= 0) return;
+    this.world.Step(Math.min(dt, 0.25), 1);
   }
 
   // ---------------------------------------------------------------------------
@@ -209,14 +225,19 @@ export class JoltAdapter {
     options: BodySpawnOptions = {},
   ): number {
     if (this.disposed) return 0;
+    if (!isFiniteVec3(halfExtents) || halfExtents.x <= 0 || halfExtents.y <= 0 || halfExtents.z <= 0) return 0;
     const half = new this.J.Vec3(halfExtents.x, halfExtents.y, halfExtents.z);
-    const shape = new this.J.BoxShape(half, 0.02);
+    // Jolt requires the convex radius to stay below the smallest half extent;
+    // tiny debris chunks would otherwise build degenerate colliders.
+    const minHalf = Math.min(halfExtents.x, halfExtents.y, halfExtents.z);
+    const shape = new this.J.BoxShape(half, Math.min(0.02, minHalf * 0.45));
     this.J.destroy(half);
     return this.attachDynamicShape(shape, position, rotation, options);
   }
 
   createSphere(radius: number, position: Vec3Like, rotation: QuatLike, options: BodySpawnOptions = {}): number {
     if (this.disposed) return 0;
+    if (!Number.isFinite(radius) || radius <= 0) return 0;
     const shape = new this.J.SphereShape(Math.max(0.01, radius));
     return this.attachDynamicShape(shape, position, rotation, options);
   }
@@ -229,6 +250,7 @@ export class JoltAdapter {
     options: BodySpawnOptions = {},
   ): number {
     if (this.disposed) return 0;
+    if (!Number.isFinite(halfHeight) || !Number.isFinite(radius) || radius <= 0) return 0;
     const shape = new this.J.CapsuleShape(Math.max(0.005, halfHeight), Math.max(0.01, radius));
     return this.attachDynamicShape(shape, position, rotation, options);
   }
@@ -239,8 +261,14 @@ export class JoltAdapter {
     rotation: QuatLike,
     options: BodySpawnOptions,
   ): number {
+    // Reject here: a NaN position would poison the whole world from inside Jolt.
+    if (!isFiniteVec3(position)) {
+      this.J.destroy(shape);
+      return 0;
+    }
+    const safeRotation = sanitizeRotation(rotation);
     const bodyPosition = new this.J.RVec3(position.x, position.y, position.z);
-    const bodyRotation = new this.J.Quat(rotation.x, rotation.y, rotation.z, rotation.w);
+    const bodyRotation = new this.J.Quat(safeRotation.x, safeRotation.y, safeRotation.z, safeRotation.w);
     const creation = new this.J.BodyCreationSettings(
       shape,
       bodyPosition,
@@ -293,8 +321,9 @@ export class JoltAdapter {
     position: Vec3Like,
     friction: number,
   ): number {
+    if (!isFiniteVec3(position) || ![halfX, halfY, halfZ].every(Number.isFinite)) return 0;
     const half = new this.J.Vec3(halfX, halfY, halfZ);
-    const shape = new this.J.BoxShape(half, 0.02);
+    const shape = new this.J.BoxShape(half, Math.min(0.02, Math.min(halfX, halfY, halfZ) * 0.45));
     this.J.destroy(half);
 
     const bodyPosition = new this.J.RVec3(position.x, position.y, position.z);
@@ -347,6 +376,9 @@ export class JoltAdapter {
     out.qy = this.tmpRotation.GetY();
     out.qz = this.tmpRotation.GetZ();
     out.qw = this.tmpRotation.GetW();
+    // Never hand a poisoned transform to the presentation layer: callers would
+    // write NaN into shared three.js matrices and corrupt the whole frame.
+    if (![out.px, out.py, out.pz, out.qx, out.qy, out.qz, out.qw].every(Number.isFinite)) return false;
     return true;
   }
 
@@ -354,6 +386,7 @@ export class JoltAdapter {
     if (this.disposed) return;
     const record = this.bodyRecords.get(handle);
     if (!record) return;
+    if (![x, y, z].every(Number.isFinite)) return;
     const impulse = new this.J.Vec3(x, y, z);
     record.body.AddImpulse(impulse);
     this.J.destroy(impulse);
@@ -363,6 +396,7 @@ export class JoltAdapter {
     if (this.disposed) return;
     const record = this.bodyRecords.get(handle);
     if (!record) return;
+    if (![x, y, z].every(Number.isFinite)) return;
     const impulse = new this.J.Vec3(x, y, z);
     record.body.AddAngularImpulse(impulse);
     this.J.destroy(impulse);
@@ -404,6 +438,7 @@ export class JoltAdapter {
     const recordA = this.bodyRecords.get(bodyA);
     const recordB = this.bodyRecords.get(bodyB);
     if (!recordA || !recordB) return 0;
+    if (!isFiniteVec3(point)) return 0;
 
     const worldPoint = new this.J.RVec3(point.x, point.y, point.z);
     const settings = new this.J.PointConstraintSettings();
@@ -454,6 +489,12 @@ export class JoltAdapter {
       this.J.destroy(this.tmpPosition);
       this.J.destroy(this.tmpRotation);
       this.J.destroy(this.world);
+      // The world was the last consumer of the native layer tables; release
+      // them only now, otherwise the physics system would dangle mid-teardown.
+      // ObjectLayerPairFilterTable is JS-managed in the current bindings and
+      // must NOT go through J.destroy (traps with "table index out of bounds").
+      this.J.destroy(this.objectVsBroadPhaseLayerFilter);
+      this.J.destroy(this.broadPhaseLayerInterface);
     } catch (error) {
       console.warn('[physics] Jolt teardown encountered an error.', error);
     } finally {
@@ -464,4 +505,21 @@ export class JoltAdapter {
       this.disposed = true;
     }
   }
+}
+
+function isFiniteVec3(v: { readonly x: number; readonly y: number; readonly z: number }): boolean {
+  return Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
+}
+
+/**
+ * Returns a finite, unit-length rotation. Zero-length or NaN quaternions
+ * collapse to identity instead of spawning a garbage orientation, because a
+ * spawn should not fail over a presentation-only detail.
+ */
+function sanitizeRotation(q: QuatLike): QuatLike {
+  if (![q.x, q.y, q.z, q.w].every(Number.isFinite)) return { x: 0, y: 0, z: 0, w: 1 };
+  const lengthSq = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+  if (lengthSq < 1e-8) return { x: 0, y: 0, z: 0, w: 1 };
+  const inv = 1 / Math.sqrt(lengthSq);
+  return { x: q.x * inv, y: q.y * inv, z: q.z * inv, w: q.w * inv };
 }
