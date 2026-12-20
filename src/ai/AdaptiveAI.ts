@@ -164,6 +164,7 @@ interface FighterView {
   readonly z: number;
   readonly vx: number;
   readonly vy: number;
+  readonly vz: number;
   readonly facing: 1 | -1;
   readonly state: FighterState;
   readonly health: number;
@@ -243,6 +244,7 @@ function viewOf(fighter: FighterSim): FighterView {
     z: fighter.z,
     vx: fighter.vx,
     vy: fighter.vy,
+    vz: fighter.vz,
     facing: fighter.facing,
     state: fighter.state,
     health: fighter.health,
@@ -414,6 +416,7 @@ export class AdaptiveAI {
   private ultimateWaitTarget = 40;
   private lastTransformAttempt = -999;
   private lastSpecialTick = -999;
+  private ultimateImminent = false;
   private blockedStreak = 0;
   private defendedThreatKey = '';
   private defenseRoll: DefenseRoll = { block: true, parry: false, mistake: false };
@@ -462,6 +465,7 @@ export class AdaptiveAI {
     this.ultimateWaitTarget = 40;
     this.lastTransformAttempt = -999;
     this.lastSpecialTick = -999;
+    this.ultimateImminent = false;
     this.blockedStreak = 0;
     this.defendedThreatKey = '';
     this.defenseRoll = { block: true, parry: false, mistake: false };
@@ -520,6 +524,7 @@ export class AdaptiveAI {
 
     const self = viewOf(selfSim);
     const currentEnemy = viewOf(enemySim);
+    this.ultimateImminent = this.isUltimateImminent(battle, self, currentEnemy);
     this.pushSnapshot(now, self, currentEnemy, battle);
     this.tracker.observe(this.habitObservation(self, currentEnemy));
     this.habitCache = this.tracker.summary();
@@ -541,6 +546,7 @@ export class AdaptiveAI {
     this.ultimateWaitTarget = 40;
     this.lastTransformAttempt = -999;
     this.lastSpecialTick = -999;
+    this.ultimateImminent = false;
     this.blockedStreak = 0;
     this.defendedThreatKey = '';
     this.defenseRoll = { block: true, parry: false, mistake: false };
@@ -692,7 +698,7 @@ export class AdaptiveAI {
     if (this.plan) this.updatePlanState(self, delayed);
 
     if (this.plan && !this.isPlanComplete(this.plan, self, now)) {
-      const threat = this.assessThreat(self, delayed, enemyBook);
+      const threat = this.assessThreat(self, delayed, enemyBook, now);
       if (threat.kind !== 'none' && this.canInterruptPlan(this.plan, self, now, threat)) {
         const defense = this.chooseDefense(self, delayed, threat, now);
         if (defense) this.plan = defense;
@@ -724,7 +730,7 @@ export class AdaptiveAI {
   ): Plan | null {
     const enemy = delayed.enemy;
     const distance = Math.abs(enemy.x - self.x);
-    const threat = this.assessThreat(self, delayed, enemyBook);
+    const threat = this.assessThreat(self, delayed, enemyBook, now);
 
     if (threat.kind !== 'none' && threat.eta <= 14) {
       const defense = this.chooseDefense(self, delayed, threat, now);
@@ -743,7 +749,7 @@ export class AdaptiveAI {
     if (self.state === 'attack' || self.state === 'dash') return null;
 
     const preservingUltimate =
-      self.canUltimate && !currentEnemy.invulnerable && self.meter >= FIGHT.ultimateCost;
+      this.ultimateImminent && self.meter >= FIGHT.ultimateCost;
 
     const ultimate = this.maybeUltimate(battle, self, currentEnemy, now);
     if (ultimate) return ultimate;
@@ -762,10 +768,14 @@ export class AdaptiveAI {
       distance <= book.heavy.reach + 0.4
     ) {
       const follow =
-        this.zSafe(book.fastestPunish) && this.canConnect(book.fastestPunish, self, enemy, 1)
+        this.laneSafe(book.fastestPunish, self, enemy) && this.canConnect(book.fastestPunish, self, enemy, 1)
           ? book.fastestPunish
           : book.heavy;
-      if (this.canConnect(follow, self, enemy, 1) && this.rng.chance(0.55 + this.profile.aggression * 0.4)) {
+      if (
+        this.laneSafe(follow, self, enemy) &&
+        this.canConnect(follow, self, enemy, 1) &&
+        this.rng.chance(0.55 + this.profile.aggression * 0.4)
+      ) {
         return this.attackPlan(self, follow, now, 1, 'combo', book);
       }
     }
@@ -777,7 +787,7 @@ export class AdaptiveAI {
       const antiAirChance = this.antiAirChance();
       if (
         distance <= book.antiAir.reach + 0.45 &&
-        this.zSafe(book.antiAir) &&
+        this.laneSafe(book.antiAir, self, enemy) &&
         this.canConnect(book.antiAir, self, enemy, 0) &&
         this.rng.chance(antiAirChance)
       ) {
@@ -848,9 +858,13 @@ export class AdaptiveAI {
   // Threat assessment / defence
   // -------------------------------------------------------------------------
 
-  private assessThreat(self: FighterView, delayed: Snapshot, enemyBook: MoveBook): Threat {
+  private assessThreat(self: FighterView, delayed: Snapshot, enemyBook: MoveBook, now: number): Threat {
     const enemy = delayed.enemy;
     const distance = Math.abs(enemy.x - self.x);
+    // The snapshot is a perception-delayed observation; eta must be counted
+    // from the real elapsed time, otherwise every block is late by the full
+    // reaction delay and quick attacks become unblockable to the CPU.
+    const perceivedLag = Math.max(0, now - delayed.tick);
     let best: Threat = NO_THREAT;
 
     if (enemy.state === 'attack' && enemy.moveId) {
@@ -860,7 +874,7 @@ export class AdaptiveAI {
         for (const window of facts.windows) {
           const rawEta = window.start - enemy.moveTick;
           if (rawEta < -4 || rawEta > 32) continue;
-          const eta = Math.max(0, rawEta);
+          const eta = Math.max(0, rawEta - perceivedLag);
           const projectedDistance = distance - Math.max(0, closing) * (eta / 60);
           if (projectedDistance > window.reach + 0.45) continue;
           if (self.y > 1.8 && window.maxY < 1.4) continue;
@@ -884,7 +898,7 @@ export class AdaptiveAI {
       const t = (self.x - p.x) / p.vx;
       if (t < -2 || t > 50) continue;
       if (Math.abs(p.y - (self.y + 1.1)) > 1.8) continue;
-      const eta = Math.max(0, t);
+      const eta = Math.max(0, t - perceivedLag);
       if (eta < best.eta) {
         best = {
           kind: 'projectile',
@@ -900,7 +914,7 @@ export class AdaptiveAI {
     for (const z of delayed.zones) {
       if (z.age >= z.delay) continue;
       if (Math.abs(self.x - z.x) > z.radius * 1.15) continue;
-      const eta = Math.max(0, z.delay - z.age);
+      const eta = Math.max(0, z.delay - z.age - perceivedLag);
       if (eta < best.eta) {
         best = {
           kind: 'zone',
@@ -1015,13 +1029,14 @@ export class AdaptiveAI {
   // Offence choices
   // -------------------------------------------------------------------------
 
-  private maybeUltimate(battle: Battle, self: FighterView, enemy: FighterView, now: number): Plan | null {
-    if (!self.canUltimate || enemy.invulnerable || battle.cinematic !== null) return null;
-    if (this.ultimateReadyTick < 0) {
-      this.ultimateReadyTick = now;
-      this.ultimateWaitTarget = 24 + this.rng.int(0, 40);
-    }
-    const waited = now - this.ultimateReadyTick;
+  /**
+   * True when an ultimate window is actually open right now. While this holds,
+   * meter is reserved (specials stand down); outside of it a full meter must
+   * NOT starve specials — against a healthy, defensive opponent the window can
+   * stay shut for an entire round.
+   */
+  private isUltimateImminent(battle: Battle, self: FighterView, enemy: FighterView): boolean {
+    if (!self.canUltimate || enemy.invulnerable || battle.cinematic !== null) return false;
     const vulnerableState =
       enemy.state === 'hitstun' ||
       enemy.state === 'launched' ||
@@ -1031,8 +1046,16 @@ export class AdaptiveAI {
       battle.roundTimerTicks < 20 * 60 ||
       self.roundsWon < enemy.roundsWon ||
       self.healthRatio + 0.08 < enemy.healthRatio;
-    const sensible = enemy.healthRatio <= 0.58 || vulnerableState || clutching;
-    if (!sensible) return null;
+    return enemy.healthRatio <= 0.58 || vulnerableState || clutching;
+  }
+
+  private maybeUltimate(battle: Battle, self: FighterView, enemy: FighterView, now: number): Plan | null {
+    if (!this.isUltimateImminent(battle, self, enemy)) return null;
+    if (this.ultimateReadyTick < 0) {
+      this.ultimateReadyTick = now;
+      this.ultimateWaitTarget = 24 + this.rng.int(0, 40);
+    }
+    const waited = now - this.ultimateReadyTick;
     if (waited < this.ultimateWaitTarget) return null;
     if (!this.rng.chance(this.profile.ultimateChance)) return null;
     this.ultimateReadyTick = -1;
@@ -1053,7 +1076,10 @@ export class AdaptiveAI {
   ): Plan | null {
     if (preservingUltimate || !self.fullyActionable || !self.grounded) return null;
     if (self.meter >= 88) return null;
-    if (distance < 3.4) return null;
+    // Charge from a distance, or against an opponent who is not a threat:
+    // an idle/crouching/downed foe gives the startup window for free.
+    const passiveEnemy = enemy.state === 'idle' || enemy.state === 'crouch' || enemy.state === 'knockdown';
+    if (distance < 3.4 && !(passiveEnemy && (this.habitCache.stationaryRatio > 0.55 || enemy.state === 'knockdown'))) return null;
     if (enemy.state === 'attack' || enemy.state === 'dash' || enemy.state === 'charge') return null;
     // Don't charge into an opponent who is already walking us down, and respect
     // a ready projectile.
@@ -1110,7 +1136,7 @@ export class AdaptiveAI {
     if (distance <= (book.lightChain[0]?.reach ?? 1.2) + 0.55 && ticks >= 30 && ticks <= 52) {
       const delay = this.rng.int(2, 7);
       const meaty = book.lightChain[0] ?? book.fastestPunish;
-      if (this.zSafe(meaty) && this.canConnect(meaty, self, enemy, delay)) return this.attackPlan(self, meaty, now, delay, 'meaty', book);
+      if (this.laneSafe(meaty, self, enemy) && this.canConnect(meaty, self, enemy, delay)) return this.attackPlan(self, meaty, now, delay, 'meaty', book);
     }
     if (distance > 3.4) {
       if (this.rng.chance(this.profile.chargeChance)) {
@@ -1146,16 +1172,19 @@ export class AdaptiveAI {
       }
 
       const heavy = book.heavy;
+      const punishWith = heavy.launch && this.laneSafe(heavy, self, enemy) ? heavy : book.fastestPunish;
       if (
-        distance <= heavy.reach + 0.35 &&
-        remaining >= heavy.startup + 2 &&
-        this.canConnect(heavy, self, enemy, 0)
+        distance <= punishWith.reach + 0.35 &&
+        remaining >= punishWith.startup + 2 &&
+        this.laneSafe(punishWith, self, enemy) &&
+        this.canConnect(punishWith, self, enemy, 0)
       ) {
-        return this.attackPlan(self, heavy.launch ? heavy : book.fastestPunish, now, 0, 'whiff punish', book);
+        return this.attackPlan(self, punishWith, now, 0, 'whiff punish', book);
       }
       if (
         distance <= book.fastestPunish.reach + 0.35 &&
         remaining >= book.fastestPunish.startup + 1 &&
+        this.laneSafe(book.fastestPunish, self, enemy) &&
         this.zSafe(book.fastestPunish) &&
         this.canConnect(book.fastestPunish, self, enemy, 0)
       ) {
@@ -1176,7 +1205,7 @@ export class AdaptiveAI {
       if (rush && this.rng.chance(this.profile.whiffPunishChance)) return this.specialPlan(self, rush, now, 'charge punish');
       if (
         distance <= book.fastestPunish.reach + 0.3 &&
-        this.zSafe(book.fastestPunish) &&
+        this.laneSafe(book.fastestPunish, self, enemy) &&
         this.canConnect(book.fastestPunish, self, enemy, 0)
       ) {
         return this.attackPlan(self, book.fastestPunish, now, 0, 'charge punish', book);
@@ -1196,7 +1225,30 @@ export class AdaptiveAI {
     if (preservingUltimate) return null;
     const projectile = this.readySpecial(self, book.projectile, now);
     if (!projectile || !self.grounded) return null;
-    if (distance < 2.7) return null;
+
+    // Lane scrub: a projectile hit or block zeroes the victim's vz without
+    // any pushbox grind, so while the lane is offset a zoning shot is always
+    // worth firing — it stops the slow walk that ends up splitting the plane.
+    // Project the lane gap to impact time (fire startup + flight): a shot
+    // that arrives after the walk left its tolerance whiffs and scrubs
+    // nothing.
+    const shotTicks = projectile.startup + 12 + distance / 12;
+    const gapAtImpact = Math.abs(
+      enemy.z + enemy.vz * (shotTicks / 60) - (self.z + self.vz * (shotTicks / 60)),
+    );
+    if (
+      this.laneDanger(self, enemy) &&
+      gapAtImpact < 0.6 &&
+      distance <= 9.5 &&
+      this.rng.chance(0.9)
+    ) {
+      this.lastSpecialTick = now;
+      return this.specialPlan(self, projectile, now, 'lane scrub shot');
+    }
+
+    // Point-blank shots waste the startup while a normal would do; hold them
+    // for true spacing.
+    if (distance < 1.6) return null;
     if (now - this.lastSpecialTick < 30) return null;
 
     const passive =
@@ -1228,8 +1280,14 @@ export class AdaptiveAI {
     now: number,
   ): Plan | null {
     if (preservingUltimate) return null;
-    if (now - this.lastSpecialTick < 35) return null;
-    if (!this.rng.chance(this.profile.specialChance)) return null;
+    // In the lane danger band the drift is already running and only a landed
+    // or blocked special re-rolls (z-zero: zeroes) the victim's vz, so drop
+    // the per-decision gating and let the specials' own cooldowns pace them.
+    const scrubbing = this.laneDanger(self, enemy);
+    if (!scrubbing) {
+      if (now - this.lastSpecialTick < 35) return null;
+      if (!this.rng.chance(this.profile.specialChance)) return null;
+    }
 
     // Teleport: answer projectiles and long whiffs, or escape a corner.
     const teleport = this.readySpecial(self, book.teleport, now);
@@ -1247,32 +1305,51 @@ export class AdaptiveAI {
     }
 
     const rush = this.readySpecial(self, book.rush, now);
-    if (rush && distance >= 2.2 && distance <= 8.4) {
+    if (rush && distance <= 8.4) {
+      // Rush at any range the hitboxes can actually cover: the lunge closes
+      // the gap and a connected rush is separated again by its own knockback.
+      // A blocked lunge instead grinds against the pushbox and ratchets the
+      // lane apart, so blockers are answered with projectiles (a blocked
+      // projectile zeroes vz with no body contact), never with rushes.
+      const laneOffset = Math.abs(enemy.z - self.z);
       const goodState =
-        enemy.state === 'block' ||
         enemy.state === 'idle' ||
         enemy.state === 'crouch' ||
         enemy.state === 'run' ||
         (enemy.state === 'attack' && enemy.moveTick > enemy.moveDuration - 26);
-      if (goodState && this.canConnect(rush, self, enemy, 0) && this.rng.chance(0.7)) {
+      const rushChance = laneOffset > 0.15 ? 0.9 : 0.7;
+      if (
+        goodState &&
+        this.laneSafe(rush, self, enemy) &&
+        this.canConnect(rush, self, enemy, 0) &&
+        this.rng.chance(rushChance)
+      ) {
         this.lastSpecialTick = now;
-        return this.specialPlan(self, rush, now, 'rush');
+        return this.specialPlan(self, rush, now, laneOffset > 0.15 ? 'rush scrub' : 'rush');
       }
     }
 
     const zone = this.readySpecial(self, book.zone, now);
     if (zone && distance >= 2.5 && distance <= 7.5) {
       const staticTarget = enemy.state === 'block' || enemy.state === 'idle' || enemy.state === 'crouch';
-      if (staticTarget && this.habitCache.stationaryRatio > 0.35) {
+      // Zones spawn at the victim's own position: the one attack that connects
+      // at ANY lane offset. Past the melee tolerance they are the only way to
+      // keep the round resolving (damage flows, vz stays scrubbed), so fire
+      // them on cooldown instead of standing in a dead lane.
+      const laneDead = Math.abs(enemy.z - self.z) >= 0.8;
+      if (laneDead || scrubbing || (staticTarget && this.habitCache.stationaryRatio > 0.35)) {
         this.lastSpecialTick = now;
-        return this.specialPlan(self, zone, now, 'zone');
+        return this.specialPlan(self, zone, now, laneDead ? 'zone siege' : scrubbing ? 'zone scrub' : 'zone');
       }
     }
 
     const dive = this.readySpecial(self, book.dive, now);
-    if (dive && distance >= 2.6 && distance <= 6.0) {
-      const safeTarget = enemy.state === 'block' || enemy.state === 'idle' || enemy.state === 'crouch' || enemy.state === 'knockdown';
-      if (safeTarget && this.canConnect(dive, self, enemy, 0) && this.rng.chance(0.45)) {
+    if (dive && distance >= 1.5 && distance <= 6.5) {
+      // Slam/meteor specials rise several units before falling: with the
+      // jump arc modelled in canConnect they only connect against airborne
+      // targets, which is exactly their anti-air role.
+      const jumpTarget = enemy.airborne && enemy.y > 1.2 && enemy.y < 4.6;
+      if (jumpTarget && this.canConnect(dive, self, enemy, 0) && this.rng.chance(0.5)) {
         this.lastSpecialTick = now;
         return this.specialPlan(self, dive, now, 'dive');
       }
@@ -1300,12 +1377,13 @@ export class AdaptiveAI {
     const light = book.airLight;
     if (
       distance <= heavy.reach + 0.5 &&
+      this.laneSafe(heavy, self, enemy) &&
       (preferOverhead || this.rng.chance(0.45)) &&
       this.canConnect(heavy, self, enemy, 0)
     ) {
       return heavy;
     }
-    if (distance <= light.reach + 0.4 && this.canConnect(light, self, enemy, 0)) return light;
+    if (distance <= light.reach + 0.4 && this.laneSafe(light, self, enemy) && this.canConnect(light, self, enemy, 0)) return light;
     return null;
   }
 
@@ -1321,11 +1399,18 @@ export class AdaptiveAI {
     const mixup = this.habitCache.blockFrequency > 0.45 || this.blockedStreak >= 1;
 
     // Frame-data-aware attack selection: only commit when the authored hitbox
-    // would actually overlap the observed hurtboxes at the active frame.
+    // would actually overlap the observed hurtboxes at the active frame AND
+    // the move will not push the opponent out of the shared lane.
     const tryAttack = (facts: MoveFacts, note: string, pressure: boolean): Plan | null => {
       const bait = pressure ? this.parryBaitDelay() : 0;
-      if (!this.zSafe(facts) || !this.canConnect(facts, self, enemy, bait)) return null;
+      if (!this.laneSafe(facts, self, enemy) || !this.canConnect(facts, self, enemy, bait)) return null;
       return this.attackPlan(self, facts, now, bait, note, book);
+    };
+    // Same, minus the lane-strictness — used to scrub an offset lane, but
+    // still never grinding the pushbox.
+    const tryAttackUnfiltered = (facts: MoveFacts, note: string): Plan | null => {
+      if (!this.grindSafe(facts, self, enemy) || !this.canConnect(facts, self, enemy, 0)) return null;
+      return this.attackPlan(self, facts, now, 0, note, book);
     };
 
     if (this.blockedStreak >= 2) {
@@ -1371,21 +1456,47 @@ export class AdaptiveAI {
       if (jumpOverhead) return jumpOverhead;
     }
 
-    const attackChance = clamp01(0.44 + this.profile.aggression * 0.42 + (mixup ? 0.08 : 0) + (this.blockedStreak > 0 ? -0.12 : 0));
+    const attackChance = clamp01(0.52 + this.profile.aggression * 0.42 + (mixup ? 0.08 : 0) + (this.blockedStreak > 0 ? -0.12 : 0));
     if (!this.rng.chance(attackChance)) return null;
 
+    // Among the moves the current spacing can start, prefer the smallest
+    // projected lane push: every drifting hit re-rolls the victim's vz, so
+    // corrective and lane-neutral options keep the shared hit plane stable
+    // while still applying pressure. Lunge attacks also grind the pushbox
+    // while the lane is offset, so they carry a small extra cost.
     const light = book.lightChain[0] ?? book.fastestPunish;
-    const lightAttack = tryAttack(light, mixup ? 'pressure' : 'poke', true);
-    if (lightAttack) return lightAttack;
-
-    if (this.rng.chance(0.55)) {
-      const forward = tryAttack(book.forwardHeavy, 'lunge launcher', true);
-      if (forward) return forward;
+    const candidates: Array<[MoveFacts, string]> = [
+      [light, mixup ? 'pressure' : 'poke'],
+      [book.forwardHeavy, 'lunge launcher'],
+      [book.heavy, 'heavy launcher'],
+      [book.safePoke, 'poke'],
+    ];
+    const gap = enemy.z - self.z;
+    const scrubbing = this.laneDanger(self, enemy);
+    let best: Plan | null = null;
+    let bestLane = Number.POSITIVE_INFINITY;
+    for (const [facts, note] of candidates) {
+      if (best && facts.id === best.moveId) continue;
+      const bait = mixup ? this.parryBaitDelay() : 0;
+      if (!this.canConnect(facts, self, enemy, bait)) continue;
+      if (!this.laneSafe(facts, self, enemy) && !(scrubbing && !facts.move.lunge)) continue;
+      const laneCost = Math.abs(gap + facts.knockbackZSigned * 0.75) + (facts.move.lunge ? 0.08 : 0);
+      if (laneCost >= bestLane) continue;
+      const plan = this.attackPlan(self, facts, now, bait, note, book);
+      if (plan) {
+        best = plan;
+        bestLane = laneCost;
+      }
     }
-    const heavy = tryAttack(book.heavy, 'heavy launcher', true);
-    if (heavy) return heavy;
-    const poke = tryAttack(book.safePoke, 'poke', true);
-    if (poke) return poke;
+    if (best) return best;
+
+    // Danger band fallback: landing ANY connectable attack re-rolls the
+    // victim's vz (a blocked hit zeroes it), which beats passivity — a
+    // refused attack never stops the drift, it only delays the scrub.
+    if (scrubbing) {
+      const fallback = tryAttackUnfiltered(light, 'lane pressure') ?? tryAttackUnfiltered(book.heavy, 'lane pressure') ?? tryAttackUnfiltered(book.safePoke, 'lane pressure');
+      if (fallback) return fallback;
+    }
     return null;
   }
 
@@ -1393,6 +1504,9 @@ export class AdaptiveAI {
     if (!self.grounded || self.state === 'block') return null;
     if (distance < 2.4 || distance > 6.4) return null;
     if (enemy.state === 'attack' || enemy.state === 'dash') return null;
+    // A jump-in drifts across the opponent's x and ratchets the lane apart on
+    // any offset; keep aerial mixups for aligned lanes.
+    if (Math.abs(enemy.z - self.z) > 0.15 && distance < 5.5) return null;
     const chance = this.profile.aggression * 0.34 + (this.habitCache.blockFrequency > 0.4 ? 0.1 : 0);
     if (!this.rng.chance(chance)) return null;
     return makePlan('jumpIn', now, {
@@ -1407,6 +1521,9 @@ export class AdaptiveAI {
     if (!self.grounded || self.state === 'block' || self.dashCooldown > 0) return null;
     if (distance < 2.3 || distance > 8.5) return null;
     if (enemy.state === 'attack' && enemy.moveTick < enemy.moveDuration - 12) return null;
+    // A dash covers ~3 units: below that it crosses into the pushbox and the
+    // overlap gets resolved along Z, ratcheting the lane apart.
+    if (Math.abs(enemy.z - self.z) > 0.15 && distance < 4.4) return null;
     if (!this.rng.chance(0.35 + this.profile.aggression * 0.4)) return null;
     return makePlan('dashIn', now, {
       expiresTick: now + 26,
@@ -1472,17 +1589,83 @@ export class AdaptiveAI {
   }
 
   /**
-   * Keep the fighters on the same 2.5D hit plane.
-   *
-   * FighterSim does not damp Z knockback velocity: a single move with a
-   * non-zero knockback Z leaves both fighters drifting apart in Z forever, and
-   * once the lane gap exceeds the hurtbox sum every melee/projectile whiffs.
-   * The CPU therefore refuses to add lane knockback at all and relies on the
-   * many Z-zero moves plus light-button chain continuations. If the engine
-   * later damps Z velocity this guard can be relaxed.
+   * Lane-only safety: a move whose knockback cannot push the victim out of
+   * the shared 2.5D hit plane. FighterSim does not damp Z knockback velocity,
+   * so a landed hit with non-zero vz makes the victim drift forever and, once
+   * the lane gap exceeds the hurtbox sum, every attack in the match whiffs.
    */
   private zSafe(facts: MoveFacts): boolean {
     return facts.knockbackZ < 0.05;
+  }
+
+  /**
+   * Lane-aware gate for attacks.
+   *
+   * A lane-drifting move (roster normals carry a seeded +/-0.18 z knockback)
+   * makes the victim drift forever — FighterSim never damps vz — and a lane
+   * gap beyond ~0.7 world units whiffs every attack in the match. But refusing
+   * to attack also stops the scrubbing, because *every* landed hit re-rolls
+   * vz and z-zero specials set it to 0. The gate therefore keeps the walk
+   * bounded instead of trying to freeze it:
+   * - lane-neutral moves (|kbz| < 0.05) are always fine;
+   * - a victim pinned at the arena clamp absorbs the drift;
+   * - corrective drift (closing an existing gap) is always welcome;
+   * - near-aligned lanes tolerate any drift: exchange frequency scrubs vz and
+   *   the induced walk stays inside the connect tolerance;
+   * - beyond that only corrective or lane-neutral attacks may fire, which
+   *   freezes the walk at a range where specials still connect.
+   */
+  private laneSafe(facts: MoveFacts, self: FighterView, enemy: FighterView): boolean {
+    // No attack may grind the pushbox while the lane is offset: the grind
+    // ratchets the lane apart far faster than knockback drift ever could.
+    if (!this.grindSafe(facts, self, enemy)) return false;
+    const kbz = facts.knockbackZSigned;
+    const gap = enemy.z - self.z;
+    const absGap = Math.abs(gap);
+    if (this.zSafe(facts)) return true;
+    if (kbz > 0 ? enemy.z >= ARENA.maxZ - 0.02 : enemy.z <= ARENA.minZ + 0.02) return true;
+    // Corrective: the induced drift closes the gap and reconnects melee.
+    if (kbz * gap < -0.015) return true;
+    if (absGap > 0.15) {
+      // Offset lane: never sustain or grow the walk. Every landed hit re-rolls
+      // vz and blocked hits zero it, so only re-rolls that SLOW the current
+      // drift may fire (the attack ranking below picks them); a frozen drift
+      // may restart only inside the projectile scrub tolerance, which keeps
+      // the lane forever scrubbable.
+      if (Math.abs(enemy.vz) <= 0.02) return absGap + Math.abs(kbz) * 1.2 < 0.6;
+      return Math.abs(kbz) < Math.abs(enemy.vz) - 0.005;
+    }
+    // Near-aligned: a fresh drift is fine while one second of it stays inside
+    // the scrub tolerance (roster normals carry up to 0.18 z knockback, so
+    // this gate only trims the most violent pushes at the edge).
+    return absGap + Math.abs(kbz) * 1.2 < 0.6;
+  }
+
+  /** Lane offset in the band where drift must be actively scrubbed. */
+  private laneDanger(self: FighterView, enemy: FighterView): boolean {
+    const gap = Math.abs(enemy.z - self.z);
+    return gap > 0.15 && gap < 0.8;
+  }
+
+  /**
+   * Pushbox grind gate.
+   *
+   * Battle.separateFighters resolves 2D overlap (distance < 1.12) along the
+   * (x,z) normal. With a lane offset the shove is mostly Z, and a drifting
+   * hit landed point-blank grinds through the attacker's whole recovery (the
+   * attacker cannot act) — a dozen ticks of that ratchets the lane apart
+   * permanently. So while the lane is offset, the active frames must be
+   * reachable from OUTSIDE the push radius, counting lunge travel.
+   */
+  private grindSafe(facts: MoveFacts, self: FighterView, enemy: FighterView): boolean {
+    const zgap = Math.abs(enemy.z - self.z);
+    if (zgap <= 0.01) return true;
+    let travel = 0;
+    if (facts.move.lunge) {
+      for (const h of facts.move.hits) travel = Math.max(travel, this.lungeTravelAt(facts.move, h.end));
+    }
+    const distance = Math.abs(enemy.x - self.x);
+    return distance - travel >= 1.2;
   }
 
   /**
@@ -1503,7 +1686,14 @@ export class AdaptiveAI {
         const lunge = this.lungeTravelAt(move, tick);
         const selfVx = clamp(self.vx, -self.runSpeed, self.runSpeed);
         let selfX = self.x + selfVx * t + self.facing * lunge;
-        const selfY = self.grounded ? self.y : self.y + self.vy * t + 0.5 * gravity * t * t;
+        let selfY = self.grounded ? self.y : self.y + self.vy * t + 0.5 * gravity * t * t;
+        // Jumping specials (slam/meteor) rise from the lunge start; without
+        // modelling the arc every dive looks like it hits a standing foe when
+        // the real strike lands several units above their head.
+        if (move.lunge && move.lunge.vertical !== undefined && tick >= move.lunge.tick) {
+          const dt = (tick - move.lunge.tick) / 60;
+          selfY = Math.max(0, self.y + move.lunge.vertical * dt + 0.5 * gravity * dt * dt);
+        }
         const enemyX = enemy.x + enemy.vx * t;
         const enemyY = enemy.grounded ? 0 : Math.max(0, enemy.y + enemy.vy * t + 0.5 * gravity * t * t);
 
@@ -1599,7 +1789,7 @@ export class AdaptiveAI {
           const light = book.lightChain[0] ?? book.safePoke;
           if (
             distance <= light.reach + 0.55 &&
-            this.zSafe(light) &&
+            this.laneSafe(light, self, delayed.enemy) &&
             this.canConnect(light, self, delayed.enemy, 0)
           ) {
             press |= light.buttonMask;
@@ -1667,7 +1857,7 @@ export class AdaptiveAI {
       if (candidate.button !== 'light' && candidate.button !== 'heavy') continue;
       if (candidate.requiresDown || candidate.requiresForward) continue;
       if (unsafeLightStarter && candidate.button === 'light') continue;
-      if (!this.zSafe(candidate)) continue;
+      if (!this.laneSafe(candidate, self, enemy)) continue;
       candidates.push(candidate);
     }
     if (candidates.length === 0) return 0;
@@ -1690,9 +1880,19 @@ export class AdaptiveAI {
     const ideal = this.idealRange(book);
     let target = enemy.x - forward * ideal;
 
+    // Battle.separateFighters resolves pushbox overlap (2D distance < 1.12)
+    // along the (x,z) normal: with a small lane offset the shove is almost
+    // pure Z, and Z never recovers. Widen the requested x-gap so the 2D
+    // distance never drops under the push radius, absorbing one tick of
+    // steering overshoot.
+    const zgap = Math.abs(enemy.z - self.z);
+    const pushGap = zgap >= 1.1 ? 0 : Math.sqrt(Math.max(0, 1.12 * 1.12 - zgap * zgap));
+    const minGap = pushGap + 0.18;
+    if (Math.abs(enemy.x - self.x) < minGap) target = self.x - forward * minGap;
+
     if (plan.kind === 'retreat') target = self.x - forward * 2.1;
     if (plan.kind === 'bait') target = self.x - forward * 1.1;
-    if (plan.kind === 'approach') target = enemy.x - forward * ideal;
+    if (plan.kind === 'approach') target = enemy.x - forward * Math.max(ideal, minGap);
 
     // Keep the target inside the arena; the steering layer also applies a
     // wall-flee force and clamps the vehicle.
@@ -1844,7 +2044,8 @@ export class AdaptiveAI {
     if (self.meter < facts.cost) return null;
     if ((self.cooldowns.get(facts.id) ?? 0) > 0) return null;
     if (now - this.lastSpecialTick < 8) return null;
-    if (self.meter >= FIGHT.ultimateCost && self.ultimateCooldown <= 0) return null;
+    // While an ultimate window is open the meter is reserved for it.
+    if (this.ultimateImminent) return null;
     return facts;
   }
 

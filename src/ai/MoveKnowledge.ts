@@ -9,6 +9,11 @@ import type { FighterDefinition } from '../fighters/types';
  * radius (0.30). Lunge travel is folded into each hit window so a special such
  * as Dragon Rush is not judged by its standing hitbox alone. This keeps action
  * choices grounded in the same data humans see in the move list.
+ *
+ * Special categorisation accepts both the legacy handcrafted ability names
+ * (solar_lance, dragon_rush, ...) and the roster factory kinds (beam,
+ * projectile, rush, teleport, slam, ...) so the full 25-fighter roster gets
+ * the same tactical options as the legacy duo.
  */
 
 const HURTBOX_RADIUS = 0.3;
@@ -21,6 +26,31 @@ const BUTTON_MASK: Readonly<Record<MoveButton, number>> = {
   special4: BTN.Special4,
   ultimate: BTN.Ultimate,
 };
+
+/** Specials that spawn a travelling projectile the CPU can zone with. */
+const PROJECTILE_ABILITIES: ReadonlySet<string> = new Set([
+  'solar_lance',
+  'void_pulse',
+  'beam',
+  'projectile',
+  'bomb',
+]);
+
+/** Specials whose hit window is a falling strike from above. */
+const DIVE_ABILITIES: ReadonlySet<string> = new Set(['heavensfall', 'slam', 'meteor']);
+
+/** Specials that place a delayed ground zone. */
+const ZONE_ABILITIES: ReadonlySet<string> = new Set(['collapsed_space', 'zone']);
+
+/** Legacy teleport-style ability names (roster uses the 'teleport' kind). */
+export function isTeleportAbility(ability: string): boolean {
+  return ability === 'teleport' || ability.includes('afterimage') || ability.includes('rift');
+}
+
+/** True when the ability spawns a projectile (used by Tracking and the book). */
+export function isProjectileAbility(ability: string): boolean {
+  return PROJECTILE_ABILITIES.has(ability);
+}
 
 export interface MoveHitWindow {
   readonly start: number;
@@ -58,6 +88,12 @@ export interface MoveFacts {
   readonly guardDamage: number;
   /** Largest absolute Z knockback in the move (2.5D lane drift). */
   readonly knockbackZ: number;
+  /**
+   * Signed Z knockback of the window with the largest lane push. FighterSim
+   * never damps vz, so the CPU uses this to refuse or prefer moves that would
+   * push the opponent out of the shared 2.5D hit plane.
+   */
+  readonly knockbackZSigned: number;
   readonly ability: string;
   readonly airOk: boolean;
   readonly groundOk: boolean;
@@ -118,6 +154,7 @@ function toFacts(move: MoveDef): MoveFacts {
   let totalDamage = 0;
   let guardDamage = 0;
   let knockbackZ = 0;
+  let knockbackZSigned = 0;
   let launch = false;
   const levels = new Set<HitLevel>();
 
@@ -131,6 +168,7 @@ function toFacts(move: MoveDef): MoveFacts {
     totalDamage += hit.damage;
     guardDamage = Math.max(guardDamage, hit.guardDamage ?? 8);
     knockbackZ = Math.max(knockbackZ, Math.abs(hit.knockback[2]));
+    if (Math.abs(hit.knockback[2]) > Math.abs(knockbackZSigned)) knockbackZSigned = hit.knockback[2];
     launch = launch || hit.launch;
     levels.add(hit.hitLevel);
     windows.push({
@@ -172,6 +210,7 @@ function toFacts(move: MoveDef): MoveFacts {
     totalDamage,
     guardDamage,
     knockbackZ,
+    knockbackZSigned,
     ability: move.ability ?? '',
     airOk: move.airOk,
     groundOk: move.groundOk,
@@ -273,20 +312,20 @@ export function getMoveBook(definition: FighterDefinition): MoveBook {
     lightChain[0] ??
     heavy;
 
-  const projectile = specials.find((m) => m.ability === 'solar_lance' || m.ability === 'void_pulse') ?? null;
+  const projectile = specials.find((m) => isProjectileAbility(m.ability)) ?? null;
   const rush = specials.find((m) => m.ability === 'dragon_rush' || (m.lungeDistance >= 4 && m.kind === 'special')) ?? null;
-  const dive = specials.find((m) => m.ability === 'heavensfall') ?? null;
+  const dive = specials.find((m) => DIVE_ABILITIES.has(m.ability)) ?? null;
   const counter = specials.find((m) => m.counterWindow !== undefined) ?? null;
-  const teleport =
-    specials.find((m) => m.ability.includes('afterimage') || m.ability.includes('rift')) ?? null;
-  const zone = specials.find((m) => m.ability === 'collapsed_space') ?? null;
+  const teleport = specials.find((m) => isTeleportAbility(m.ability)) ?? null;
+  const zone = specials.find((m) => ZONE_ABILITIES.has(m.ability)) ?? null;
 
   const maxNormalReach = normals.reduce((max, m) => Math.max(max, m.reach), 0);
   // Hover just inside the light-chain tip: far enough to whiff-punish a
   // careless poke, close enough that the jab itself connects without walking
-  // into the opponent's pushbox.
+  // into the opponent's pushbox. The 1.6 cap still leaves long-reach weapon
+  // fighters (roster lights reach ~1.9) inside their own tip.
   const lightReach = lightChain[0]?.reach ?? 1.25;
-  const idealRange = Math.min(Math.max(lightReach - 0.12, 1.0), 1.45);
+  const idealRange = Math.min(Math.max(lightReach - 0.12, 1.0), 1.6);
 
   const book: MoveBook = {
     definitionId: definition.id,
