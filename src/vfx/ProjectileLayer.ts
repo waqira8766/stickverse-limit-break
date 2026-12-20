@@ -10,6 +10,7 @@ import {
 } from 'three';
 import type { Projectile, SpaceZone } from '../abilities/types';
 import { PROJECTILE_FRAGMENT, QUAD_VERTEX, ZONE_FRAGMENT } from './shaders';
+import { vfxColor } from './common';
 
 interface ProjectileVisual {
   id: number;
@@ -29,6 +30,8 @@ export class ProjectileLayer {
   private readonly geometry = new PlaneGeometry(1, 1);
   private readonly slots: ProjectileVisual[] = [];
   private readonly root: Group;
+  // Reused across sync calls: allocating a Set per frame churns the GC.
+  private readonly seen = new Set<number>();
 
   constructor(root: Group, capacity = 8) {
     this.root = root;
@@ -37,7 +40,8 @@ export class ProjectileLayer {
   }
 
   sync(projectiles: readonly Projectile[], time: number): void {
-    const seen = new Set<number>();
+    const seen = this.seen;
+    seen.clear();
     for (const projectile of projectiles) {
       if (projectile.consumed) continue;
       seen.add(projectile.id);
@@ -55,7 +59,9 @@ export class ProjectileLayer {
       }
 
       const material = visual.material;
-      (material.uniforms.uColor.value as Color).set(projectile.color);
+      // vfxColor validates the string; an unvalidated Color.set would spam the
+      // console every frame for a malformed mod colour.
+      (material.uniforms.uColor.value as Color).copy(vfxColor(projectile.color, '#ffd34d'));
       material.uniforms.uTime.value = time;
       const ratio = projectile.life / Math.max(1, projectile.maxLife);
       material.uniforms.uAlpha.value = Math.min(1, Math.max(0.08, ratio * 9));
@@ -161,6 +167,8 @@ export class ZoneLayer {
   private readonly geometry = new PlaneGeometry(1, 1);
   private readonly slots: ZoneVisual[] = [];
   private readonly root: Group;
+  // Reused across sync calls to avoid a per-frame allocation.
+  private readonly seen = new Set<number>();
 
   constructor(root: Group, capacity = 4) {
     this.root = root;
@@ -169,7 +177,8 @@ export class ZoneLayer {
   }
 
   sync(zones: readonly SpaceZone[], time: number): void {
-    const seen = new Set<number>();
+    const seen = this.seen;
+    seen.clear();
     for (const zone of zones) {
       seen.add(zone.id);
       let visual = this.slots.find((slot) => slot.active && slot.id === zone.id) ?? null;
@@ -181,7 +190,7 @@ export class ZoneLayer {
         visual.mesh.visible = true;
       }
       const material = visual.material;
-      (material.uniforms.uColor.value as Color).set(zone.color);
+      (material.uniforms.uColor.value as Color).copy(vfxColor(zone.color, '#a99cff'));
       material.uniforms.uTime.value = time;
       material.uniforms.uProgress.value = Math.min(1, zone.age / Math.max(1, zone.delay));
       const fade = zone.exploded ? 0.5 : Math.min(1, 0.35 + zone.age / 5);
