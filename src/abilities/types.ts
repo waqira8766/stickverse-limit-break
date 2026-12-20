@@ -46,6 +46,12 @@ export interface SpaceZone {
   hitstun?: number;
   launch?: boolean;
   exploded: boolean;
+  /**
+   * Ticks left on the burst afterglow. The burst's own hitstop freezes `age`
+   * (hitstop pauses zone ticks), so retirement cannot be derived from age or
+   * the zone would leak whenever the explosion lands a hit.
+   */
+  burstTicks?: number;
 }
 
 export interface ExternalHitSpec {
