@@ -30,6 +30,7 @@ import {
   type Achievement,
   type AchievementProgress,
   type FighterProgress,
+  type FighterUnlockCheck,
   type MatchOutcome,
   type MatchReward,
   type MatchRewardCurrency,
@@ -38,6 +39,7 @@ import {
   type PlayerProfile,
 } from './ProfileTypes';
 import type { ProfileStore } from './ProfileStore';
+import type { FormUnlockReason } from './ApiTypes';
 
 export { canPurchase as canPurchaseUpgrade } from './Upgrades';
 export { ProfileStore } from './ProfileStore';
@@ -113,18 +115,44 @@ export type AchievementState = AchievementProgress & {
   achievement: Achievement;
 };
 
-export type FighterUnlockCheck = {
-  ok: boolean;
-  reason: 'already-unlocked' | 'unknown-fighter' | 'currency' | null;
-  cost: number;
-};
-
-export type FormUnlockReason =
-  | 'already-unlocked'
-  | 'invalid-form'
-  | 'fighter-locked'
-  | 'mastery'
-  | 'currency';
+/**
+ * Canonical reason unions live in `ApiTypes.ts` and are re-exported here so
+ * existing imports from `Progression` keep type-checking unchanged.
+ */
+export type {
+  ChallengeCard,
+  ChallengeRewards,
+  FighterCard,
+  FighterUnlockReason,
+  FormCard,
+  FormUnlockReason,
+  MatchBlockReason,
+  MatchFighterCheck,
+  MatchStartCheck,
+  ProfileSummary,
+  ProgressionFailureReason,
+  ProgressionMutationResult,
+  UpgradeBlockReason,
+  UpgradeCard,
+} from './ApiTypes';
+export type { FighterUnlockCheck } from './ProfileTypes';
+export {
+  canStartMatch,
+  getAvailableUnlocks,
+  getChallengeCard,
+  getFighterBattleStats,
+  getFighterCards,
+  getFighterStatProgression,
+  getFormCards,
+  getProfileSummary,
+  getUpgradeCards,
+  getUpgradeSummary,
+  isRosterFighter,
+  purchaseUpgradeAndPersist,
+  unlockFighterAndPersist,
+  unlockFormAndPersist,
+} from './ProgressionApi';
+export type { CanStartMatchOptions, FighterStatProgression, UnlockTarget, UnlockTargetKind } from './ProgressionApi';
 
 export type FormUnlockCheck = {
   ok: boolean;
@@ -282,7 +310,29 @@ export function clearFighterSpecRegistry(): void {
   SPEC_REGISTRY.clear();
 }
 
+/**
+ * Defensive reads for legacy/partial profiles. `RYUJIN`/`SHIRO` and older saves
+ * can hand progression a document without `flags`, `fighters` or the unlock
+ * arrays; these guards keep menu code total instead of throwing mid-render.
+ */
+function isRosterFighterId(value: unknown): value is FighterId {
+  return typeof value === 'string' && (ALL_FIGHTER_IDS as readonly string[]).includes(value);
+}
+
+function debugUnlockAll(profile: PlayerProfile | null | undefined): boolean {
+  return profile?.flags?.debugUnlockAll === true;
+}
+
+function unlockedFighterList(profile: PlayerProfile | null | undefined): readonly unknown[] {
+  return Array.isArray(profile?.unlockedFighters) ? profile.unlockedFighters : [];
+}
+
 export function getFighterProgress(profile: PlayerProfile, fighterId: FighterId): FighterProgress {
+  if (!profile || typeof profile !== 'object') {
+    // Detached record: callers still get a sane, non-shared shape instead of a throw.
+    return createFighterProgress(fighterId);
+  }
+  if (!profile.fighters || typeof profile.fighters !== 'object') profile.fighters = {};
   let fighter = profile.fighters[fighterId];
   if (!fighter) {
     fighter = createFighterProgress(fighterId);
@@ -292,16 +342,23 @@ export function getFighterProgress(profile: PlayerProfile, fighterId: FighterId)
 }
 
 export function getUnlockedFighters(profile: PlayerProfile): FighterId[] {
-  if (profile.flags.debugUnlockAll) return [...ALL_FIGHTER_IDS];
-  const unlocked = new Set<FighterId>(profile.unlockedFighters);
-  for (const id of STARTING_FIGHTERS) unlocked.add(id);
+  if (!profile || typeof profile !== 'object') return [...STARTING_FIGHTERS];
+  if (debugUnlockAll(profile)) return [...ALL_FIGHTER_IDS];
+  const unlocked = new Set<FighterId>(STARTING_FIGHTERS);
+  for (const id of unlockedFighterList(profile)) {
+    // Saves from the legacy handcrafted fighters must never leak into the roster.
+    if (isRosterFighterId(id)) unlocked.add(id);
+  }
   return ALL_FIGHTER_IDS.filter((id) => unlocked.has(id));
 }
 
 export function isFighterUnlocked(profile: PlayerProfile, fighterId: FighterId): boolean {
-  if (profile.flags.debugUnlockAll) return true;
+  // Only roster ids are unlockable; legacy ids (`ryujin`, `shiro`) resolve to false.
+  if (!isRosterFighterId(fighterId)) return false;
+  if (!profile || typeof profile !== 'object') return STARTING_FIGHTERS.includes(fighterId);
+  if (debugUnlockAll(profile)) return true;
   if (STARTING_FIGHTERS.includes(fighterId)) return true;
-  return profile.unlockedFighters.includes(fighterId);
+  return unlockedFighterList(profile).includes(fighterId);
 }
 
 export function fighterUnlockCost(fighterId: FighterId): number {

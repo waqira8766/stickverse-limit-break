@@ -1,4 +1,5 @@
 import { ALL_FIGHTER_IDS, STARTING_FIGHTERS, type FighterId } from '../fighters/roster/Shared';
+import type { FighterUnlockReason, FormUnlockReason, UpgradeBlockReason } from './ApiTypes';
 
 /**
  * Version of the persisted player profile document. Bump this when the shape
@@ -63,6 +64,17 @@ export interface UpgradeState {
   readonly requiredMastery: number | null;
   readonly canPurchase: boolean;
   readonly maxed: boolean;
+  /** Why the next rank is blocked, `null` when purchasable or maxed. */
+  readonly reason: UpgradeBlockReason | null;
+}
+
+export type ChallengeTarget = 'win' | 'ultimate' | 'combo' | 'parry' | 'form' | 'damage';
+
+/** Canonical unlock check shared by `Progression.ts` and the UI API. */
+export interface FighterUnlockCheck {
+  readonly ok: boolean;
+  readonly reason: FighterUnlockReason | null;
+  readonly cost: number;
 }
 
 export interface ChallengeProgress {
