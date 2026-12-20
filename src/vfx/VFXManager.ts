@@ -3,6 +3,7 @@ import type { Battle } from '../combat/Battle';
 import type { EventBus, HitEvent, VfxEvent } from '../core/Events';
 import type { QualityPreset } from '../core/Settings';
 import type { FighterView } from '../fighters/FighterView';
+import type { FormBlueprint } from '../fighters/roster/Shared';
 import type { BoneName } from '../animation/types';
 import { Rng } from '../core/Rng';
 import { clamp } from '../core/math';
@@ -37,6 +38,53 @@ interface BurstOptions {
   decal?: boolean;
   ring?: boolean;
 }
+
+/** Per-side classification of the active form's visual traits. Preallocated. */
+interface FormProfile {
+  /** Draw the additive wing shells (susanoo / wing tags). */
+  wings: boolean;
+  /** 0 none, 1 small orbiting motes, 2 large slow orbs (godKi / truthOrbs / stand). */
+  orbit: 0 | 1 | 2;
+  /** Jittered lightning sparks around the torso. */
+  crackle: boolean;
+  /** Aura shader mode override; -1 keeps the fighter's base mode. */
+  mode: number;
+}
+
+const CRACKLE_TAGS: ReadonlySet<string> = new Set([
+  'lightning',
+  'crackle',
+  'blueLightning',
+  'purpleLightning',
+  'crimsonLightning',
+]);
+const WING_TAGS: ReadonlySet<string> = new Set(['wings', 'wingedArmor', 'susanoo']);
+
+/** Pure tag → profile mapping. Writes into `out`; called only on form change. */
+function classifyFormVfx(tags: readonly string[] | undefined, out: FormProfile): void {
+  out.wings = false;
+  out.orbit = 0;
+  out.crackle = false;
+  out.mode = -1;
+  if (!tags) return;
+  for (const tag of tags) {
+    if (CRACKLE_TAGS.has(tag)) {
+      out.crackle = true;
+      out.mode = 2;
+    } else if (WING_TAGS.has(tag)) {
+      out.wings = true;
+    } else if (tag === 'truthOrbs') {
+      out.orbit = 2;
+    } else if (tag === 'godKi' || tag === 'stand' || tag === 'standAura') {
+      out.orbit = out.orbit === 0 ? 1 : out.orbit;
+    }
+    if ((tag === 'susanoo' || tag === 'stand' || tag === 'standAura') && out.mode < 0) out.mode = 1;
+  }
+}
+
+/** Shared empty lists so syncing a battleless frame never allocates. */
+const EMPTY_PROJECTILES: readonly never[] = [];
+const EMPTY_ZONES: readonly never[] = [];
 
 const RIBBON_BONES: readonly BoneName[] = ['handL', 'handR', 'footL', 'footR'];
 const KICK_MOVE = /kick|tail|heel|sweep|meteor|skyfall|gravity|rising|hammer|lotus|crescent/i;
@@ -79,6 +127,15 @@ export class VFXManager {
   private readonly autoAfterimageTimer: [number, number] = [0, 0];
   private readonly auraEmberTimer: [number, number] = [0, 0];
   private readonly auraPulse: [number, number] = [0, 0];
+  // Form-aura bookkeeping. Profiles are mutated in place; blueprints are
+  // compared by reference so form transitions cost zero allocations.
+  private readonly formKeys: [FormBlueprint | null, FormBlueprint | null] = [null, null];
+  private readonly formProfiles: [FormProfile, FormProfile] = [
+    { wings: false, orbit: 0, crackle: false, mode: -1 },
+    { wings: false, orbit: 0, crackle: false, mode: -1 },
+  ];
+  private readonly formMoteTimer: [number, number] = [0, 0];
+  private readonly formCrackleTimer: [number, number] = [0, 0];
   private readonly tmpPoint = new Vector3();
   private readonly tmpBone = new Vector3();
   private readonly lastImpact = new Vector3();
@@ -142,6 +199,17 @@ export class VFXManager {
         for (const ribbon of this.ribbons[side]) ribbon.clear();
       }
     }
+    // bind() repaints materials with the base aura; force form re-detection on
+    // the next update so a re-attached mid-form fighter gets its repaint back.
+    for (let side = 0; side < 2; side++) {
+      this.formKeys[side] = null;
+      this.formProfiles[side].wings = false;
+      this.formProfiles[side].orbit = 0;
+      this.formProfiles[side].crackle = false;
+      this.formProfiles[side].mode = -1;
+      this.auras.clearForm(side);
+      this.auras.hideWings(side);
+    }
     this.afterimages.clear();
   }
 
@@ -196,8 +264,8 @@ export class VFXManager {
     this.rings.update(step);
     this.smears.update(step);
     this.decals.update(step);
-    this.projectiles.sync(battle?.projectiles ?? [], this.time);
-    this.zones.sync(battle?.zones ?? [], this.time);
+    this.projectiles.sync(battle?.projectiles ?? EMPTY_PROJECTILES, this.time);
+    this.zones.sync(battle?.zones ?? EMPTY_ZONES, this.time);
   }
 
   get particleCount(): number {
@@ -237,23 +305,38 @@ export class VFXManager {
     const sim = view?.currentSim ?? battle?.fighters?.[side] ?? null;
     if (!view || !sim || !view.visible || !view.rig.root.visible) {
       this.auras.hide(side);
+      // Wings must follow or they freeze at the last pose (e.g. on KO).
+      this.auras.hideWings(side);
       this.auraPulse[side] = Math.max(0, this.auraPulse[side] - dt * 2);
       return;
     }
+
+    // Form detection: repaint the aura when the active blueprint changes and
+    // restore the base aura automatically when the form expires.
+    const form = sim.form ?? null;
+    if (form !== this.formKeys[side]) this.applyFormState(side, view, form);
+    const profile = this.formProfiles[side];
+    const formColor = form ? vfxColor(form.aura, view.definition.style.energy) : null;
+
     const meter = clamp(sim.meter / 100, 0, 1);
     const charged = sim.state === 'charge' ? 1 : 0;
     const transformed = sim.transformed ? 1 : 0;
     const cinematic = battle?.cinematic && battle.cinematic.attacker === side ? 1 : 0;
     let intensity = 0.08 + meter * 0.32 + transformed * 0.48 + charged * 0.24 + cinematic * 0.34;
+    // Forms breathe: a slow per-side-phase pulse on top of the meter envelope.
+    if (form) intensity += 0.18 + Math.sin(this.time * 6.4 + side * 2.3) * 0.06;
     intensity += this.auraPulse[side];
     this.auraPulse[side] = Math.max(0, this.auraPulse[side] - dt * 1.8);
     intensity = Math.min(1.4, intensity);
     this.auras.update(side, sim.x, sim.y, sim.z, intensity > 0.09 ? intensity * this.auraQuality : 0, this.time, dt);
+    if (profile.wings) {
+      this.auras.updateWings(side, sim.x, sim.y, sim.z, sim.facing, intensity * this.auraQuality, this.time);
+    }
 
     this.auraEmberTimer[side] -= dt;
     if (intensity > 0.24 && this.auraEmberTimer[side] <= 0) {
       this.auraEmberTimer[side] = 0.18 - Math.min(0.1, intensity * 0.08);
-      const color = vfxColor(view.definition.style.energy, '#ffffff');
+      const color = formColor ?? vfxColor(view.definition.style.energy, '#ffffff');
       const white = this.rng.range(0, 0.45);
       this.embers.spawn({
         x: sim.x + this.rng.range(-0.38, 0.38),
@@ -276,6 +359,103 @@ export class VFXManager {
         seed: this.rng.next(),
       });
     }
+
+    if (profile.orbit > 0) this.updateFormOrbit(side, sim, formColor, profile.orbit, dt);
+    if (profile.crackle) this.updateFormCrackle(side, sim, formColor, dt);
+  }
+
+  /** Orbiting motes for godKi / truthOrbs / stand forms. Pooled embers only. */
+  private updateFormOrbit(
+    side: number,
+    sim: { x: number; y: number; z: number },
+    color: Color | null,
+    orbit: 0 | 1 | 2,
+    dt: number,
+  ): void {
+    const big = orbit > 1;
+    const rate = 1 / this.auraQuality;
+    this.formMoteTimer[side] -= dt;
+    if (this.formMoteTimer[side] > 0) return;
+    this.formMoteTimer[side] = (big ? 0.22 : 0.13) * rate;
+    const tint = color ?? vfxColor('#ffffff', '#ffffff');
+    // deterministic presentation rng; angle rides on renderer time only.
+    const angle = this.time * (big ? 1.15 : 2.3) + side * 2.4 + (big ? 2.09 : 0);
+    const radiusX = big ? 0.62 : 0.42;
+    const white = big ? 0.2 : 0.35;
+    this.embers.spawn({
+      x: sim.x + Math.cos(angle) * radiusX,
+      y: sim.y + (big ? 0.9 : 1.05) + Math.sin(angle * 1.9) * (big ? 0.42 : 0.22),
+      z: sim.z + Math.sin(angle) * 0.3,
+      vx: Math.cos(angle + Math.PI / 2) * (big ? 0.5 : 0.9),
+      vy: big ? 0.12 : 0.3,
+      vz: Math.cos(angle + Math.PI) * 0.35,
+      life: big ? 0.9 : 0.55,
+      gravity: 0,
+      drag: 0.4,
+      sizeX: big ? 0.1 : 0.05,
+      sizeY: big ? 0.1 : 0.08,
+      r: tint.r + (1 - tint.r) * white,
+      g: tint.g + (1 - tint.g) * white,
+      b: tint.b + (1 - tint.b) * white,
+      fadeIn: 0.1,
+      fadePower: 1,
+      seed: this.rng.next(),
+    });
+  }
+
+  /** Crackle sparks for lightning-tagged forms. Pooled sparks only. */
+  private updateFormCrackle(
+    side: number,
+    sim: { x: number; y: number; z: number },
+    color: Color | null,
+    dt: number,
+  ): void {
+    const rate = 1 / this.auraQuality;
+    this.formCrackleTimer[side] -= dt;
+    if (this.formCrackleTimer[side] > 0) return;
+    this.formCrackleTimer[side] = 0.11 * rate;
+    const tint = color ?? vfxColor('#ffffff', '#ffffff');
+    const white = this.rng.range(0.45, 0.85);
+    this.sparks.spawn({
+      x: sim.x + this.rng.range(-0.34, 0.34),
+      y: sim.y + this.rng.range(0.85, 1.85),
+      z: sim.z + this.rng.range(-0.16, 0.16),
+      vx: this.rng.range(-1.5, 1.5),
+      vy: this.rng.range(-0.7, 0.9),
+      vz: this.rng.range(-0.4, 0.4),
+      life: this.rng.range(0.08, 0.2),
+      gravity: 0,
+      drag: 3,
+      sizeX: 0.028,
+      sizeY: this.rng.range(0.1, 0.26),
+      angle: this.rng.range(-1.1, 1.1),
+      r: tint.r + (1 - tint.r) * white,
+      g: tint.g + (1 - tint.g) * white,
+      b: tint.b + (1 - tint.b) * white,
+      fadePower: 1.5,
+      seed: this.rng.next(),
+    });
+  }
+
+  /** Repaint/hide form extras when the active blueprint changes per side. */
+  private applyFormState(side: number, view: FighterView, form: FormBlueprint | null): void {
+    this.formKeys[side] = form;
+    const profile = this.formProfiles[side];
+    classifyFormVfx(form?.vfxTags, profile);
+    if (!form) {
+      this.auras.clearForm(side);
+      this.auras.hideWings(side);
+      this.formMoteTimer[side] = 0;
+      this.formCrackleTimer[side] = 0;
+      return;
+    }
+    const aura = vfxColor(form.aura, view.definition.style.aura);
+    const aura2 = form.aura2 ? vfxColor(form.aura2, form.aura) : null;
+    this.auras.setForm(side, aura, aura2, profile.mode);
+    if (profile.wings) this.auras.setWingColor(side, aura, aura2 ?? aura);
+    else this.auras.hideWings(side);
+    // Form activation pop; the typed transform event carries the big burst.
+    this.auraPulse[side] = Math.max(this.auraPulse[side], 0.55);
   }
 
   private updateRibbons(side: number, view: FighterView | null, battle: Battle | null, dt: number): void {
@@ -538,6 +718,7 @@ export class VFXManager {
       case 'counter_reflect':
       case 'solar_hit':
       case 'void_hit':
+      case 'energy_projectile_hit':
       case 'ultimate_hit':
       case 'ultimate_finish':
       case 'void_finish':
@@ -683,6 +864,56 @@ export class VFXManager {
     side: 'left' | 'right' | undefined,
   ): void {
     const index = this.sideIndex(side);
+    // AbilitySystem emits element-prefixed template kinds for the generic
+    // ability layer (`${element}_projectile_spawn`, `${element}_zone_open`, …).
+    // Give each family the same treatment as its named counterpart instead of
+    // letting them fall through to the anonymous accent.
+    if (kind.endsWith('_projectile_spawn')) {
+      this.rings.spawn({ x: point.x, y: point.y, z: point.z, color, startRadius: 0.12, endRadius: 0.65, life: 0.2, alpha: 0.5, mode: 1 });
+      this.spawnEmbers(point, color, 3, 1);
+      return;
+    }
+    if (kind.endsWith('_zone_open')) {
+      this.rings.spawn({ x: point.x, y: 0.03, z: point.z, color, startRadius: 0.25, endRadius: 2.9, life: 0.55, alpha: 0.5, mode: 0 });
+      this.spawnDecal(point, color, 1.5);
+      return;
+    }
+    if (kind.endsWith('_ground_impact')) {
+      this.impactBurst(point, color, Math.max(1.2, power), { heavy: power > 1.8, smoke: true, decal: true, ring: true });
+      this.rings.spawn({ x: point.x, y: 0.03, z: point.z, color, startRadius: 0.4, endRadius: 4.4 + power, life: 0.6, alpha: 0.65, mode: 0 });
+      this.screen?.pulseImpactWorld(point, clampNumber(power * 0.6, 0, 1.1), 0.28);
+      return;
+    }
+    if (kind.endsWith('_launch')) {
+      this.rings.spawn({ x: point.x, y: 0.03, z: point.z, color, startRadius: 0.3, endRadius: 1.9, life: 0.4, alpha: 0.55, mode: 0 });
+      this.spawnEmbers(point, color, 8, 2.2);
+      return;
+    }
+    if (kind.endsWith('_teleport')) {
+      this.rings.spawn({ x: point.x, y: point.y, z: point.z, color, startRadius: 0.2, endRadius: 1.7, life: 0.35, alpha: 0.6, mode: 1 });
+      this.spawnAfterimage(index, 1);
+      return;
+    }
+    if (kind.endsWith('_barrier')) {
+      this.rings.spawn({ x: point.x, y: point.y, z: point.z, color, startRadius: 0.2, endRadius: 1.6, life: 0.45, alpha: 0.65, mode: 1 });
+      this.rings.spawn({ x: point.x, y: 0.03, z: point.z, color, startRadius: 0.3, endRadius: 1.4, life: 0.4, alpha: 0.4, mode: 0 });
+      return;
+    }
+    if (kind.endsWith('_buff')) {
+      this.auraPulse[index] = Math.max(this.auraPulse[index], 0.5);
+      this.spawnEmbers(point, color, 6, 1.5);
+      return;
+    }
+    if (kind.endsWith('_grab')) {
+      this.impactBurst(point, color, Math.max(1, power), { dirX, smoke: true, decal: false, ring: true });
+      this.spawnSmear(point, color, 1, dirX);
+      return;
+    }
+    if (kind.endsWith('_rush_hit') || kind.endsWith('_barrage_hit') || kind.endsWith('_stand_hit') || kind.endsWith('_clone_hit')) {
+      this.spawnSmear(point, color, 0.9, dirX);
+      this.spawnSparkTrail(point, color, 4, dirX, 0);
+      return;
+    }
     if (kind === 'void_threads') {
       this.spawnEmbers(point, color, 7, 1.2);
       return;
@@ -716,7 +947,7 @@ export class VFXManager {
       return;
     }
     if (kind.startsWith('ultimate_')) {
-      if (kind.includes('aura') || kind.includes('charge')) {
+      if (kind.includes('aura') || kind.includes('charge') || kind.includes('gather')) {
         this.auraPulse[index] = Math.max(this.auraPulse[index], 1);
         this.spawnEmbers(point, color, 10, 1.8);
         this.spawnSmokeBurst(point, color, 0.8, 0.8);

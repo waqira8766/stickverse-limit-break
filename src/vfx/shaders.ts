@@ -230,13 +230,36 @@ void main() {
     float n2 = fbm3(vec2(vUv.x * 16.0 + 3.7, h * 6.5 - t * 2.3));
     float tongues = smoothstep(0.5, 0.9, n1 * 0.72 + n2 * 0.42 + 0.1 * sin(vUv.x * 22.0 - t * 3.0));
     flame = pow(tongues, 1.5) * vertical;
-  } else {
+  } else if (uMode < 1.5) {
     // Void mantle: thin, counter-rotating wisps.
     float t = uTime * 0.9;
     float wisp = sin(vUv.x * 22.0 + h * 14.0 - t * 2.2 + sin(h * 10.0 + t) * 2.4);
     wisp = smoothstep(0.62, 1.0, wisp * 0.5 + 0.5);
     float n = fbm3(vec2(vUv.x * 6.0 + t * 0.3, h * 2.4 - t * 0.8));
     flame = wisp * smoothstep(0.48, 0.9, n) * vertical;
+  } else if (uMode < 2.5) {
+    // God-Ki lightning: sharp vertical filaments with stochastic flashes.
+    float t = uTime * 1.6;
+    float n = fbm3(vec2(vUv.x * 4.0, h * 2.4 - t));
+    float column = fract(vUv.x * 6.0 + (n - 0.5) * 0.9);
+    float filament = pow(smoothstep(0.42, 0.0, abs(column - 0.5)), 3.0);
+    float flash = smoothstep(0.78, 0.98, fbm3(vec2(vUv.x * 11.0 + t, h * 5.0 - t * 2.4)));
+    flame = (filament * 0.7 + flash * 0.5) * (0.45 + 0.55 * vertical);
+  } else {
+    // Form wing shell: one swept feather fan per plane, rooted near the
+    // inner-bottom of the quad. The mirrored twin mesh covers the other side.
+    vec2 p = vec2(vUv.x - 0.18, vUv.y - 0.16);
+    float flap = 0.05 * sin(uTime * 2.4);
+    float ang = atan(p.y - flap, p.x * 1.35);
+    float r = length(vec2(p.x * 1.15, p.y * 0.95));
+    float feathers = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float lobeAng = 0.30 + float(i) * 0.42 + flap * 0.6;
+      float rib = smoothstep(0.30, 0.04, abs(ang - lobeAng));
+      float along = smoothstep(0.10, 0.42, r) * smoothstep(0.98, 0.55, r);
+      feathers = max(feathers, rib * along * (0.45 + 0.55 * (1.0 - float(i) * 0.18)));
+    }
+    flame = feathers * smoothstep(0.0, 0.05, p.x);
   }
 
   // Fade edge-on planes and the silhouette so additive accumulation never
