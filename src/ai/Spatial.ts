@@ -82,6 +82,13 @@ export class SteeringIntent {
   /**
    * Advance the steering planner one 60 Hz tick.
    *
+   * The yuka vehicle stays in the loop as the continuous planner (arrive
+   * target, wall flee, boundary avoidance), but the emitted direction is
+   * displacement-driven: arrive's deceleration curve scales desired speed
+   * down with distance, which made close-range movement crawl at ~10% of run
+   * speed and stalled every approach. The fighter's own velocity `approach()`
+   * already smooths starts and stops, so the planner only answers "which way".
+   *
    * @param selfX current fighter X (used as the anchor)
    * @param targetX world X the AI wants to occupy
    * @param maxSpeed fighter run speed
@@ -92,7 +99,8 @@ export class SteeringIntent {
     this.vehicle.maxForce = speed * 6;
     this.vehicle.position.set(clamp(selfX, ARENA.minX, ARENA.maxX), 0, 0);
 
-    this.arrive.target.set(clamp(targetX, ARENA.minX + 0.45, ARENA.maxX - 0.45), 0, 0);
+    const target = clamp(targetX, ARENA.minX + 0.45, ARENA.maxX - 0.45);
+    this.arrive.target.set(target, 0, 0);
 
     const leftGap = selfX - ARENA.minX;
     const rightGap = ARENA.maxX - selfX;
@@ -115,8 +123,8 @@ export class SteeringIntent {
     this.vehicle.position.x = clamp(this.vehicle.position.x, ARENA.minX + 0.35, ARENA.maxX - 0.35);
     this.vehicle.position.z = clamp(this.vehicle.position.z, ARENA.minZ + 0.5, ARENA.maxZ - 0.5);
 
-    const velocityX = this.vehicle.velocity.x;
-    const dir: -1 | 0 | 1 = velocityX > 0.35 ? 1 : velocityX < -0.35 ? -1 : 0;
-    return { x: this.vehicle.position.x, dir, velocityX };
+    const delta = target - selfX;
+    const dir: -1 | 0 | 1 = delta > 0.06 ? 1 : delta < -0.06 ? -1 : 0;
+    return { x: this.vehicle.position.x, dir, velocityX: dir * speed };
   }
 }

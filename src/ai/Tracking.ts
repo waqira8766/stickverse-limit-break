@@ -2,6 +2,7 @@ import { BTN } from '../input/InputFrame';
 import { clamp, clamp01 } from '../core/math';
 import type { FighterState } from '../fighters/FighterSim';
 import type { MoveDef } from '../combat/MoveTypes';
+import { isProjectileAbility } from './MoveKnowledge';
 
 /**
  * Player-habit model.
@@ -159,8 +160,7 @@ export class HabitTracker {
       (!prev || prev.enemyState !== 'attack' || prev.enemyMoveId !== obs.enemyMoveId);
     this.attackRate += ((attackStarted ? 1 : 0) - this.attackRate) * ALPHA_EVENT_RATE;
 
-    const firedProjectile =
-      attackStarted && (obs.enemyAbility === 'solar_lance' || obs.enemyAbility === 'void_pulse');
+    const firedProjectile = attackStarted && isProjectileAbility(obs.enemyAbility);
     this.projectileRate += ((firedProjectile ? 1 : 0) - this.projectileRate) * ALPHA_EVENT_RATE;
 
     if (attackStarted) {
@@ -169,8 +169,7 @@ export class HabitTracker {
       if (this.enemyAttack && this.enemyAttack.moveId !== obs.enemyMoveId) {
         if (!this.enemyAttack.projectile) this.sampleWhiff(!this.enemyAttack.connected);
       }
-      const projectile =
-        obs.enemyAbility === 'solar_lance' || obs.enemyAbility === 'void_pulse';
+      const projectile = firedProjectile;
       this.enemyAttack = { moveId: obs.enemyMoveId, connected: false, projectile };
 
       // Projectiles and ultimates say little about neutral spacing.

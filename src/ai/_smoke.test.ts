@@ -15,11 +15,21 @@ describe('smoke', () => {
     const p2 = new AISource(battle, 1, 'standard', 2048);
     const inputs = new InputManager();
     const counts = { hit: 0, block: 0, parry: 0, ultimate: 0, transform: 0 };
-    bus.on('hit', () => { counts.hit++; });
-    bus.on('block', () => { counts.block++; });
-    bus.on('parry', () => { counts.parry++; });
-    bus.on('ultimateStart', () => { counts.ultimate++; });
-    bus.on('transform', () => { counts.transform++; });
+    bus.on('hit', () => {
+      counts.hit++;
+    });
+    bus.on('block', () => {
+      counts.block++;
+    });
+    bus.on('parry', () => {
+      counts.parry++;
+    });
+    bus.on('ultimateStart', () => {
+      counts.ultimate++;
+    });
+    bus.on('transform', () => {
+      counts.transform++;
+    });
     let nan = false;
     let minD = Infinity;
     let sumD = 0;
