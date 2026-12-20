@@ -23,6 +23,13 @@ const LIFETIME = 8;
 const FADE_TIME = 1.15;
 const DEFAULT_PALETTE = ['#cbb9ad', '#9b8780', '#756470', '#d4775b', '#453a50', '#e8bb77'] as const;
 
+/** Below this height a chunk has escaped/tunnelled out of the arena shell and is culled. */
+const KILL_PLANE_Y = -24;
+/** Horizontal/vertical escape radius beyond the shell; anything past it is culled. */
+const ESCAPE_RADIUS = 64;
+/** Cloned burst materials kept around for reuse; each clone costs a shader compile. */
+const MAX_POOLED_MATERIALS = 4;
+
 interface DebrisChunk {
   body: number;
   type: number;
@@ -31,6 +38,8 @@ interface DebrisChunk {
   color: Color;
   scale: Vector3;
   transform: BodyTransform;
+  /** Body removed or unreadable; its instance is visually collapsed. */
+  gone: boolean;
 }
 
 interface DebrisBurst {
@@ -56,6 +65,7 @@ export class DebrisSystem {
   private readonly geometries: BufferGeometry[] = [];
   private readonly baseMaterial: MeshStandardMaterial;
   private readonly bursts: DebrisBurst[] = [];
+  private readonly materialPool: MeshStandardMaterial[] = [];
   private readonly maxChunks: number;
   private readonly minPerBurst: number;
   private readonly maxPerBurst: number;
@@ -115,7 +125,7 @@ export class DebrisSystem {
     const count = Math.min(this.maxChunks, rng.int(this.minPerBurst, this.maxPerBurst + 1));
     this.ensureBudget(count);
 
-    const material = this.baseMaterial.clone();
+    const material = this.acquireMaterial();
     const burst: DebrisBurst = { age: 0, material, meshes: [], chunks: [], visualScale: 1 };
     const buckets: DebrisChunk[][] = [[], [], []];
 
@@ -172,13 +182,14 @@ export class DebrisSystem {
         color,
         scale,
         transform: createBodyTransform(),
+        gone: false,
       };
       buckets[type].push(chunk);
       burst.chunks.push(chunk);
     }
 
     if (burst.chunks.length === 0) {
-      material.dispose();
+      this.releaseMaterial(material);
       return;
     }
 
@@ -214,14 +225,40 @@ export class DebrisSystem {
 
   private syncBurst(burst: DebrisBurst): void {
     for (const chunk of burst.chunks) {
-      if (!chunk.mesh || !this.adapter.readBodyTransform(chunk.body, chunk.transform)) continue;
-      this.scratchPosition.set(chunk.transform.px, chunk.transform.py, chunk.transform.pz);
-      this.scratchRotation.set(chunk.transform.qx, chunk.transform.qy, chunk.transform.qz, chunk.transform.qw);
-      this.scratchScale.copy(chunk.scale).multiplyScalar(burst.visualScale);
-      this.scratchMatrix.compose(this.scratchPosition, this.scratchRotation, this.scratchScale);
-      chunk.mesh.setMatrixAt(chunk.index, this.scratchMatrix);
+      if (chunk.gone) continue;
+      const readable = this.adapter.readBodyTransform(chunk.body, chunk.transform);
+      if (readable && !this.isRunaway(chunk.transform)) {
+        this.scratchPosition.set(chunk.transform.px, chunk.transform.py, chunk.transform.pz);
+        this.scratchRotation.set(chunk.transform.qx, chunk.transform.qy, chunk.transform.qz, chunk.transform.qw);
+        this.scratchScale.copy(chunk.scale).multiplyScalar(burst.visualScale);
+        this.scratchMatrix.compose(this.scratchPosition, this.scratchRotation, this.scratchScale);
+        chunk.mesh?.setMatrixAt(chunk.index, this.scratchMatrix);
+        continue;
+      }
+      // An unreadable transform (poisoned body) or one far outside the shell
+      // means the chunk is done: free the body slot and collapse the instance
+      // so nothing invisible keeps simulating or rendering.
+      this.adapter.removeBody(chunk.body);
+      chunk.gone = true;
+      this.collapseChunk(chunk);
     }
     for (const mesh of burst.meshes) mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Chunks below the arena or beyond the escape radius can never come back. */
+  private isRunaway(transform: BodyTransform): boolean {
+    return (
+      transform.py < KILL_PLANE_Y ||
+      transform.py > ESCAPE_RADIUS ||
+      Math.abs(transform.px) > ESCAPE_RADIUS ||
+      Math.abs(transform.pz) > ESCAPE_RADIUS
+    );
+  }
+
+  private collapseChunk(chunk: DebrisChunk): void {
+    if (!chunk.mesh) return;
+    this.scratchMatrix.makeScale(0, 0, 0);
+    chunk.mesh.setMatrixAt(chunk.index, this.scratchMatrix);
   }
 
   /** Ages bursts, applies the fade/shrink tail and removes expired debris. */
@@ -258,6 +295,8 @@ export class DebrisSystem {
     this.root.clear();
     for (const geometry of this.geometries) geometry.dispose();
     this.geometries.length = 0;
+    for (const material of this.materialPool) material.dispose();
+    this.materialPool.length = 0;
     this.baseMaterial.dispose();
   }
 
@@ -276,9 +315,25 @@ export class DebrisSystem {
       mesh.dispose();
     }
     burst.meshes.length = 0;
-    burst.material.dispose();
+    this.releaseMaterial(burst.material);
     for (const chunk of burst.chunks) this.adapter.removeBody(chunk.body);
     burst.chunks.length = 0;
+  }
+
+  /** Reuses a burst material when possible; every clone is a fresh shader compile. */
+  private acquireMaterial(): MeshStandardMaterial {
+    const pooled = this.materialPool.pop();
+    if (!pooled) return this.baseMaterial.clone();
+    pooled.opacity = 1;
+    pooled.depthWrite = true;
+    return pooled;
+  }
+
+  private releaseMaterial(material: MeshStandardMaterial): void {
+    material.opacity = 1;
+    material.depthWrite = true;
+    if (this.materialPool.length < MAX_POOLED_MATERIALS) this.materialPool.push(material);
+    else material.dispose();
   }
 }
 

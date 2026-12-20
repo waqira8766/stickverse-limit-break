@@ -75,14 +75,22 @@ export class PhysicsWorld {
   /**
    * Never rejects because of WASM/loading failure. On failure the returned
    * instance has `ready === false` and every effect method is a no-op.
+   *
+   * `adapterOverride` is a test seam: pass `null` to build the no-op fallback
+   * world without stubbing WASM, or a prebuilt adapter to inspect it. Production
+   * callers omit it and get the real Jolt attempt.
    */
-  static async create(options: PhysicsWorldOptions): Promise<PhysicsWorld> {
+  static async create(options: PhysicsWorldOptions, adapterOverride?: JoltAdapter | null): Promise<PhysicsWorld> {
     let adapter: JoltAdapter | null = null;
-    try {
-      adapter = await JoltAdapter.create();
-    } catch (error) {
-      console.warn('[physics] Unexpected Jolt initialisation failure; physics disabled.', error);
-      adapter = null;
+    if (adapterOverride !== undefined) {
+      adapter = adapterOverride;
+    } else {
+      try {
+        adapter = await JoltAdapter.create();
+      } catch (error) {
+        console.warn('[physics] Unexpected Jolt initialisation failure; physics disabled.', error);
+        adapter = null;
+      }
     }
     return new PhysicsWorld(options, adapter);
   }
@@ -99,7 +107,7 @@ export class PhysicsWorld {
    * units (roughly 0..12); the system adds per-chunk spread and spin.
    */
   spawnDebris(position: Vector3, impulse: Vector3, palette?: readonly string[]): void {
-    if (!this.ready || !this.debris || !position || !impulse) return;
+    if (this.disposed || !this.ready || !this.debris || !position || !impulse) return;
     this.debris.spawn(position, impulse, palette, this.rng.fork('debris'));
   }
 
@@ -213,6 +221,11 @@ export class PhysicsWorld {
 
   get ragdollCount(): number {
     return this.ragdolls.length;
+  }
+
+  /** Live Jolt bodies (arena shell + debris + ragdoll parts); debug/tests only. */
+  get bodyCount(): number {
+    return this.adapter?.bodyCount ?? 0;
   }
 
   private sync(): void {

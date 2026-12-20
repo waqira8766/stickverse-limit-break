@@ -30,6 +30,8 @@ import type { JoltAdapter } from './JoltAdapter';
 
 const LIFETIME = 6;
 const FADE_TIME = 0.9;
+/** Below this a ragdoll part has fallen out of the world; freeze its last pose. */
+const KILL_PLANE_Y = -24;
 
 type PartRole =
   | 'pelvis'
@@ -394,6 +396,9 @@ export class Ragdoll implements RagdollHandle {
     if (this.disposed) return;
     for (const part of this.parts) {
       if (!this.adapter.readBodyTransform(part.body, part.transform)) continue;
+      // A part that tunneled out of the arena can never return; keep its last
+      // on-stage pose instead of showing it falling forever into the void.
+      if (part.transform.py < KILL_PLANE_Y) continue;
       part.group.position.set(part.transform.px, part.transform.py, part.transform.pz);
       part.group.quaternion.set(part.transform.qx, part.transform.qy, part.transform.qz, part.transform.qw);
     }
