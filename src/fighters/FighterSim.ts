@@ -2,6 +2,7 @@ import { ARENA, FIGHT, PHYSICS } from '../core/constants';
 import { approach, clamp } from '../core/math';
 import type { InputFrame } from '../input/InputFrame';
 import { BTN } from '../input/InputFrame';
+import { MOVE_TICKS } from '../combat/MoveTypes';
 import type { MoveDef } from '../combat/MoveTypes';
 import type { FighterDefinition } from './types';
 import type { FormBlueprint } from './roster/Shared';
@@ -84,6 +85,8 @@ export interface KnockbackData {
 
 const LOCKED = new Set<FighterState>(['hitstun', 'launched', 'knockdown', 'transform', 'cinematic', 'ko', 'intro', 'win']);
 const ON_GROUND = new Set<FighterState>(['idle', 'run', 'crouch', 'block', 'charge', 'attack', 'transform', 'intro', 'win']);
+/** Uniform transform wind-up shared by every fighter so form timing stays deterministic across the roster. */
+const TRANSFORM_TICKS = 64;
 
 export class FighterSim {
   readonly definition: FighterDefinition;
@@ -275,8 +278,43 @@ export class FighterSim {
     return copy;
   }
 
-  get facingOpponentInFront(): boolean {
-    return this.facing === 1 ? true : true;
+  /**
+   * Held-direction intent relative to the camera, mirroring InputFrame semantics
+   * (dirX > 0 is screen-right). Chain variants care about screen direction, not
+   * fighter-local facing — see `moveDirectionSatisfied`.
+   */
+  private get heldDirX(): number {
+    if ((this.held & BTN.Left) !== 0 && (this.held & BTN.Right) === 0) return -1;
+    if ((this.held & BTN.Right) !== 0 && (this.held & BTN.Left) === 0) return 1;
+    return this.axisX;
+  }
+
+  private get heldDirY(): number {
+    if ((this.held & BTN.Down) !== 0 && (this.held & BTN.Up) === 0) return 1;
+    if ((this.held & BTN.Up) !== 0 && (this.held & BTN.Down) === 0) return -1;
+    return this.axisY;
+  }
+
+  /**
+   * True when `move` is the opponent-side forward variant: the fighter is on the
+   * left of the opponent and holding right, or on the right holding left. A
+   * fighter teleported behind the opponent therefore cancels "forward", exactly
+   * like a fresh FORWARD + HEAVY press would.
+   */
+  get facingForwardHeld(): boolean {
+    return this.heldDirX * this.facing > MOVE_TICKS.directionTolerance;
+  }
+
+  /** True when the down variant is armed (crouch-held sweep). */
+  get facingDownHeld(): boolean {
+    return this.heldDirY > MOVE_TICKS.directionTolerance;
+  }
+
+  /** True when every `requires*` flag on `move` is satisfied by the held direction. */
+  moveDirectionSatisfied(move: MoveDef): boolean {
+    if (move.requiresForward && !this.facingForwardHeld) return false;
+    if (move.requiresDown && !this.facingDownHeld) return false;
+    return true;
   }
 
   placeAt(x: number, facing: 1 | -1): void {
@@ -395,16 +433,7 @@ export class FighterSim {
     }
 
     if (this.state === 'transform') {
-      if (this.stateTicks >= 64) {
-        this.state = 'idle';
-        this.stateTicks = 0;
-        this.transformed = true;
-        this.formIndex = this.pendingFormIndex || 1;
-        this.transformTicks = this.form?.duration ?? FIGHT.transformDuration;
-        this.transformStacks++;
-        this.invulnTicks = Math.max(this.invulnTicks, 4);
-        this.pushEvent('transformEnd');
-      }
+      if (this.stateTicks >= TRANSFORM_TICKS) this.completeTransform();
       this.integrate();
       return;
     }
@@ -490,6 +519,9 @@ export class FighterSim {
       if (this.transformTicks <= 0) {
         this.transformed = false;
         this.formIndex = 0;
+        // Drop the per-form special cache on expiry. Keys are form-scoped so this is
+        // not a correctness fix, but it bounds the map to one form's lifetime.
+        this.formMoveOverrides.clear();
         this.transformTicks = 0;
         this.pushEvent('formEnd');
       }
@@ -650,6 +682,10 @@ export class FighterSim {
           return;
         }
       }
+      // The cancel was requested but the held direction selects no variant (for
+      // example a light tap during n3, which only authors the forward heavy). Without
+      // this the press stays buffered and retries every remaining chain tick.
+      this.consume(BTN.Light | BTN.Heavy);
     }
     if (this.hasBuffered(BTN.Special1 | BTN.Special2 | BTN.Special3 | BTN.Special4) && this.canChainNow(move)) {
       if (this.trySpecial()) return;
@@ -679,15 +715,45 @@ export class FighterSim {
     return this.moveTick >= move.chainWindow[0] && this.moveTick <= move.chainWindow[1];
   }
 
-  private pickChain(move: MoveDef, button: 'light' | 'heavy'): string | null {
-    if (!move.chain) return null;
+  /**
+   * Chain candidates for `move` under `button`, in authored order.
+   *
+   * Frame data authors neutral cancels and directional variants on the same
+   * window (n1 lists n2 *and* n3, n2 lists neutral n3 *and* forward n4). Direction
+   * is a preference, never a lock-out:
+   *  - a candidate whose `requires*` flags are satisfied is offered first;
+   *  - a neutral candidate is offered if no variant ahead of it resolved (e.g. n4
+   *    is refused because the chain press happened while still crouching);
+   *  - a candidate whose direction is *not* satisfied is skipped (networked/analog
+   *    drift can never fire a variant nobody asked for);
+   *  - air-only follow-ups are unreachable from the ground.
+   *
+   * This keeps n0→n1→n2 and heavy cancels reachable while the player walks forward,
+   * and makes n3→n4 the reward for committing FORWARD + HEAVY in n3's window.
+   */
+  chainOptions(move: MoveDef, button: 'light' | 'heavy'): readonly MoveDef[] {
+    if (!move.chain) return [];
+    const variants: MoveDef[] = [];
+    const neutrals: MoveDef[] = [];
     for (const id of move.chain) {
       const candidate = this.definition.moves.get(id);
       if (!candidate) continue;
-      if (button === 'light' && candidate.button === 'light' && !candidate.requiresDown && !candidate.requiresForward) return id;
-      if (button === 'heavy' && candidate.button === 'heavy' && !candidate.requiresDown && !candidate.requiresForward) return id;
+      if (candidate.button !== button) continue;
+      if (candidate.airAttack && this.grounded) continue;
+      if (variants.some((entry) => entry.id === candidate.id) || neutrals.some((entry) => entry.id === candidate.id)) continue;
+      const directional = candidate.requiresForward === true || candidate.requiresDown === true;
+      if (directional) {
+        // A denied variant (forward not held) never fires; the neutral stays as fallback.
+        if (this.moveDirectionSatisfied(candidate)) variants.push(candidate);
+      } else {
+        neutrals.push(candidate);
+      }
     }
-    return null;
+    return variants.length > 0 ? [...variants, ...neutrals] : neutrals;
+  }
+
+  private pickChain(move: MoveDef, button: 'light' | 'heavy'): string | null {
+    return this.chainOptions(move, button)[0]?.id ?? null;
   }
 
   private finishMove(): void {
@@ -796,7 +862,7 @@ export class FighterSim {
   }
 
   private startTransform(): void {
-    if (this.availableForms <= 0 || this.meter < FIGHT.transformCost) return;
+    if (!this.canTransform) return;
     const next = this.transformed
       ? (this.formIndex % this.availableForms) + 1
       : 1;
@@ -808,7 +874,29 @@ export class FighterSim {
     this.vy = 0;
     this.invulnTicks = 26;
     this.bufferedPress = 0;
-    this.pushEvent('transformStart');
+    this.bufferTimer = 0;
+    // The move-list/hud reads the transform event's moveId as the active form id
+    // so the banner and the replacement special agree on which form is live.
+    this.pushEvent('transformStart', this.definition.forms?.[next - 1]?.name ?? undefined);
+  }
+
+  /**
+   * Applies the queued form after the wind-up. Used by the transform state and by
+   * recovery paths that interrupt it (KO), so `transformed` never lags the state.
+   * Clamps the queued index so an unlock change mid-wind-up cannot point past the
+   * available forms (which would leave `form` null while `transformed` is true).
+   */
+  private completeTransform(): void {
+    const maxForm = this.availableForms > 0 ? this.availableForms : 1;
+    const queued = clamp(this.pendingFormIndex || 1, 1, maxForm);
+    this.state = this.grounded ? 'idle' : 'air';
+    this.stateTicks = 0;
+    this.transformed = true;
+    this.formIndex = queued;
+    this.transformTicks = this.form?.duration ?? FIGHT.transformDuration;
+    this.transformStacks++;
+    this.invulnTicks = Math.max(this.invulnTicks, 4);
+    this.pushEvent('transformEnd');
   }
 
   private integrate(): void {
@@ -887,6 +975,10 @@ export class FighterSim {
 
   enterKO(): void {
     if (this.state === 'ko') return;
+    // A KO during the wind-up would otherwise leave `pendingFormIndex` queued and
+    // `transformed` false, so the form would silently vanish on restart. Apply the
+    // queued form first so the death state matches what the player committed to.
+    if (this.state === 'transform') this.completeTransform();
     this.health = 0;
     this.state = 'ko';
     this.stateTicks = 0;
@@ -918,6 +1010,7 @@ export class FighterSim {
   }
 
   breakGuard(): void {
+    this.resolveInterruptedTransform();
     this.guard = 30;
     this.hitstunTicks = 58;
     this.state = 'hitstun';
@@ -941,6 +1034,7 @@ export class FighterSim {
   }
 
   parryStunned(ticks = 28): void {
+    this.resolveInterruptedTransform();
     this.hitstunTicks = ticks;
     this.state = 'hitstun';
     this.stateTicks = 0;
@@ -948,6 +1042,19 @@ export class FighterSim {
     this.vx = -this.facing * 2.5;
     this.vy = 1.5;
     this.bufferedPress = 0;
+  }
+
+  /**
+   * Leaves the wind-up window for a fighter whose state is being overwritten by
+   * stun. The queued form is dropped and the 50-meter cost is refunded so a
+   * guard-break or parry during transform cannot silently burn the meter.
+   */
+  private resolveInterruptedTransform(): void {
+    if (this.state !== 'transform') return;
+    this.meter = clamp(this.meter + FIGHT.transformCost, 0, FIGHT.maxMeter);
+    this.pendingFormIndex = 0;
+    this.state = 'idle';
+    this.stateTicks = 0;
   }
 
   beginCinematic(): void {
