@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      html, body { margin: 0; background: #101018; overflow: hidden; }
+      #wrap { position: relative; width: 1500px; height: 1250px; margin: 0 auto; }
+      canvas { display: block; }
+      #labels { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 250px); grid-template-rows: repeat(5, 250px); pointer-events: none; }
+      #labels div { box-sizing: border-box; padding: 5px 7px; color: #f4efe5; font: 12px/1.2 monospace; text-shadow: 0 1px 3px #000; }
+    </style>
+  </head>
+  <body>
+    <div id="wrap">
+      <canvas id="sheet" width="1500" height="1250"></canvas>
+      <div id="labels"></div>
+    </div>
+    <script type="module" src="./tmp-rig-preview.ts"></script>
+  </body>
+</html>
