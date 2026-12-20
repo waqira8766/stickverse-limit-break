@@ -32,7 +32,7 @@ Serves the production build on `http://localhost:4173`.
 
 A live demo is available at: https://waqira8766.github.io/stickverse-limit-break/
 
-> **Note:** Deployment requires explicit user approval. The GitHub Pages configuration is ready but deployment is intentionally not automated.
+> **Note:** Deployment requires explicit user approval. The current Pages build is published from the `gh-pages` branch; source and deployment are kept separate.
 
 ---
 
@@ -82,10 +82,15 @@ This build deliberately targets **complete systems over final art**. Per-fighter
 | Procedural VFX | ✅ Implemented |
 | Procedural audio | ✅ Implemented |
 | Progression (IndexedDB) | ✅ Functional |
-| UI (menus, HUD, character select) | ⚠️ In progress |
-| Touch controls | ⚠️ In progress |
-| Gamepad support | ⚠️ In progress |
-| Arena themes (5 universes) | ⚠️ Baseline |
+| UI (title, 25-fighter select, HUD, results, rematch) | ✅ Integrated |
+| Progression screen (mastery/forms/upgrades/challenges) | ✅ Integrated |
+| Stage select + 5 universe arena themes | ✅ Integrated |
+| Touch controls (floating stick, multitouch, layout options) | ✅ Integrated |
+| Fullscreen (with browser fallbacks) | ✅ Integrated |
+| Gamepad + keyboard (P1/P2) | ✅ Integrated |
+| Unit/integration tests | ✅ 190 passing |
+| Typecheck + production build | ✅ Passing |
+| Playwright E2E coverage | ✅ 17 specs (`npm run test:e2e`) |
 | Hand-keyed animation | ❌ Deferred to Astra |
 | Bespoke ultimate cinematics | ❌ Deferred to Astra |
 

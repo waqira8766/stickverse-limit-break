@@ -16,8 +16,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "verify": "npm run typecheck && npm run test && npm run test:e2e",
-    "assets": "node tools/generate-assets.mjs"
+    "verify": "npm run typecheck && npm run test && npm run test:e2e"
   },
   "dependencies": {
     "@theatre/core": "^0.7.2",

@@ -1,32 +1,32 @@
 # MEMORY.md — project journal
 
-> Running engineering memory. Newest entries at the top of the log. This file and
-> `ASTRA_HANDOFF.md` are the only files owned by the `work/docs-handoff` branch.
+> Running engineering memory. Newest entries at the top of the log.
 
-## Snapshot (2026-12-20)
+## Snapshot (2026-12-20, foundation closure)
 
 - **Project:** Stickverse: Limit Break — 2.5D anime stickman fighter, fixed 60 Hz deterministic combat, Three.js r186 + Jolt WASM.
-- **Phase:** M2 foundation closure — parallel swarm integrating orphaned modules into the running game.
-- **Baseline commit:** `769a06e` on `main` ("functional foundation (25 fighters, deterministic combat, Jolt, adaptive AI)").
-- **This branch:** `work/docs-handoff` — docs only (`MEMORY.md`, `ASTRA_HANDOFF.md`).
+- **Phase:** functional foundation closure. UI, HUD, 25-roster select, progression, touch, fullscreen, stage select and all five arena themes are mounted in the running game.
 - **Repo:** https://github.com/waqira8766/stickverse-limit-break (public).
-- **Public build:** https://waqira8766.github.io/stickverse-limit-break/ — GitHub Pages, source branch `gh-pages`, status `built`, HTTPS enforced. Verified via GitHub API 2026-12-20. Do not redeploy without explicit approval (D10).
+- **Public build:** https://waqira8766.github.io/stickverse-limit-break/ — GitHub Pages `gh-pages`, updated after approval.
 - **Legal:** unlicensed fan prototype using user-requested character names; all art/audio procedural/original; code MIT. **Not licensed for commercial publication** — original-name rebrand required before any commercial release (D11).
+- **Swarm:** 2 supervisors + 19 worker sessions across isolated worktrees; master orchestrator owned `main.ts`, `Game.ts`, `UI.ts`, `UIHost`, CSS, merges and QA.
 
-## Verified baseline (re-verified 2026-12-20 on `work/docs-handoff` @ `769a06e`)
+## Verified closure state
 
-- Roster data: **25 specs** (5 per universe × Dragon Ball / One Piece / Naruto / JoJo / Bleach), **325 moves** (25 × 13: 8 normals + 4 specials + 1 ultimate), **775 clips**, **74 forms**, **0 factory validation errors** — reproduced by running `buildAndValidateRosterFighter` over `ALL_FIGHTER_SPECS`.
-- 5 starting fighters, one per universe (`tests/unit/roster-data.test.ts`).
-- `npx tsc --noEmit`: **exactly 5 errors, all in `src/ai/_smoke.test.ts`** (`bus.on(...)` handlers return `number`, signature wants `void | Promise<void>`). Therefore `npm run build` (`tsc -b && vite build`) **fails at the tsc step**; the Vite bundle itself passes.
-- Unit tests (`npm run test`): **35/36 pass**. Sole failure: `tests/unit/progression.test.ts > keeps legacy fighter definitions out of roster progression ids` — `TypeError: Cannot read properties of undefined (reading 'debugUnlockAll')` from `isFighterUnlocked({} as never, RYUJIN.id)`.
-- AI tests (`src/ai/vitest.config.ts`): **7/7 pass** (AI.test.ts 5, _audit.test.ts 1, _smoke.test.ts 1). Smoke sim (Ryujin vs Shiro, 4200 ticks): 45 hits, 4 blocks, 3 parries, 1 ultimate, no NaN.
-- E2E: **none at baseline** — no `playwright.config.ts`, no `*.spec.ts`. `npm run test:e2e` is a no-op suite.
-- Orphaned UI (the critical gap): `src/ui/UI.ts` (GameUI, 2130 lines), `src/ui/ui.css` (7183), `src/ui/Hud.ts` (662), `src/ui/TouchControls.ts` (261) are imported by **nothing outside `src/ui/`**. `src/main.ts:35` calls `game.attachUi({ onFrame: () => undefined })`, a stub. The running game has **no HUD, no menus, no touch controls** — it boots straight into a match via URL params.
-- UI types are legacy-only: `src/ui/types.ts` declares `FighterId = 'ryujin' | 'shiro'`.
-- Arenas: `Game.ts` instantiates **only `CelestialArena`** (lines 99, 194). The five theme builders (`src/arenas/themes/builders/{dragonball,onepiece,naruto,jojo,bleach}.ts` + registry) are orphaned.
-- Progression backend complete (IndexedDB profile, mastery, unlocks, upgrades, challenges) but **`Game.isUnlocked` (Game.ts:856) is a query only — `startMatch` never gates on it**. Unlock enforcement missing; `?unlock=1` debug path exists (`debugUnlockAll`).
-- Forms visuals minimal: `FighterView` reacts to `sim.state === 'transform'` (aura intensity flag) only; no per-form outfit/hair. `vfxTags` is declared in `roster/Shared.ts:127` and set in specs but has **no consumer** outside roster data. No Stand rigs — `'stand'` exists only as an ultimate archetype kind.
-- AI roster hit rate low: audit reports **2–11 hits per 120 s AI-vs-AI for roster fighters** (legacy Ryujin/Shiro pair lands 45 hits/70 s in the smoke test). Jolt WASM loads (`PhysicsWorld.create`, Game.ts:247–259, with `?nophysics=1` escape and a warn-and-continue fallback); **physics behavior untested at runtime** (no physics unit tests).
+- Roster: **25 specs**, **325 moves**, **775 clips**, **74 forms**, **0 factory validation errors**.
+- `npm run typecheck` / `tsc --noEmit`: **clean**.
+- `npm run build` (`tsc -b && vite build`): **passes**; production bundle ~5.2 MB raw / ~1.4 MB gzip (Jolt dominates at 3.57 MB).
+- Unit/integration: **190 tests passing** across 11 files, including roster matrix, point-blank all-25 moves, AI matches, determinism, forms, physics (real Jolt), input, camera, progression.
+- E2E: **17 Playwright specs** in 6 files; `npm run test:e2e` discovers them. Live runtime under software GL is slow (first frame ~40s) but boots with no JS errors.
+- UI: `GameUI`/`BattleHud`/`TouchControls` mounted by `main.ts`; title → mode → 25-fighter select (five universe filters, lock/unlock states) → VS → battle HUD → pause → results (reward/XP/mastery) → rematch/title all connected. Progression panel: roster mastery, form gallery, upgrades, challenges, unlock purchases. Stage select: Celestial Torii + five universe themes through `StageManager`.
+- Forms/Stands: `FormLayer` consumes `vfxTags` (aura, lightning, wings, truth orbs, Susanoo/chakra shell, long hair, spectral Stand), applies form hair/eye/outfit accents and restores base appearance. JoJo stands and Naruto spectral shells are primitive baselines, not skinned second rigs.
+- AI: roster-aware move knowledge, lane-safe engagement and pacing. AI-vs-AI now lands **36–64 hits with KOs** (was 2–17, zero KOs); benchmark `scripts/ai-benchmark.ts`.
+- Combat engine: directional chain resolution, transform interruption/refund handling, **z-lane damping and screen-axis pushbox** fixing permanent lane drift.
+- Unlock enforcement: `Game.startMatch` calls `canStartMatch`; UI cards gate locked fighters, purchase through `unlockFighterAndPersist`; form levels flow through `BattleOptions.formLevels`.
+- Mobile: floating analog stick, multitouch buttons, scale/opacity/deadzone/left-handed/safe-area options; fullscreen with standard + WebKit fallbacks.
+- Physics: Jolt world, arena colliders, debris/ragdoll tests, kill-plane/NaN guards; cosmetic-only and safe fallback.
+- Docs: `docs/DESIGN.md`, `RESEARCH.md`, `ATTRIBUTION.md`, `QA.md`, root `LICENSE`; module READMEs.
+- **Remaining foundation debt:** first-frame shader/rig boot cost under software GL (~40s; real GPU unmeasured), E2E runtime stability in this sandbox, primitive Stand/avatar rigs, procedural animation fidelity, form outfit geometry, bespoke ultimate cinematics, five-stage art polish, tournament balance, no rollback netcode.
 
 ## Non-negotiable decisions (D1–D18 retained)
 
