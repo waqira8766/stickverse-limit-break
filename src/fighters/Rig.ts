@@ -32,6 +32,22 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { applyInk, type InkBinding } from '@xymeow/three-anime-style';
 import { BONE_NAMES, type BoneName } from '../animation/types';
+import { FormLayer, type StandStyle } from './FormLayer';
+import type { FormBlueprint, UniverseId } from './roster/Shared';
+
+export interface RigOptions {
+  /** Forms drive hair-colour silhouette additions and the form layer. */
+  forms?: readonly FormBlueprint[];
+  universe?: UniverseId;
+}
+
+/**
+ * JoJo-style stand users get a persistent spectral stand. Picking by universe
+ * keeps Rig.ts free of roster data imports.
+ */
+const UNIVERSE_STANDS: Partial<Record<UniverseId, StandStyle>> = {
+  jojo: 'spectral',
+};
 
 export type HairStyle = 'spiky' | 'swept' | 'upright' | 'long' | 'pompadour' | 'wild' | 'bald' | 'short' | 'ponytail' | 'flame';
 export type OutfitStyle = 'gi' | 'coat' | 'armor' | 'vest' | 'shihakusho' | 'captain' | 'suit' | 'school' | 'akatsuki' | 'pirate';
@@ -122,6 +138,7 @@ interface GeoPart {
   geometry: BufferGeometry;
   bone: BoneName;
   size: number;
+  key: string;
 }
 
 const colorCache = new Map<string, Color>();
@@ -189,6 +206,13 @@ function createFaceTexture(style: RigStyle, look: FaceLook): CanvasTexture {
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 4;
   if (!ctx) return texture;
+  paintFace(ctx, style, look);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** Draws the base portrait. Split out so a form can repaint the same canvas. */
+function paintFace(ctx: CanvasRenderingContext2D, style: RigStyle, look: FaceLook): void {
   ctx.clearRect(0, 0, 512, 256);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -317,9 +341,6 @@ function createFaceTexture(style: RigStyle, look: FaceLook): CanvasTexture {
     ctx.quadraticCurveTo(256, 211, 286, 203);
     ctx.stroke();
   }
-
-  texture.needsUpdate = true;
-  return texture;
 }
 
 type PartAdder = (bone: BoneName, geo: BufferGeometry, colorHex: string) => void;
@@ -454,6 +475,42 @@ function hairCap(ctx: BuildContext, hex: string, radius = 0.18, y = 0.09, z = 0)
   geo.scale(1, 0.96, 1);
   geo.translate(0, y, z);
   ctx.addPart('head', geo, hex);
+}
+
+/**
+ * Adds the few extra long strands a transformed silhouette needs (Super Saiyan
+ * length on spiky/upright/flame hair) without changing the untransformed build.
+ * Only called when a form supplies a hair colour.
+ */
+function makeHairRefinement(ctx: BuildContext): void {
+  const hair = ctx.style.hair;
+  const shadow = ctx.style.hairShadow;
+  switch (ctx.style.hairType) {
+    case 'spiky': {
+      conePart(ctx, 'hairBack', 0.075, 0.74, 0, 0.06, -0.06, hair, -1.02, 0.06);
+      conePart(ctx, 'hairBack', 0.06, 0.64, 0.07, 0.04, -0.07, shadow, -1.12, 0.22);
+      conePart(ctx, 'hairBack', 0.06, 0.62, -0.07, 0.04, -0.07, shadow, -1.12, -0.22);
+      conePart(ctx, 'hairL', 0.05, 0.5, 0.01, -0.02, 0, hair, -0.75, -0.3);
+      conePart(ctx, 'hairR', 0.05, 0.5, -0.01, -0.02, 0, hair, -0.75, 0.3);
+      break;
+    }
+    case 'upright': {
+      conePart(ctx, 'hairBack', 0.085, 0.82, 0, 0.05, -0.04, hair, -0.32, 0.02);
+      conePart(ctx, 'hairBack', 0.06, 0.6, 0.07, -0.02, -0.05, shadow, -0.62, -0.16);
+      conePart(ctx, 'hairBack', 0.06, 0.6, -0.07, -0.02, -0.05, shadow, -0.62, 0.16);
+      break;
+    }
+    case 'flame': {
+      conePart(ctx, 'hairBack', 0.095, 0.8, 0, -0.04, -0.03, hair, -1.05, 0.03);
+      conePart(ctx, 'hairBack', 0.07, 0.62, 0.06, -0.06, -0.05, shadow, -1.18, -0.2);
+      conePart(ctx, 'hairBack', 0.07, 0.62, -0.06, -0.06, -0.05, shadow, -1.18, 0.2);
+      break;
+    }
+    default:
+      // Other hair types already read their length; the long-hair shell in the
+      // form layer supplies the extra silhouette.
+      break;
+  }
 }
 
 function makeHair(ctx: BuildContext): void {
@@ -1460,8 +1517,20 @@ export class FighterRig {
   private readonly orbitOrbs: OrbitOrb[] = [];
   private traitHalo: Mesh | null = null;
   private damageFlash = 0;
+  private readonly formLayer: FormLayer;
+  private readonly faceLook: FaceLook;
+  private readonly formHairIds = new Set<string>();
+  private readonly baseColors: Color[] = [];
+  private readonly tintedColors: Color[] = [];
+  private readonly baseColorAttr: Float32Array;
+  private readonly baseColorKeys: string[] = [];
+  private readonly hairMask: boolean[] = [];
+  private tintActive = false;
+  private formEye: string | null = null;
+  private readonly formColor = new Color('#ffffff');
 
-  constructor(style: RigStyle) {
+  constructor(style: RigStyle, options?: RigOptions) {
+    const forms = options?.forms ?? [];
     this.style = style;
     this.root.name = `${style.id}-rig-root`;
     this.skeletonRoot.name = 'skeleton-root';
@@ -1486,7 +1555,7 @@ export class FighterRig {
     const addPart: PartAdder = (boneName, geometry, colorHex) => {
       const geo = stripToCore(geometry, color(colorHex));
       geo.applyMatrix4(bindWorld.get(boneName)!);
-      parts.push({ geometry: geo, bone: boneName, size: geo.attributes.position.count });
+      parts.push({ geometry: geo, bone: boneName, size: geo.attributes.position.count, key: colorHex });
     };
 
     const addSegment: AddSegment = (boneName, length, topR, bottomR, colorHex, radialSegments = 9) => {
@@ -1520,6 +1589,7 @@ export class FighterRig {
     buildOutfitTorso(ctx);
     buildTraitGear(ctx);
     buildWeapon(ctx);
+    for (const form of forms) if (form.hairColor) this.ensureFormHair(ctx, form);
 
     // Merge to a single skinned mesh.
     const merged = mergeGeometries(parts.map((p) => p.geometry), false);
@@ -1534,6 +1604,7 @@ export class FighterRig {
         const idx = vertexOffset + v;
         skinIndices[idx * 4] = boneIndex;
         skinWeights[idx * 4] = 1;
+        this.baseColorKeys[idx] = part.key;
       }
       vertexOffset += part.size;
       part.geometry.dispose();
@@ -1723,8 +1794,30 @@ export class FighterRig {
       if ((child as Mesh).isMesh) child.castShadow = false;
     });
     body.castShadow = true;
+
+    // Form dressing: base vertex colours and a hair vertex mask are captured
+    // once so every form can retint in place without re-merging geometry.
+    this.baseColorAttr = (merged.getAttribute('color') as BufferAttribute).array as Float32Array;
+    const hairKeys = new Set<string>([style.hair, style.hairShadow]);
+    for (const id of this.formHairIds) hairKeys.add(id);
+    this.hairMask.length = this.baseColorKeys.length;
+    for (let i = 0; i < this.baseColorKeys.length; i++) this.hairMask[i] = hairKeys.has(this.baseColorKeys[i]);
+    this.formLayer = new FormLayer(this, {
+      stand: options?.universe ? UNIVERSE_STANDS[options.universe] : undefined,
+      hairType: style.hairType,
+      traits: style.traits ?? [],
+    });
+    this.faceLook = look;
+
     this.setDamageFlash(0);
     this.setEnergy(0);
+  }
+
+  /** Adds long-strand silhouette parts once per distinct form hair colour. */
+  private ensureFormHair(ctx: BuildContext, form: FormBlueprint): void {
+    if (!form.hairColor || this.formHairIds.has(form.hairColor)) return;
+    this.formHairIds.add(form.hairColor);
+    makeHairRefinement(ctx);
   }
 
   setDamageFlash(amount: number): void {
@@ -1767,6 +1860,88 @@ export class FighterRig {
     this.material.emissiveIntensity = 0.7 + amount * 0.5;
   }
 
+  /* ------------------------------------------------------------- forms */
+
+  /**
+   * Applies a form's palette: body vertex tint (hair / outfit accent), face eye
+   * colour, aura colour and the tag-driven form layer. Pass null to restore the
+   * base appearance. Cheap and idempotent per form id.
+   */
+  applyForm(form: FormBlueprint | null): void {
+    this.formLayer.setForm(form ? toFormAppearance(form) : null);
+    this.refreshFormTint();
+    this.formColor.set(form?.aura ?? '#ffffff');
+    const eye = form?.eyeColor ?? null;
+    if (eye !== this.formEye) {
+      this.formEye = eye;
+      this.redrawFace();
+    }
+  }
+
+  /** Read-only style data (stand policy, form tag mapping in FighterView). */
+  get styleRef(): RigStyle {
+    return this.style;
+  }
+
+  /** Active form palette name (debug / HUD), or null when untransformed. */
+  get activeFormId(): string | null {
+    return this.formLayer.form?.id ?? null;
+  }
+
+  /** Render-side form layer, for FighterView's per-frame updates. */
+  get formLayerRef(): FormLayer {
+    return this.formLayer;
+  }
+
+  /**
+   * Writes the form tint into the body vertex colours. Both the body and its
+   * ink hull share the merged colour attribute layout, so one buffer pass tints
+   * both; passing no form restores the captured base colours.
+   */
+  private refreshFormTint(): void {
+    const layer = this.formLayer;
+    const colorAttr = this.body.geometry.getAttribute('color') as BufferAttribute;
+    if (layer.form === null) {
+      if (!this.tintActive) return;
+      (colorAttr.array as Float32Array).set(this.baseColorAttr);
+      colorAttr.needsUpdate = true;
+      this.tintActive = false;
+      return;
+    }
+    layer.tintBody(this.baseColors, this.hairMask, this.tintedColors);
+    const arr = colorAttr.array as Float32Array;
+    for (let i = 0; i < this.baseColors.length; i++) {
+      const c = this.tintedColors[i];
+      const o = i * 3;
+      arr[o] = c.r;
+      arr[o + 1] = c.g;
+      arr[o + 2] = c.b;
+    }
+    colorAttr.needsUpdate = true;
+    this.tintActive = true;
+  }
+
+  private redrawFace(): void {
+    const ctxTex = this.faceTexture;
+    const eye = this.formEye;
+    const canvas = ctxTex.image as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    paintFace(ctx, this.style, this.faceLook);
+    if (eye) {
+      // Form eye colour: a fresh glow pass over each iris with the form tint.
+      ctx.globalCompositeOperation = 'screen';
+      for (const cx of this.faceLook.spiralMask ? [340] : [162, 350]) {
+        ctx.fillStyle = eye;
+        ctx.beginPath();
+        ctx.ellipse(cx - 2, 119, 16, 19, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctxTex.needsUpdate = true;
+  }
+
   setAim(headYaw: number, headPitch: number): void {
     const head = this.bones.get('head');
     if (!head) return;
@@ -1786,9 +1961,18 @@ export class FighterRig {
 
   update(dt: number, energy: number, transformed: boolean, time: number): void {
     this.setEnergy(energy);
-    if (!transformed && this.damageFlash <= 0) {
-      this.material.emissive.setRGB(0, 0, 0);
-      this.material.emissiveIntensity = 0;
+    const form = this.formLayer.form;
+    if (this.damageFlash <= 0) {
+      if (transformed && form) {
+        // Form emissive: the aura colour bleeds through the body. Cached so the
+        // end of a form restores whatever emissive the rig had before.
+        if (emissiveBase === null) emissiveBase = this.material.emissive.clone();
+        this.material.emissive.copy(this.formColor).multiplyScalar(0.16);
+        this.material.emissiveIntensity = 0.65;
+      } else {
+        this.material.emissive.setRGB(0, 0, 0);
+        this.material.emissiveIntensity = 0;
+      }
     }
     if (this.energyCore) this.energyCore.rotation.z += dt * 2.4;
     for (let i = 0; i < this.orbs.length; i++) {
@@ -1844,8 +2028,34 @@ export class FighterRig {
     });
     this.faceTexture.dispose();
     for (const m of this.extraMaterials) if (!seenMat.has(m)) m.dispose();
+    // Long-hair sheets hang off bones, outside the merged body traversal.
+    this.formLayer.dispose();
     this.ink?.dispose();
   }
 }
 
 export const QUAT_IDENTITY = new Quaternion();
+
+/** Adapts roster form data to the presentation-only shape and adds stable ids. */
+/** Pre-form emissive, captured on the first transformed frame. */
+let emissiveBase: Color | null = null;
+const formAppearances = new WeakMap<FormBlueprint, ReturnType<typeof makeFormAppearance>>();
+function makeFormAppearance(form: FormBlueprint) {
+  return {
+    id: form.name,
+    aura: form.aura,
+    aura2: form.aura2,
+    hairColor: form.hairColor,
+    eyeColor: form.eyeColor,
+    vfxTags: form.vfxTags ?? [],
+  };
+}
+function toFormAppearance(form: FormBlueprint) {
+  const key = form;
+  let cached = formAppearances.get(key);
+  if (!cached) {
+    cached = makeFormAppearance(form);
+    formAppearances.set(key, cached);
+  }
+  return cached;
+}

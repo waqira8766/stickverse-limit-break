@@ -744,7 +744,8 @@ export function buildRosterFighter(spec: FighterSpec): FighterDefinition {
     },
     clips,
     forms: spec.forms,
-    buildRig: () => new FighterRig(spec.style),
+    // Forms drive hair-length silhouette work and the form/stand layer.
+    buildRig: () => new FighterRig(spec.style, { forms: spec.forms, universe: spec.universe }),
   };
 }
 
