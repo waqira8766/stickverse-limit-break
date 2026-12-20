@@ -76,12 +76,8 @@ export class Battle {
     this.fighters = [new FighterSim(a, 0), new FighterSim(b, 1)];
     this.fighters[0].resetForRound(-ARENA.startGap, 1, false);
     this.fighters[1].resetForRound(ARENA.startGap, -1, false);
-    this.fighters[0].setAvailableForms(this.options.formLevels?.[0] ?? (a.forms?.length ?? 0));
-    this.fighters[1].setAvailableForms(this.options.formLevels?.[1] ?? (b.forms?.length ?? 0));
-    if (this.options.modifiers) {
-      this.fighters[0].setModifiers(this.options.modifiers[0]);
-      this.fighters[1].setModifiers(this.options.modifiers[1]);
-    }
+    this.applyLoadout(0);
+    this.applyLoadout(1);
     this.round = 1;
     this.phase = 'intro';
     this.phaseTicks = 0;
@@ -118,7 +114,14 @@ export class Battle {
     return this.shakeCounter > 0 ? this.shakeCounter : 0;
   }
 
-  update(p1: InputFrame, p2: InputFrame, isCpu = false): void {
+  /**
+   * Advance one fixed 60 Hz tick.
+   *
+   * @param _isCpu Kept for API compatibility with older call sites; simulation must
+   *   never branch on who produced an input (determinism rule in AGENTS.md), so the
+   *   flag is intentionally unused and named `_` to make that explicit.
+   */
+  update(p1: InputFrame, p2: InputFrame, _isCpu = false): void {
     if (!this.fightersReady) return;
     this.tick++;
     this.lastInputs = [p1, p2];
@@ -188,7 +191,6 @@ export class Battle {
     if (this.roundTimerTicks > 0) this.roundTimerTicks--;
     this.checkRoundEnd();
     if (this.shakeCounter > 0) this.shakeCounter--;
-    void isCpu;
   }
 
   private beginFight(): void {
@@ -555,6 +557,10 @@ export class Battle {
     }
     this.projectiles = [];
     this.zones = [];
+    // A KO can land while a fighter is mid-wind-up. Settle the queued form now so
+    // the death pose and the round-end HUD agree; FighterSim.enterKO applies it.
+    if (this.fighters[0].state === 'ko') this.fighters[0].enterKO();
+    if (this.fighters[1].state === 'ko') this.fighters[1].enterKO();
     this.eventBus.emit('roundEnd', { winner, reason, round: this.round });
     this.eventBus.emit('slowmo', { scale: 0.2, ticks: 50 });
     this.eventBus.emit('shake', { strength: reason === 'ko' ? 1.25 : 0.5, ticks: 30 });
@@ -602,14 +608,21 @@ export class Battle {
     this.cinematic = null;
     a.resetForRound(-ARENA.startGap, 1, true);
     b.resetForRound(ARENA.startGap, -1, true);
-    a.setAvailableForms(this.options.formLevels?.[0] ?? (a.definition.forms?.length ?? 0));
-    b.setAvailableForms(this.options.formLevels?.[1] ?? (b.definition.forms?.length ?? 0));
-    if (this.options.modifiers) {
-      a.setModifiers(this.options.modifiers[0]);
-      b.setModifiers(this.options.modifiers[1]);
-    }
+    this.applyLoadout(0);
+    this.applyLoadout(1);
     this.eventBus.emit('announce', { text: `ROUND ${this.round}`, sub: 'FIGHT BACK', tone: 'neutral', ticks: 75 });
     this.eventBus.emit('roundStart', { round: this.round });
+  }
+
+  /**
+   * Re-applies unlock gating and loadout modifiers after a reset. Form availability
+   * is challenge data, not combat state, so it must never differ between `startMatch`
+   * and `nextRoundOrMatch` (a missing re-apply would silently lock forms mid-match).
+   */
+  private applyLoadout(index: 0 | 1): void {
+    const fighter = this.fighters[index];
+    fighter.setAvailableForms(this.options.formLevels?.[index] ?? (fighter.definition.forms?.length ?? 0));
+    fighter.setModifiers(this.options.modifiers?.[index] ?? {});
   }
 
   private separateFighters(): void {

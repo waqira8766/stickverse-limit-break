@@ -133,6 +133,8 @@ export const MOVE_TICKS = {
   /** A normal can only start hitting after this many ticks; used by validation. */
   minStartup: 3,
   maxActive: 10,
+  /** Held-direction deadzone for directional chain variants (FORWARD/DOWN + button). */
+  directionTolerance: 0.2,
 } as const;
 
 export function moveStartup(move: MoveDef): number {
