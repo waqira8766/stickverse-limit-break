@@ -48,15 +48,33 @@ export function defaultBindings(player: 0 | 1): BindingMap {
   return structuredClone(player === 0 ? P1_DEFAULT : P2_DEFAULT);
 }
 
+/**
+ * Merges persisted bindings over the defaults, rejecting anything a corrupted or
+ * hand-edited save could poison us with: unknown actions, non-array code lists and
+ * non-string codes. An explicitly empty array is honored (the player unbound the
+ * action); unknown keys fall back to their default binding.
+ */
+export function sanitizeBindings(player: 0 | 1, value: unknown): BindingMap {
+  const out = defaultBindings(player);
+  if (!value || typeof value !== 'object') return out;
+  for (const [action, codes] of Object.entries(value as Record<string, unknown>)) {
+    if (!(action in out)) continue;
+    if (!Array.isArray(codes)) continue;
+    const clean = Array.from(new Set(codes.filter((code): code is string => typeof code === 'string' && code.length > 0)));
+    // An empty written array is an intentional unbind; an array that only
+    // contained junk is corruption, so keep the default binding instead.
+    if (codes.length > 0 && clean.length === 0) continue;
+    out[action as ButtonKey] = clean;
+  }
+  return out;
+}
+
 export function loadBindings(player: 0 | 1): BindingMap {
   try {
     const raw = localStorage.getItem(`${STORAGE_KEY}-p${player + 1}`);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<BindingMap>;
-      return { ...defaultBindings(player), ...parsed };
-    }
+    if (raw) return sanitizeBindings(player, JSON.parse(raw));
   } catch {
-    // ignore
+    // Corrupt JSON or blocked storage: defaults are safe.
   }
   return defaultBindings(player);
 }
@@ -89,6 +107,9 @@ const BLOCKED_KEYS = new Set(['Tab', 'F5', 'F12']);
 /**
  * Physical-key source. Uses event.code so keyboard layout doesn't break binds.
  * Key repeats are ignored; taps shorter than one tick survive in `latch`.
+ *
+ * The class is DOM-optional: with no `window` (tests, workers) it still holds
+ * state and is driven through the deterministic `simulateKey*` hooks.
  */
 export class KeyboardSource implements InputSource {
   readonly kind = 'keyboard' as const;
@@ -104,33 +125,78 @@ export class KeyboardSource implements InputSource {
     private readonly onPause?: () => void,
   ) {
     this.label = label;
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
     const keyDown = (event: KeyboardEvent) => {
       if (!this.enabled) return;
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      // Blocked keys must not be preventDefault'ed (F5/F12/Tab keep browser behavior).
       if (BLOCKED_KEYS.has(event.code)) return;
-      const action = this.actionForCode(event.code);
-      if (!action) return;
+      if (!this.actionForCode(event.code)) return;
       event.preventDefault();
-      if (action === 'Pause') {
-        if (!event.repeat) this.onPause?.();
-        return;
-      }
-      if (!this.down.has(event.code)) this.latch |= BTN[action];
-      this.down.add(event.code);
+      this.applyKey(event.code, event.repeat);
     };
     const keyUp = (event: KeyboardEvent) => {
+      // Releases are processed even while disabled so a keydown that raced a
+      // disable cannot leave the action stuck on.
       this.down.delete(event.code);
     };
-    const blur = () => this.down.clear();
+    const blur = () => this.resetTransient();
+    const visibility = () => {
+      if (document.visibilityState === 'hidden') this.resetTransient();
+    };
     window.addEventListener('keydown', keyDown, { passive: false });
     window.addEventListener('keyup', keyUp);
     window.addEventListener('blur', blur);
-    this.disposers.push(
+    const disposers: Array<() => void> = [
       () => window.removeEventListener('keydown', keyDown),
       () => window.removeEventListener('keyup', keyUp),
       () => window.removeEventListener('blur', blur),
-    );
+    ];
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('visibilitychange', visibility);
+      disposers.push(() => document.removeEventListener('visibilitychange', visibility));
+    }
+    this.disposers.push(...disposers);
+  }
+
+  /** Shared keydown state mutation for the DOM listener and the test hooks. */
+  private applyKey(code: string, repeat: boolean): void {
+    if (!this.enabled || BLOCKED_KEYS.has(code)) return;
+    const action = this.actionForCode(code);
+    if (!action) return;
+    if (action === 'Pause') {
+      // OS autorepeat must not toggle pause repeatedly; drop taps queued before
+      // the pause so they cannot fire as phantom presses on unpause.
+      if (!repeat) {
+        this.onPause?.();
+        this.latch = 0;
+      }
+      return;
+    }
+    if (!this.down.has(code)) this.latch |= BTN[action];
+    this.down.add(code);
+  }
+
+  /** Deterministic keydown for tests/replay; mirrors the DOM listener minus target checks. */
+  simulateKeyDown(code: string, repeat = false): void {
+    this.applyKey(code, repeat);
+  }
+
+  /** Deterministic keyup for tests/replay; always clears the held code. */
+  simulateKeyUp(code: string): void {
+    this.down.delete(code);
+  }
+
+  /** Simulates the window losing focus; drops held keys and pending taps. */
+  simulateBlur(): void {
+    this.resetTransient();
+  }
+
+  /** Drops held keys and pending taps (blur, visibility loss, disable). */
+  resetTransient(): void {
+    this.down.clear();
+    this.latch = 0;
   }
 
   setBindings(bindings: BindingMap): void {
@@ -138,21 +204,26 @@ export class KeyboardSource implements InputSource {
   }
 
   setEnabled(enabled: boolean): void {
+    if (this.enabled === enabled) return;
     this.enabled = enabled;
-    if (!enabled) this.down.clear();
+    // A disabled source must not leak held keys or queued taps into a later enable.
+    this.down.clear();
+    this.latch = 0;
   }
 
   actionForCode(code: string): ButtonKey | null {
     for (const [action, codes] of Object.entries(this.bindings) as Array<[ButtonKey, string[]]>) {
-      if (codes.includes(code)) return action;
+      if (Array.isArray(codes) && codes.includes(code)) return action;
     }
     return null;
   }
 
   sample(): RawInput {
+    // Pause is callback-driven; Start travels with the normal mask so the
+    // contract matches touch/gamepad consumers.
     let held: ButtonMask = 0;
     for (const action of Object.keys(this.bindings) as ButtonKey[]) {
-      if (action === 'Pause' || action === 'Start') continue;
+      if (action === 'Pause') continue;
       if (this.bindings[action].some((code) => this.down.has(code))) held |= BTN[action];
     }
     const latch = this.latch;
@@ -162,6 +233,7 @@ export class KeyboardSource implements InputSource {
 
   dispose(): void {
     this.disposers.forEach((fn) => fn());
-    this.down.clear();
+    this.disposers.length = 0;
+    this.resetTransient();
   }
 }
