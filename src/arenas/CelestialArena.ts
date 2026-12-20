@@ -19,6 +19,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  type Light,
   Euler,
   DynamicDrawUsage,
   IUniform,
@@ -231,6 +232,11 @@ export class CelestialArena {
   private materialCache = new Map<string, MeshStandardMaterial>();
   private readonly dust: Sprite[] = [];
   private animationScale = 1;
+  /** Scene-level lights this arena installed; removed again on dispose. */
+  private readonly sceneLights: Light[] = [];
+  /** Fog this arena installed, so dispose can restore whatever it replaced. */
+  private readonly ownFog: Fog;
+  private readonly savedFog: Scene['fog'];
 
   constructor(scene: Scene, quality: QualityPreset, budget = 1) {
     this.scene = scene;
@@ -238,11 +244,14 @@ export class CelestialArena {
     this.particleBudget = budget;
     this.root.name = 'celestial-torii';
     scene.add(this.root);
-    scene.fog = new Fog(new Color('#3a304f'), 38, 128);
+    this.savedFog = scene.fog;
+    this.ownFog = new Fog(new Color('#3a304f'), 38, 128);
+    scene.fog = this.ownFog;
     this.root.add(this.scenery, this.fx, this.skyGroup);
 
     this.hemi = new HemisphereLight(0xaab8ff, 0x4c3040, 0.85);
     scene.add(this.hemi);
+    this.sceneLights.push(this.hemi);
     this.light = new DirectionalLight(0xffd0a3, 2.6);
     this.light.position.set(8, 16, 9);
     this.light.castShadow = quality.shadowMap > 0;
@@ -256,12 +265,15 @@ export class CelestialArena {
     this.light.shadow.bias = -0.0004;
     this.light.shadow.normalBias = 0.035;
     scene.add(this.light);
+    this.sceneLights.push(this.light);
     const fill = new DirectionalLight(0x7a88ff, 0.85);
     fill.position.set(-10, 8, -8);
     scene.add(fill);
+    this.sceneLights.push(fill);
     const rim = new DirectionalLight(0xff8c5a, 0.55);
     rim.position.set(-2, 3, 14);
     scene.add(rim);
+    this.sceneLights.push(rim);
 
     this.skyUniforms = {
       uTime: { value: 0 },
@@ -883,6 +895,11 @@ export class CelestialArena {
       else material?.dispose();
     });
     this.textures.forEach((tex) => tex.dispose());
+    for (const light of this.sceneLights) this.scene.remove(light);
+    this.sceneLights.length = 0;
+    this.scene.remove(this.root);
+    // Hand fog back only if nothing else has replaced ours in the meantime.
+    if (this.scene.fog === this.ownFog) this.scene.fog = this.savedFog;
   }
 }
 
