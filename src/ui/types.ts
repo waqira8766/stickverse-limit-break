@@ -1,5 +1,10 @@
 import type { GameSettings } from '../core/Settings';
 import type { ButtonKey } from '../input/InputFrame';
+import { ALL_FIGHTER_IDS } from '../fighters/roster/Shared';
+import type { FighterId as RosterId } from '../fighters/roster/Shared';
+
+/** Every roster id, used to validate `rosterFighterId`. */
+const ROSTER_ID_SET: ReadonlySet<string> = new Set(ALL_FIGHTER_IDS);
 
 /**
  * Presentation-facing contract for the touch source owned by the Game.
@@ -16,8 +21,16 @@ export interface TouchSource {
 /** Difficulty ids shared with the adaptive CPU. */
 export type AIDifficulty = 'rookie' | 'standard' | 'ace' | 'limit';
 
-export type FighterId = 'ryujin' | 'shiro';
+export type FighterId = string;
 export type MatchMode = 'cpu' | 'local';
+
+/**
+ * Strict roster identity. `FighterId` is deliberately `string` so the UI can
+ * preview legacy handcrafted fighters and pre-load placeholders without every
+ * call site widening; `RosterFighterId` is the narrowed form for code that
+ * needs a guaranteed member of the 25-fighter roster.
+ */
+export type RosterFighterId = RosterId;
 
 export interface MatchConfig {
   p1: FighterId;
@@ -68,4 +81,9 @@ export type UiSoundId =
 export function emitUiSound(id: UiSoundId): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent('stickverse-ui-sound', { detail: { id } }));
+}
+
+/** Narrow a UI id to the roster union, or `null` when it is not a roster fighter. */
+export function rosterFighterId(id: string): RosterFighterId | null {
+  return ROSTER_ID_SET.has(id) ? (id as RosterFighterId) : null;
 }
