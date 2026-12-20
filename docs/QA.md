@@ -41,56 +41,34 @@ npm run verify
 
 ---
 
-## Current Verification Status
+## Current Verification Status (foundation closure)
 
-> **Note:** As a subagent, I do not run the actual tests. This section documents the expected state based on project documentation.
+| Gate | Result |
+| --- | --- |
+| `npm run typecheck` (`tsc --noEmit`) | **Pass** |
+| `npm run test` | **190/190 pass** across 11 files |
+| `npm run build` (`tsc -b && vite build`) | **Pass** |
+| `npm run test:e2e` discovery | **17 specs in 6 files** |
+| Integrated browser run | Title, 25-roster select, battle + visible rigs, HUD, pause, results/rematch verified; no JS errors |
+| GitHub Pages output | Static `dist/` with `base: './'`; deployed on `gh-pages` |
 
-### TypeCheck
+### What the suites cover
 
-| Command | Status | Notes |
-| --- | --- | --- |
-| `npm run typecheck` | ⚠️ Pending | TypeScript strict mode; may have WIP diagnostics in `src/ai` and `src/ui` |
+- **Combat geometry and frame data:** sphere/capsule hits, facing mirroring, low/overhead guard rules, combo scaling, move windows, chain validity, per-move clips.
+- **Battle integration:** intro/round flow, light/heavy/special execution, blocking, meter spend, deterministic replay, cinematic ultimate, KO and match advance.
+- **Roster matrix:** all 25 definitions build with 13 moves/31 clips, 74 forms, point-blank light/heavy/all specials, transforms, AI matches and replays.
+- **Forms:** cycle, multipliers, upgraded special, expiry, gating and interruption/refund.
+- **Physics:** real Jolt world, arena colliders, debris pooling/culling, ragdolls, stability and no-op fallback.
+- **Progression:** starters, currency gating, purchases, form/upgrade gates, rewards, `canStartMatch`, save/export/parse round-trip, corrupt-data normalization.
+- **AI:** deterministic AI-vs-AI and AI-vs-idle, no illegal edges, finite state, rematch; benchmark hits/KOs across roster pairs.
+- **Camera/input:** framing modes, teleport snapping, deterministic shake; keyboard/gamepad edge handling and multi-source merge.
+- **E2E:** boot, title/menu, 25 cards + universe filters, select → battle → HUD, pause, touch overlay/fullscreen, results and rematch.
 
-**Expected:** Should pass with no errors for production. Known WIP diagnostics in AI and UI modules need resolution.
+### Environment caveats
 
-### Unit Tests (Vitest)
-
-| Suite | Status | Coverage |
-| --- | --- | --- |
-| Geometry | ⚠️ Pending | Hitbox/hurtbox math in `src/combat/geometry.ts` |
-| Frame timing | ⚠️ Pending | Move timing, startup/active/recovery |
-| Damage/energy | ⚠️ Pending | Damage calculation, energy costs |
-| Buffers | ⚠️ Pending | Input buffer, move buffer |
-| AI determinism | ⚠️ Pending | `src/ai/AI.test.ts` covers determinism |
-
-**Expected:** All unit tests should pass. AI test can be included when wired into verification suite.
-
-### E2E Tests (Playwright)
-
-| Test | Status | Description |
-| --- | --- | --- |
-| Boot | ⚠️ Pending | Application starts, no errors |
-| Menu navigation | ⚠️ Pending | Main menu to character select |
-| Character select | ⚠️ Pending | Select fighter, confirm |
-| Battle start | ⚠️ Pending | Fight begins, both fighters visible |
-| Normals | ⚠️ Pending | All 8 normals executable |
-| Specials | ⚠️ Pending | All 4 specials executable |
-| Ultimate | ⚠️ Pending | Cinematic ultimate triggers at 100 meter |
-| KO | ⚠️ Pending | KO state, ragdoll, round end |
-| Rematch | ⚠️ Pending | Rematch works, new fight starts |
-| Mobile layout | ⚠️ Pending | 390×844 and 844×390 layouts |
-
-**Expected:** All E2E tests should pass with no console errors or unhandled promise rejections.
-
-### Build
-
-| Command | Status | Notes |
-| --- | --- | --- |
-| `npm run build` | ⚠️ Pending | TypeScript compilation + Vite build |
-| Production output | ⚠️ Pending | Static files in `dist/` |
-| GitHub Pages ready | ⚠️ Pending | `base: './'` configured |
-
-**Expected:** Build should complete successfully with no errors. Output is GitHub Pages-ready but **not deployed** without explicit approval.
+- SwiftShader software rendering can take ~40s for the first frame and makes the fixed loop advance slowly; E2E helpers use `lite=1`, low quality and generous phase timeouts.
+- Real-GPU, real tablet and physical gamepad QA are still recommended; see `ASTRA_HANDOFF.md`.
+- The current Pages build is deployed from `gh-pages` after explicit user approval.
 
 ---
 

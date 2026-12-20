@@ -41,7 +41,8 @@ test.describe('roster', () => {
       }
       return [...values].sort();
     });
-    expect(universes).toEqual(['bleach', 'dragonball', 'jojo', 'naruto', 'onepiece']);
+    // The select screen also exposes an ALL filter alongside the five universes.
+    expect(universes).toEqual(['all', 'bleach', 'dragonball', 'jojo', 'naruto', 'onepiece']);
   });
 
   test('selecting two fighters and starting reaches battle with a visible HUD', async ({ page }) => {

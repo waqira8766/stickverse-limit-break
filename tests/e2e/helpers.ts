@@ -142,7 +142,9 @@ export async function waitForPhase(
   phase: 'fight' | 'roundEnd' | 'matchEnd',
   options: { timeout?: number; driveWith?: () => void } = {},
 ): Promise<void> {
-  const { timeout = 45_000, driveWith } = options;
+  // Software-GL runs the fixed loop at only a few ticks per second; 45s was
+  // shorter than a 100-tick intro on a loaded runner.
+  const { timeout = 120_000, driveWith } = options;
   await expect
     .poll(
       async () => {
@@ -162,12 +164,12 @@ export async function waitForPhase(
 export async function forceMatchWin(page: Page, side: 0 | 1 = 0): Promise<void> {
   await waitForPhase(page, 'fight');
   await waitForPhase(page, 'matchEnd', {
-    timeout: 60_000,
+    timeout: 120_000,
     driveWith: () => {
-      void page.evaluate(() => {
+      void page.evaluate((s) => {
         const state = window.STICKVERSE?.snapshot();
-        if (state && state.phase === 'fight') window.STICKVERSE?.forceWin(side);
-      });
+        if (state && state.phase === 'fight') window.STICKVERSE?.forceWin(s as 0 | 1);
+      }, side);
     },
   });
 }
