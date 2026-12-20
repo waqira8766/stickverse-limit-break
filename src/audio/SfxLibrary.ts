@@ -1098,6 +1098,170 @@ const COMBO_ACCENT: SfxDefinition = {
   },
 };
 
+const FORM_LOOP: SfxDefinition = {
+  family: 'form',
+  dedupeMs: 0,
+  duration: 0.8,
+  reverb: 0.45,
+  render(b) {
+    const t = b.time;
+    const drone = b.osc('sine', b.hz(110), 1.8);
+    const fifth = b.osc('sine', b.hz(165), 1.8, t, 7);
+    const lowpass = b.filter('lowpass', b.hz(480), 1.2);
+    const envelope = b.env(0.18, 0.08, 0.6, t, 0.7);
+    b.chain(drone, lowpass, envelope);
+    fifth.connect(lowpass);
+
+    const shimmer = b.noise(0.8, t, 1.4);
+    const high = b.filter('highpass', b.hz(3200), 0.8);
+    const shimmerGain = b.env(0.04, 0.12, 0.5, t);
+    b.chain(shimmer, high, shimmerGain);
+
+    const pulse = b.osc('sine', b.hz(440), 0.4, t, 3);
+    b.sweep(pulse.frequency, b.hz(440), b.hz(660), t, 0.4);
+    const pulseGain = b.env(0.06, 0.002, 0.3, t);
+    b.chain(pulse, pulseGain);
+  },
+};
+
+const FORM_END: SfxDefinition = {
+  family: 'form',
+  dedupeMs: 200,
+  duration: 1.8,
+  reverb: 0.55,
+  render(b) {
+    const t = b.time;
+    const drone = b.osc('sine', b.hz(110), 2.2);
+    b.sweep(drone.frequency, b.hz(110), b.hz(36), t, 0.9);
+    const droneGain = b.env(0.28, 0.004, 0.8, t);
+    b.chain(drone, droneGain);
+
+    const sub = b.osc('sine', b.hz(55), 2.0);
+    b.sweep(sub.frequency, b.hz(58), b.hz(22), t, 1.1);
+    const subGain = b.env(0.32, 0.006, 0.9, t);
+    b.chain(sub, subGain);
+
+    const release = b.noise(1.1, t, 0.9);
+    const band = b.filter('bandpass', b.hz(800), 1.1);
+    b.sweep(band.frequency, b.hz(1200), b.hz(240), t, 0.7);
+    const releaseGain = b.env(0.16, 0.08, 0.65, t);
+    b.chain(release, band, releaseGain);
+
+    metal(b, 175, t + 0.1, [1, 1.52, 2.31, 3.14], [0.6, 0.48, 0.36, 0.24], 0.06, [1, 0.6, 0.35, 0.2]);
+  },
+};
+
+const TRANSFORM_LOOP: SfxDefinition = {
+  family: 'transform',
+  dedupeMs: 0,
+  duration: 1.2,
+  reverb: 0.5,
+  render(b) {
+    const t = b.time;
+    const base = b.osc('sawtooth', b.hz(82), 1.6);
+    const octave = b.osc('sawtooth', b.hz(164), 1.6, t, 5);
+    const lowpass = b.filter('lowpass', b.hz(320), 1.4);
+    b.sweep(lowpass.frequency, b.hz(320), b.hz(880), t, 0.6);
+    const envelope = b.env(0.22, 0.06, 0.5, t, 0.8);
+    b.chain(base, lowpass, envelope);
+    octave.connect(lowpass);
+
+    const lfo = b.osc('sine', 6.8, 1.2, t);
+    const lfoDepth = b.gain(0.28);
+    b.chain(lfo, lfoDepth);
+    lfoDepth.connect(lowpass.frequency);
+
+    const sparkle = b.noise(0.7, t, 1.5);
+    const high = b.filter('highpass', b.hz(4200), 0.9);
+    const sparkleGain = b.env(0.045, 0.1, 0.6, t);
+    b.chain(sparkle, high, sparkleGain);
+  },
+};
+
+const TRANSFORM_END: SfxDefinition = {
+  family: 'transform',
+  dedupeMs: 300,
+  duration: 2.2,
+  reverb: 0.62,
+  render(b) {
+    const t = b.time;
+    const riser = b.noise(1.4, t, 0.9);
+    const band = b.filter('bandpass', b.hz(220), 1.1);
+    b.sweep(band.frequency, b.hz(200), b.hz(4800), t, 1.2);
+    const riserGain = b.env(0.22, 0.18, 0.55, t);
+    b.chain(riser, band, riserGain);
+
+    const drone = b.osc('sine', b.hz(62), 2.0);
+    b.sweep(drone.frequency, b.hz(66), b.hz(20), t, 1.4);
+    const droneGain = b.env(0.3, 0.006, 0.95, t);
+    b.chain(drone, droneGain);
+
+    const bloom = b.osc('sine', b.hz(88), 1.2, t + 0.3);
+    b.sweep(bloom.frequency, b.hz(92), b.hz(34), t + 0.3, 0.8);
+    const bloomGain = b.env(0.36, 0.004, 0.85, t + 0.3);
+    b.chain(bloom, bloomGain);
+
+    choirNote(b, 55, t + 0.4, 1.0, 0.65, 0.045);
+    bowl(b, 62, t + 0.8, 0.4);
+  },
+};
+
+const ULTIMATE_CHARGE: SfxDefinition = {
+  family: 'ultimate',
+  dedupeMs: 0,
+  duration: 2.0,
+  reverb: 0.4,
+  render(b) {
+    const t = b.time;
+    const drone = b.osc('sawtooth', b.hz(41), 2.4);
+    const fifth = b.osc('sawtooth', b.hz(61.5), 2.4, t, 7);
+    const lowpass = b.filter('lowpass', b.hz(180), 1.8);
+    b.sweep(lowpass.frequency, b.hz(180), b.hz(1200), t, 1.4);
+    const envelope = b.env(0.24, 0.08, 0.6, t, 1.0);
+    b.chain(drone, lowpass, envelope);
+    fifth.connect(lowpass);
+
+    const lfo = b.osc('sine', 4.2, 1.8, t);
+    const lfoDepth = b.gain(0.42);
+    b.chain(lfo, lfoDepth);
+    lfoDepth.connect(lowpass.frequency);
+
+    const body = b.osc('sine', b.hz(132), 1.6);
+    b.sweep(body.frequency, b.hz(132), b.hz(264), t, 1.2);
+    const bodyGain = b.env(0.14, 0.12, 0.45, t, 0.9);
+    b.chain(body, bodyGain);
+
+    const crackle = b.noise(1.0, t, 1.3);
+    const crackleFilter = b.filter('highpass', b.hz(2400), 0.8);
+    const crackleGain = b.env(0.05, 0.2, 0.6, t);
+    b.chain(crackle, crackleFilter, crackleGain);
+  },
+};
+
+const CHARGE_STOP: SfxDefinition = {
+  family: 'charge',
+  dedupeMs: 0,
+  duration: 0.22,
+  reverb: 0.2,
+  render(b) {
+    const t = b.time;
+    const pop = b.osc('sine', b.hz(220), 0.18);
+    b.sweep(pop.frequency, b.hz(220), b.hz(88), t, 0.12);
+    const popGain = b.env(0.12, 0.002, 0.16, t);
+    b.chain(pop, popGain);
+
+    const click = b.noise(0.04, t, 1.4);
+    const clickFilter = b.filter('bandpass', b.hz(1800), 2.2);
+    const clickGain = b.env(0.06, 0.001, 0.04, t);
+    b.chain(click, clickFilter, clickGain);
+
+    const tail = b.osc('sine', b.hz(110), 0.14);
+    b.sweep(tail.frequency, b.hz(110), b.hz(44), t, 0.18);
+    const tailGain = b.env(0.08, 0.003, 0.14, t);
+    b.chain(tail, tailGain);
+  },
+};
+
 const FALLBACK: SfxDefinition = {
   family: 'fallback',
   dedupeMs: 45,
@@ -1138,8 +1302,11 @@ export const SFX_LIBRARY: Readonly<Record<string, SfxDefinition>> = Object.freez
   ko_call: KO_CALL,
   fight_call: FIGHT_CALL,
   transform: TRANSFORM,
+  transform_loop: TRANSFORM_LOOP,
+  transform_end: TRANSFORM_END,
   charge_start: CHARGE_START,
   charge_tick: CHARGE_TICK,
+  charge_stop: CHARGE_STOP,
   beam_fire: BEAM_FIRE,
   void_release: VOID_RELEASE,
   void_zone: VOID_ZONE,
@@ -1154,17 +1321,20 @@ export const SFX_LIBRARY: Readonly<Record<string, SfxDefinition>> = Object.freez
   guard_up: GUARD_UP,
   ultimate_start: ULTIMATE_START,
   ultimate_finish: ULTIMATE_FINISH,
+  ultimate_charge: ULTIMATE_CHARGE,
   cinematic_hit: CINEMATIC_HIT,
   menu_hover: MENU_HOVER,
   menu_select: MENU_SELECT,
   menu_back: MENU_BACK,
   pause: PAUSE,
   combo_accent: COMBO_ACCENT,
+  form_loop: FORM_LOOP,
+  form_end: FORM_END,
   fallback: FALLBACK,
 });
 
 /** Convenience aliases for UI/legacy call sites. */
-const ALIASES: Readonly<Record<string, string>> = Object.freeze({
+export const ALIASES: Readonly<Record<string, string>> = Object.freeze({
   hit: 'hit_light',
   light_hit: 'hit_light',
   heavy_hit: 'hit_heavy',
@@ -1187,8 +1357,11 @@ const ALIASES: Readonly<Record<string, string>> = Object.freeze({
   fight: 'fight_call',
   round_start: 'fight_call',
   transform_start: 'transform',
+  transform_loop: 'transform_loop',
+  transform_end: 'transform_end',
   charge: 'charge_start',
   charge_loop: 'charge_start',
+  charge_end: 'charge_stop',
   beam: 'beam_fire',
   void_orb: 'void_release',
   zone: 'void_zone',
@@ -1201,6 +1374,7 @@ const ALIASES: Readonly<Record<string, string>> = Object.freeze({
   guardbreak: 'guard_break',
   ultimate: 'ultimate_start',
   ultimate_end: 'ultimate_finish',
+  ultimate_charge: 'ultimate_charge',
   cinematic: 'cinematic_hit',
   hover: 'menu_hover',
   select: 'menu_select',
@@ -1224,7 +1398,8 @@ const ALIASES: Readonly<Record<string, string>> = Object.freeze({
   solar_beam: 'beam_fire',
   solar_lance: 'beam_fire',
   repulsion: 'barrier',
-  ultimate_charge: 'charge_start',
+  form_loop: 'transform_loop',
+  form_end: 'transform_end',
 });
 
 /** Token-level fallback so a future id still reads as something plausible. */
@@ -1256,9 +1431,6 @@ export interface ResolvedSfx {
 
 export function resolveSfx(raw: string): ResolvedSfx {
   const id = raw.trim().toLowerCase();
-  if (id === 'charge_stop' || id === 'charge_end') {
-    return { id: 'charge_stop', definition: FALLBACK, unknown: false };
-  }
   if (SFX_LIBRARY[id]) return { id, definition: SFX_LIBRARY[id], unknown: false };
   const alias = ALIASES[id];
   if (alias && SFX_LIBRARY[alias]) return { id: alias, definition: SFX_LIBRARY[alias], unknown: false };
@@ -1270,7 +1442,6 @@ export const SFX_IDS: readonly string[] = Object.freeze(Object.keys(SFX_LIBRARY)
 
 export function isKnownSfxId(id: string): boolean {
   const key = id.trim().toLowerCase();
-  if (key === 'charge_stop' || key === 'charge_end') return true;
   return Boolean(SFX_LIBRARY[key] || ALIASES[key]);
 }
 
