@@ -291,6 +291,10 @@ export class AudioEngine {
               pan: event.side === 'left' ? -0.18 : 0.18,
             });
           }
+        } else if (event.type === 'transformEnd') {
+          this.playSfx('transform_end', { volume: 0.9, pan: event.side === 'left' ? -0.22 : 0.22 });
+        } else if (event.type === 'formEnd') {
+          this.playSfx('form_end', { volume: 0.85, pan: event.side === 'left' ? -0.2 : 0.2 });
         }
       }),
     );
@@ -348,6 +352,12 @@ export class AudioEngine {
       bus.on('transform', (event) => {
         const pitch = event.fighterId === 'shiro' ? 0.93 : 1.02;
         this.playSfx('transform', { volume: 1, pitch, pan: event.side === 'left' ? -0.22 : 0.22 });
+      }),
+    );
+
+    off(
+      bus.on('ultimateEnd', (event) => {
+        this.playSfx('ultimate_finish', { volume: 1.1, pan: event.side === 'left' ? -0.2 : 0.2 });
       }),
     );
 
