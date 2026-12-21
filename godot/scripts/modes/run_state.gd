@@ -76,6 +76,47 @@ func fight_config(p_index: int = -1) -> Dictionary:
 	}
 
 
+## Adapter: flatten `fight_config()` into the Dictionary FightScene.
+## start_match() / MatchController.start_match() actually consumes
+## (p1_id/p2_id/cpu/ai_difficulty/seed/modifiers[Array]).
+## Resolves the key mismatches listed in godot/docs/MODES_WIRING.md:
+## p1:{id,..} -> p1_id, p2 -> p2_id, difficulty float -> ai_difficulty tier,
+## modifiers Dict -> per-fighter modifier Array (sim modifier keys).
+## health_pct/meter have NO start_match equivalent yet (documented gap), so
+## they are dropped here; the orchestrator must inject them post-start.
+func start_match_config(p_index: int = -1) -> Dictionary:
+	var fc := fight_config(p_index)
+	if fc.is_empty():
+		return {}
+	var mods: Dictionary = fc.get("modifiers", {})
+	return {
+		"p1_id": str(fc["p1"]["id"]),
+		"p2_id": str(fc["p2"]),
+		"cpu": true,
+		"ai_difficulty": difficulty_tier(float(fc["difficulty"])),
+		"seed": int(mods.get("seed", seed_value)),
+		"modifiers": [
+			{}, # P1: carried health_pct/meter need a fight-scene hook (gap)
+			{
+				"defense_multiplier": 1.0 / maxf(float(mods.get("enemy_health_mult", 1.0)), 0.01),
+				"special_power_multiplier": float(mods.get("enemy_damage_mult", 1.0)),
+			},
+		],
+	}
+
+
+## Map the ladder's float difficulty (difficulty_start..difficulty_max) onto
+## the AdaptiveAI profile names (scripts/ai/profiles.gd ORDER).
+static func difficulty_tier(difficulty: float) -> String:
+	if difficulty < 0.75:
+		return "rookie"
+	if difficulty < 1.05:
+		return "standard"
+	if difficulty < 1.35:
+		return "ace"
+	return "limit"
+
+
 ## Feed one fight result (scoring.gd contract) and advance the run.
 ## On a win: index++, health/meter carry per config. On a loss: lose a life
 ## and retry the same opponent at restored health; 0 lives ends the run.
@@ -185,5 +226,19 @@ static func from_json_dict(data: Dictionary) -> RunState:
 	var raw_results: Array = data.get("results", [])
 	for r in raw_results:
 		if r is Dictionary:
-			run.results.append(r)
+			run.results.append(_coerce_result(r))
 	return run
+
+
+## JSON round-trip coerces every integer literal to float (Godot JSON parses
+## numbers losslessly but typelessly). Restore int fields so `results` compares
+## equal before/after a save and downstream int math stays int.
+static func _coerce_result(entry: Dictionary) -> Dictionary:
+	var out := {}
+	for key in entry.keys():
+		var v: Variant = entry[key]
+		if v is float and is_equal_approx(v, floorf(v)) and absf(v) < 9007199254740992.0:
+			out[key] = int(v)
+		else:
+			out[key] = v
+	return out
