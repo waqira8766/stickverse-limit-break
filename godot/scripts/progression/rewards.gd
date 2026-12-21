@@ -447,7 +447,7 @@ static func grant_match_rewards(profile: Variant, summary: Dictionary, store: Va
 	var outcome := outcome_for(winner)
 	var damage_dealt := _clamp_int(_field(summary, "damage_dealt", "damageDealt", 0), 0, 0, 1000000)
 	var max_combo := _clamp_int(_field(summary, "max_combo", "maxCombo", 0), 0, 0, 999)
-	var parries := _clamp_int(_field(summary, "parries", "parry_count", 0), 0, 0, 999)
+	var parries := _clamp_int(_field(summary, "parries", "parryCount", 0), 0, 0, 999)
 	var forms_used := _unique_strings(_field(summary, "forms_used", "formsUsed", []))
 	var ultimate_landed := bool(_field(summary, "ultimate_landed", "ultimateLanded", false))
 	var duration_ticks := _clamp_int(_field(summary, "duration_ticks", "durationTicks", 0), 0, 0, 100000000)
@@ -677,7 +677,7 @@ static func _update_challenge(profile: Variant, fighter: Variant, spec: Dictiona
 		"combo":
 			value = _clamp_int(_field(summary, "max_combo", "maxCombo", 0), 0, 0, 999)
 		"parry":
-			value = _clamp_int(_field(summary, "parries", "parry_count", 0), 0, 0, 999)
+			value = _clamp_int(_field(summary, "parries", "parryCount", 0), 0, 0, 999)
 		"form":
 			value = _unique_strings(_field(summary, "forms_used", "formsUsed", [])).size()
 		"damage":

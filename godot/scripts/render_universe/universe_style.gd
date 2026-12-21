@@ -715,6 +715,22 @@ func _form_geometry(_style: Dictionary, _form: Dictionary) -> Dictionary:
 	return {}
 
 
+## Cross-module style lookup hook. Returns the full ported style Dictionary
+## for `fighter_id`, or {} when the id belongs to another universe / is
+## unknown. Universe subclasses override this; sibling universe modules
+## (e.g. bleach_style.gd) probe it defensively on this script and only adopt
+## keys their own table lacks, so an empty result is a safe no-op.
+static func fighter_style(_fighter_id: String) -> Dictionary:
+	return {}
+
+
+## Instance alias of fighter_style for modules probing instance hooks
+## (naruto_defaults/get_defaults/defaults_for) on a script instance.
+## Base: {} (subclasses override).
+func defaults_for(fighter_id: String) -> Dictionary:
+	return fighter_style(fighter_id)
+
+
 # ----------------------------------------------------------------- apply
 
 ## Build a complete fighter into `rig` (see the header contract for the rig

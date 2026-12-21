@@ -11,14 +11,23 @@ extends RefCounted
 ## Frame storage is lossless and platform-stable: held/pressed bitfields as
 ## ints and dirX/dirY as their exact 64-bit double bit patterns (encoded via
 ## PackedByteArray). Quantizing analog axes for storage would feed the replay
-## sim different values than the original consumed and cause false desyncs;
-## JSON ints round-trip int64 exactly, so bit storage is both compact and safe.
+## sim different values than the original consumed and cause false desyncs.
+##
+## SCHEMA 2 — WIDE-INT ENCODING: Godot's JSON parser returns a float64 for
+## EVERY numeric literal, so any int64 above 2^53 loses its low bits on
+## `JSON.parse_string` (checkpoint hashes did — disk verify false-diverged at
+## the first checkpoint). Schema 2 therefore stores every value that can
+## exceed 2^53 (checkpoint state hashes, dirX/dirY double bit patterns) as a
+## DECIMAL STRING, which `String.to_int()` parses back exactly into an int64.
+## Schema 1 files still load: their numeric hash/frame fields go through
+## int(), which is exact only below 2^53 — a warning is pushed on load.
 ##
 ## Checkpoint semantics: `checkpoint(tick, state)` records hash_battle(state)
 ## after `tick` sim steps (1..duration). `verify` replays every frame through
 ## the caller's step function and compares hashes at those ticks.
 
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
+const MIN_LOAD_SCHEMA := 1
 const KIND := "stickverse-replay"
 const DEFAULT_DIR := "user://replays"
 
@@ -159,6 +168,14 @@ func checkpoint_count() -> int:
 	return _checkpoints.size()
 
 
+## Stored checkpoint as [tick, hash] (sorted by tick), or [] when out of range.
+## Lets callers assert hash exactness after a disk round-trip.
+func checkpoint_at(index: int) -> Array:
+	if index < 0 or index >= _checkpoints.size():
+		return []
+	return [_checkpoints[index][0], _checkpoints[index][1]]
+
+
 func fighter_p1() -> String:
 	return _meta_fighter_p1
 
@@ -196,13 +213,15 @@ func save(path: String) -> int:
 			"fighter_p1": _meta_fighter_p1,
 			"fighter_p2": _meta_fighter_p2,
 			"stage": _meta_stage,
+			# NOTE: seed is a plain JSON number; callers must keep it below
+			# 2^53 (project seeds are 32-bit) or it loses precision on load.
 			"seed": _seed,
 			"duration_ticks": _duration,
 			"checkpoint_interval": _checkpoint_interval,
 			"created_at": _meta_created_at,
 		},
-		"frames": {"p1": _p1, "p2": _p2},
-		"checkpoints": _checkpoints,
+		"frames": {"p1": _encode_frames(_p1), "p2": _encode_frames(_p2)},
+		"checkpoints": _encode_checkpoints(_checkpoints),
 	}
 	f.store_string(JSON.stringify(payload))
 	f.close()
@@ -230,9 +249,11 @@ static func load(path: String) -> Replay:
 		push_error("Replay.load: not a stickverse replay: " + full)
 		return null
 	var schema := int(root.get("schema", 0))
-	if schema != SCHEMA_VERSION:
-		push_error("Replay.load: schema %d != %d" % [schema, SCHEMA_VERSION])
+	if schema < MIN_LOAD_SCHEMA or schema > SCHEMA_VERSION:
+		push_error("Replay.load: unsupported schema %d (want %d..%d)" % [schema, MIN_LOAD_SCHEMA, SCHEMA_VERSION])
 		return null
+	if schema < SCHEMA_VERSION:
+		push_warning("Replay.load: schema %d replay — hashes/frame bits were stored as JSON floats and may be inexact above 2^53; re-save to upgrade" % schema)
 	var meta: Dictionary = root.get("meta", {})
 	var frames: Dictionary = root.get("frames", {})
 	var replay := Replay.new()
@@ -252,7 +273,7 @@ static func load(path: String) -> Replay:
 		if cp is Array and (cp as Array).size() == 2:
 			var tick := int(cp[0])
 			if tick >= 1 and tick <= replay._duration:
-				replay._checkpoints.append([tick, int(cp[1])])
+				replay._checkpoints.append([tick, _int_from_json(cp[1], "checkpoint hash")])
 		else:
 			push_error("Replay.load: bad checkpoint entry (ignored)")
 	replay.rewind()
@@ -319,9 +340,48 @@ static func _coerce_frame_list(list: Variant) -> Array:
 	for entry in list:
 		var compact := [0, 0, 0, 0]
 		if entry is Array and (entry as Array).size() >= 4:
-			for j in 4:
-				compact[j] = int(entry[j])
+			compact[0] = int(entry[0])
+			compact[1] = int(entry[1])
+			compact[2] = _int_from_json(entry[2], "dirX bits")
+			compact[3] = _int_from_json(entry[3], "dirY bits")
 		else:
 			push_error("Replay.load: bad frame entry — neutral frame substituted")
 		out.append(compact)
 	return out
+
+
+# ------------------------------------------------------ wide-int JSON coding
+
+## Schema 2 disk encoding: in-memory frames are [held, pressed, dirX_bits,
+## dirY_bits]; the double bit patterns go out as decimal strings.
+static func _encode_frames(frames: Array) -> Array:
+	var out: Array = []
+	for frame in frames:
+		var f: Array = frame
+		out.append([int(f[0]), int(f[1]), str(int(f[2])), str(int(f[3]))])
+	return out
+
+
+## Checkpoints go out as [tick, "<hash>"] — hashes are 63-bit values, far
+## above the float64 exact-integer range.
+static func _encode_checkpoints(checkpoints: Array) -> Array:
+	var out: Array = []
+	for cp in checkpoints:
+		out.append([int(cp[0]), str(int(cp[1]))])
+	return out
+
+
+## Exact int64 from parsed JSON. Schema 2 stores wide ints as decimal strings
+## because JSON.parse_string returns float64 for EVERY numeric literal and
+## silently drops bits above 2^53. String values must be in canonical decimal
+## form (str(int) round-trip), else the entry is corrupt -> 0 + error. Numeric
+## values (schema 1) go through int(); exact only below 2^53 — the schema-1
+## warning on load covers the loss.
+static func _int_from_json(value: Variant, context: String) -> int:
+	if value is String:
+		var parsed := (value as String).to_int()
+		if str(parsed) != value:
+			push_error("Replay.load: bad decimal int '%s' in %s — using 0" % [value, context])
+			return 0
+		return parsed
+	return int(value)

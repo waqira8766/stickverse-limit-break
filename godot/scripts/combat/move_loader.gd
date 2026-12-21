@@ -37,9 +37,10 @@ static var _raw_cache: Dictionary = {}
 
 # --- public API ------------------------------------------------------------
 
-## Load and cache one fighter. Empty Dictionary when the JSON is absent or
-## unreadable; check is_empty() before use.
-static func load_fighter(fighter_id: StringName) -> Dictionary:
+## Load and cache one fighter. `fighter_id` accepts String or StringName (state
+## dictionaries carry String move/fighter ids). Empty Dictionary when the JSON
+## is absent or unreadable; check is_empty() before use.
+static func load_fighter(fighter_id: Variant) -> Dictionary:
 	var key := _normalize_id(fighter_id)
 	if key.is_empty():
 		push_warning("MoveLoader: empty fighter id")
@@ -59,8 +60,9 @@ static func load_fighter(fighter_id: StringName) -> Dictionary:
 ## Parse and cache the raw fighter JSON root (the exact CONTRACTS schema shape).
 ## FighterSim.normalize_fighter() and presentation tools that still want plain
 ## dictionaries consume this; it shares the file read with load_fighter().
+## The cached root is SHARED AND READ-ONLY — duplicate(true) before mutating.
 ## Missing/unreadable/non-object JSON returns an empty Dictionary + warning.
-static func load_fighter_json(fighter_id: StringName) -> Dictionary:
+static func load_fighter_json(fighter_id: Variant) -> Dictionary:
 	var key := _normalize_id(fighter_id)
 	if key.is_empty():
 		push_warning("MoveLoader: empty fighter id")
@@ -94,7 +96,7 @@ static func load_fighter_json(fighter_id: StringName) -> Dictionary:
 ## Build an envelope from an already-parsed dictionary (tests, tools, or a
 ## future bundled export that skips FileAccess). Never cached.
 static func from_dictionary(root: Dictionary, path_hint: String = "<memory>") -> Dictionary:
-	var fighter_id := _to_string(root.get("id", null), "").strip_edges().to_lower()
+	var fighter_id := _coerce_string(root.get("id", null), "").strip_edges().to_lower()
 	if fighter_id.is_empty():
 		push_warning("MoveLoader: fighter data at %s has no id; skipped" % path_hint)
 		return {}
@@ -132,9 +134,9 @@ static func from_dictionary(root: Dictionary, path_hint: String = "<memory>") ->
 
 	var meta := {
 		"id": StringName(fighter_id),
-		"name": _to_string(root.get("name", null), fighter_id),
-		"universe": StringName(_to_string(root.get("universe", null), "")),
-		"archetype": StringName(_to_string(root.get("archetype", null), "")),
+		"name": _coerce_string(root.get("name", null), fighter_id),
+		"universe": StringName(_coerce_string(root.get("universe", null), "")),
+		"archetype": StringName(_coerce_string(root.get("archetype", null), "")),
 		"unlock_cost": _to_int(root.get("unlockCost", null), 0),
 		"challenge": challenge,
 		"source": path_hint,
@@ -154,12 +156,12 @@ static func from_dictionary(root: Dictionary, path_hint: String = "<memory>") ->
 
 
 ## True when the fighter JSON exists on disk (may still fail to parse).
-static func has_fighter(fighter_id: StringName) -> bool:
+static func has_fighter(fighter_id: Variant) -> bool:
 	var key := _normalize_id(fighter_id)
 	return not key.is_empty() and FileAccess.file_exists(_path_for(key))
 
 
-static func is_loaded(fighter_id: StringName) -> bool:
+static func is_loaded(fighter_id: Variant) -> bool:
 	return _cache.has(_normalize_id(fighter_id))
 
 
@@ -169,10 +171,12 @@ static func clear_cache() -> void:
 	_raw_cache.clear()
 
 
-## Null when the move id is unknown for this fighter.
-static func get_move(fighter: Dictionary, move_id: StringName) -> MoveDef:
+## Null when the move id is unknown for this fighter. `move_id` accepts String
+## or StringName (sim state stores move ids as String).
+static func get_move(fighter: Dictionary, move_id: Variant) -> MoveDef:
+	var key := StringName(String(move_id).strip_edges())
 	var moves: Dictionary = fighter.get("moves", {})
-	var found: Variant = moves.get(move_id, null)
+	var found: Variant = moves.get(key, null)
 	if found is MoveDef:
 		return found
 	return null
@@ -290,7 +294,9 @@ static func load_all() -> Dictionary:
 
 # --- parsing helpers -------------------------------------------------------
 
-static func _normalize_id(fighter_id: StringName) -> String:
+static func _normalize_id(fighter_id: Variant) -> String:
+	if fighter_id == null:
+		return ""
 	return String(fighter_id).strip_edges().to_lower()
 
 
@@ -327,7 +333,10 @@ static func _parse_normal_set(raw: Variant) -> Dictionary:
 	return out
 
 
-static func _to_string(value: Variant, fallback: String) -> String:
+## Local string-coercion helper. Named `_coerce_string` rather than
+## `_to_string` because every Object already declares `_to_string() -> String`;
+## reusing that name with a different signature is a parse error.
+static func _coerce_string(value: Variant, fallback: String) -> String:
 	if value is String or value is StringName:
 		return String(value)
 	return fallback

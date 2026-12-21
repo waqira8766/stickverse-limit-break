@@ -666,9 +666,12 @@ func _advance_burst(zone: Dictionary, battle: Dictionary) -> bool:
 	var interval := int(zone.get("hit_interval", 0))
 	var life_left := int(zone.get("life_ticks", 0))
 	if interval > 0 and life_left > 0:
+		# Periodic zones keep living — and aging — so re-hits stay spaced by
+		# `hit_interval` even though the burst already went off.
+		zone["age"] = int(zone.get("age", 0)) + 1
 		zone["life_ticks"] = life_left - 1
 		if int(zone.get("age", 0)) - int(zone.get("last_hit_tick", 0)) >= interval:
-			zone["last_hit_tick"] = int(zone.get("age", 0))
+			zone["last_hit_tick"] = int(zone["age"])
 			_rehit_zone(battle, zone)
 		return int(zone["life_ticks"]) > 0
 	# Keep the burst art alive a few ticks even while hitstop freezes the world

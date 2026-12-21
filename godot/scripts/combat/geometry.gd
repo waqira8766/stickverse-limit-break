@@ -110,8 +110,9 @@ static func attack_sphere(
 
 
 ## Sphere vs every capsule in the defender stack. Returns the impact point of
-## the most-penetrating capsule (TS `closest` selection) or null on a whiff.
-## Point is pulled 0.6 radius back from the sphere centre toward the capsule.
+## the capsule with the smallest overlap (deepest penetration, TS `closest`
+## selection) or null on a whiff. Point is pulled 0.6 radius back from the
+## sphere centre toward that capsule's centre.
 static func test_attack(
 	offset: Vector3,
 	radius: float,
@@ -210,7 +211,8 @@ static func scaled_damage(
 	attacker_multiplier: float = 1.0
 ) -> int:
 	if scaling_table.is_empty():
-		return maxi(1, roundi(base * attacker_multiplier))
+		# TS reads scalingTable[-1] (undefined) and falls back to ?? 0.3.
+		return maxi(1, roundi(base * 0.3 * attacker_multiplier))
 	var idx := clampi(combo_hits, 0, scaling_table.size() - 1)
 	return maxi(1, roundi(base * float(scaling_table[idx]) * attacker_multiplier))
 

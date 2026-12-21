@@ -15,13 +15,20 @@ script = ExtResource("1_main")
 environment = SubResource("Environment_scaffold")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 8, -6)
+transform = Transform3D(0.766044, 0.454519, -0.454519, 0, 0.707107, 0.707107, 0.642788, -0.541675, 0.541675, 0, 8, -6)
 light_color = Color(1, 0.96, 0.9, 1)
+light_energy = 1.1
 shadow_enabled = true
 
+[node name="MainCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.958819, 0.284015, 0, -0.284015, 0.958819, 0, 2.6, 8.2)
+fov = 44.0
+current = true
+
 [node name="DebugLabel" type="Label" parent="."]
+visible = false
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 900.0
 offset_bottom = 68.0
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 20

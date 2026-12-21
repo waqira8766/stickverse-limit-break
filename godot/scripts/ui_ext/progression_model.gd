@@ -26,11 +26,15 @@ const MODULE_PROBES := {
 }
 
 const UNAVAILABLE_REASON := "progression module unavailable"
+## Emitted roster manifest (tools/export_roster_godot.mjs); `fighters[].id` is
+## the canonical id order for every roster-wide view.
+const ROSTER_MANIFEST_PATH := "res://data/roster_manifest.json"
 
 var _store: Variant = null
 var _profile: Variant = null
 var _modules: Dictionary = {}
 var _warned: Dictionary = {}
+var _roster_ids: Array = []
 
 
 ## Accepts a SaveStore-like object (has get_profile()), a profile object, a
@@ -57,6 +61,37 @@ func attach_modules(modules: Dictionary) -> void:
 
 
 # ---------------------------------------------------------------- shapes ----
+
+## Canonical 25-fighter id order, read from data/roster_manifest.json (cached).
+## Falls back to PlayerProfile.ALL_FIGHTER_IDS when the manifest is missing or
+## malformed, so views degrade to the profile's own roster order instead of
+## rendering empty menus.
+func roster_ids() -> Array:
+	if not _roster_ids.is_empty():
+		return _roster_ids
+	var ids: Array = []
+	if FileAccess.file_exists(ROSTER_MANIFEST_PATH):
+		var file := FileAccess.open(ROSTER_MANIFEST_PATH, FileAccess.READ)
+		if file != null:
+			var parsed: Variant = JSON.parse_string(file.get_as_text())
+			file.close()
+			if parsed is Dictionary:
+				var fighters: Variant = (parsed as Dictionary).get("fighters", [])
+				if fighters is Array:
+					for entry: Variant in fighters:
+						if entry is Dictionary:
+							var id := String((entry as Dictionary).get("id", ""))
+							if id.length() > 0 and not ids.has(id):
+								ids.append(id)
+	if ids.is_empty():
+		_warn_once("roster-manifest",
+				"ProgressionModel: roster manifest unreadable; using PlayerProfile roster order.")
+		var profile_api: Variant = load("res://scripts/progression/profile.gd")
+		if profile_api is Script:
+			ids = (profile_api as Script).ALL_FIGHTER_IDS.duplicate()
+	_roster_ids = ids
+	return _roster_ids
+
 
 ## Per fighter: {id, name, level 1..100, xp, xp_to_next, rank_title, bar_ratio,
 ## unlocked_forms, total_forms}.

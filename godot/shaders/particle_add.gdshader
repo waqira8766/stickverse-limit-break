@@ -1,9 +1,11 @@
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, billboard;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 // Pooled GPUParticles quad (sparks / embers). Extra helper shader beyond the
 // brief because Godot's particle draw passes still need an emissive shape:
 // COLOR is the per-particle colour produced by ParticleProcessMaterial.
 // mode 0 = elongated hot spark with white core, mode 1 = round ember mote.
+// Billboard is applied in vertex: Godot 4 spatial shaders have no `billboard`
+// render mode (that is a BaseMaterial3D property).
 
 uniform float quality_scale : hint_range(0.0, 1.5) = 1.0;
 uniform float mode : hint_range(0.0, 1.0) = 0.0;
@@ -19,6 +21,12 @@ void vertex() {
 	// GPUParticles expose no RANDOM built-in on the draw pass; derive a stable
 	// per-particle seed from the particle's model-space origin.
 	v_seed = fract(dot(MODEL_MATRIX[3].xyz, vec3(12.9898, 78.233, 37.719)));
+	// Screen-aligned billboard that keeps the particle's scale/translation.
+	mat4 mv = MODELVIEW_MATRIX;
+	mv[0] = vec4(length(mv[0].xyz), 0.0, 0.0, 0.0);
+	mv[1] = vec4(0.0, length(mv[1].xyz), 0.0, 0.0);
+	mv[2] = vec4(0.0, 0.0, length(mv[2].xyz), 0.0);
+	MODELVIEW_MATRIX = mv;
 }
 
 void fragment() {

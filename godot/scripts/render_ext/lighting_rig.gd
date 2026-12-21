@@ -81,7 +81,7 @@ func _init() -> void:
 	world_env.environment = env
 	add_child(world_env)
 
-	set_theme_palette("celestial")
+	set_theme_palette_name("celestial")
 
 
 ## preset: 0 low, 1 medium, 2 high, 3 ultra (QualitySettings.TIERS index).
@@ -93,7 +93,9 @@ func apply_quality(preset: int) -> void:
 		key_light.shadow_enabled = false
 	else:
 		key_light.shadow_enabled = true
-		key_light.directional_shadow_map_size = size
+		# DirectionalLight3D has no per-light shadow map size property in
+		# Godot 4.8; the atlas size is a server-level setting.
+		RenderingServer.directional_shadow_atlas_set_size(size, true)
 
 
 ## palette: Dictionary with optional "key", "fill", "rim", "ambient" Colors, or

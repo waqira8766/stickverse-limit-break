@@ -182,6 +182,18 @@ static func style_for(fighter_id: String) -> Dictionary:
 	return s.duplicate(true)
 
 
+## Shared-base hook override: DB ids resolve to the ported style table; any
+## other universe's id returns {} so that universe's own module stays
+## authoritative. (Statics do not dispatch virtually, so defaults_for is
+## overridden too.)
+static func fighter_style(fighter_id: String) -> Dictionary:
+	return style_for(fighter_id)
+
+
+func defaults_for(fighter_id: String) -> Dictionary:
+	return style_for(fighter_id)
+
+
 ## Merge a fighter-JSON style block (reduced palette from
 ## godot/data/fighters/<id>.json) onto the full ported style. JSON values win
 ## for shared keys; the ported spec fills hairShadow/trim/boots/eye/aura/...
@@ -296,8 +308,8 @@ func _hair_vegeta(rig: Dictionary, params: Dictionary) -> void:
 	var hl: float = params.get("hair_length", 1.0)
 	UniverseStyle.add_hair_cap(rig, hair, 0.185, 0.1, -0.01)
 	UniverseStyle.add_spike_cluster(rig, VEGETA_FLAME, hair, shadow, hs, hl)
-	# Widow's peak: inverted cone hanging into the brow line.
-	UniverseStyle.add_cone(rig, "head", 0.042, 0.1, Vector3(0.0, 0.135, 0.105), shadow, 0.0, 0.0, PI, 5)
+	# Widow's peak: inverted cone hanging into the brow line (base on the hairline).
+	UniverseStyle.add_cone(rig, "head", 0.042, 0.1, Vector3(0.0, 0.185, 0.105), shadow, 0.0, 0.0, PI, 5)
 	var extra: int = int(params.get("extra_spikes", 0))
 	if extra >= 2:
 		# Super Saiyan swept flame (TS flame refinement).
@@ -354,6 +366,7 @@ func _hair_frieza(rig: Dictionary, params: Dictionary) -> void:
 	# Two horns swept back and out, base at the skull sides.
 	UniverseStyle.add_cone(rig, "head", 0.034, 0.21, Vector3(0.115, 0.1, -0.03), skin, -1.25, 0.0, -0.12, 6)
 	UniverseStyle.add_cone(rig, "head", 0.034, 0.21, Vector3(-0.115, 0.1, -0.03), skin, -1.25, 0.0, 0.12, 6)
-	# Crown ridge in the shadow tone keeps the skull from reading as a bare ball.
-	UniverseStyle.add_slab(rig, "head", Vector3(0.05, 0.012, 0.14), Vector3(0.0, 0.13, 0.02), shadow, -0.15, 0.0, 0.0)
+	# Crown ridge pokes through the dome top so the skull reads as sculpted,
+	# not as a bare ball.
+	UniverseStyle.add_slab(rig, "head", Vector3(0.05, 0.012, 0.17), Vector3(0.0, 0.185, 0.0), shadow, -0.15, 0.0, 0.0)
 

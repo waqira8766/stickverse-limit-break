@@ -311,4 +311,6 @@ func _look_at_target(target: Vector3) -> void:
 		return
 	if absf(dir.normalized().dot(Vector3.UP)) > 0.999:
 		dir.z = 0.001
-	look_at(position + dir, Vector3.UP)
+	# `look_at()` requires the node to be inside the tree (the director fires
+	# this from unparented cameras too), so use the tree-free variant.
+	look_at_from_position(position, position + dir, Vector3.UP)

@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/pause.gd" id="1_pause"]
 
-[node name="PauseOverlay" type="Control"]
-visible = false
+[node name="Pause" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

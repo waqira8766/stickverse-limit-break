@@ -6,12 +6,14 @@ build is frozen as the behavioral reference; porting, not redesigning, is the
 job here. The binding rules for every worker are in
 [`CONTRACTS.md`](CONTRACTS.md); module ownership is in the same file.
 
-> **Snapshot status — in progress.** 2026-12-21T08:25Z: 128 `.gd`, 24
-> `.gdshader`, 4 topic suites — and still climbing as waves land, so treat every
+> **Snapshot status — in progress.** 2026-12-21T08:34Z: 153 `.gd`, 24
+> `.gdshader`, 9 topic suites — and still climbing as waves land, so treat every
 > count here as a floor. This README records *files that exist*, not runtime
-> acceptance. No end-to-end match is verified in Godot yet: sim, combat,
-> abilities, HUD and VFX landed, while arenas, audio, ragdolls and rig assembly
-> are absent or partial. See [`docs/PARITY.md`](docs/PARITY.md) for the honest
+> acceptance. No rendered end-to-end match is verified in Godot yet, though
+> `tests/fight_test.gd` drives the logic chain (roster → sim → battle → KO →
+> rematch) headlessly; sim, combat, abilities, UI screens, HUD, replay, physics
+> and VFX landed, while arenas and a `FighterView`/battle scene are the main
+> missing seams. See [`docs/PARITY.md`](docs/PARITY.md) for the honest
 > per-system table and [`CONTRACTS.md`](CONTRACTS.md) for the wave plan.
 
 ## Engine
@@ -61,13 +63,18 @@ boot.
 bash godot/tools_evidence/run_checks.sh
 ```
 
-Conventions: a suite is a `SceneTree` script that prints
-`RESULT: <passed>/<total> passed` and exits non-zero on failure. Pure logic
-only — no rendering, no file writes, no wall-clock reads. Module-local suites
-also exist next to their code (`scripts/core/core_test.gd`,
-`scripts/camera/camera_test.gd`, `scripts/input/input_test.gd`,
-`scripts/animation/animation_test.gd`) and are run by explicit path; only
-`tests/*_test.gd` is auto-discovered by `run_checks.sh`.
+`tests/` holds 9 topic suites (`battle`, `combat_data`, `fight`,
+`ko_visibility`, `mobile`, `modes`, `roster_data`, `save_migration`, `vfx`).
+`fight_test.gd` is the closest thing to an end-to-end gate today: it drives
+roster JSON → `FighterSim` → `Battle` → rounds → KO → rematch headlessly. Conventions: a suite
+is a `SceneTree` script that prints `RESULT: <passed>/<total> passed` and exits
+non-zero on failure. Pure logic only — no rendering, no file writes, no
+wall-clock reads. Module-local suites also exist next to their code
+(`scripts/core/core_test.gd`, `camera/camera_test.gd`, `input/input_test.gd`,
+`animation/animation_test.gd`, `fighter/fighter_test.gd`, `render/render_test.gd`,
+`physics_k/ragdoll_test.gd`, `ai/ai_test.gd`, `abilities/abilities_test.gd`,
+`progression/progression_test.gd`, `hud/hud_test.gd`, `ui/…`) and are run by
+explicit path; only `tests/*_test.gd` is auto-discovered by `run_checks.sh`.
 
 ## Evidence capture
 
@@ -120,33 +127,37 @@ number forever.
 | `CONTRACTS.md` | binding worker contracts: APIs, JSON schema, ownership, rules |
 | `data/fighters/*.json` | 25 fighter files, **325 moves**, **74 forms**, emitted by `../tools/export_roster_godot.mjs` |
 | `data/roster_manifest.json` | starters + ids, archetypes, unlock cost, form/move counts |
-| `scripts/core` (12) | `rng` (xorshift128), `event_bus`, `sim_constants`, `input_frame`, `fixed_step`, `settings`, `debug_api`, `math_util`, `core_test` |
+| `scripts/core` (12) | `rng` (xorshift128), `event_bus`, `sim_constants`, `input_frame`, `fixed_step`, `settings`, `debug_api`, `math_util`, `replay`, `state_hash` (+ tests) |
 | `scripts/combat` (5) | `frame_data` (MoveDef), `geometry`, `move_loader`, `arbiter`, `battle` |
-| `scripts/fighters` (3) | `fighter_sim.gd` (per-fighter state machine) + `fighter_test.gd` + probe |
+| `scripts/fighters` (2) | `fighter_sim.gd` (per-fighter state machine) + `fighter_test.gd` |
 | `scripts/animation` (6) | `pose_library`, `clip_compiler`, `animator`, `ik_secondary`, `hashing`, `animation_test` |
-| `scripts/ai` (4) | `adaptive_ai`, `habit_tracker`, `move_knowledge`, `profiles` |
+| `scripts/ai` (5) | `adaptive_ai`, `habit_tracker`, `move_knowledge`, `profiles`, `ai_test` |
 | `scripts/camera` (5) | `fight_camera`, `camera_modes`, `cinematic_director`, `shot_rig`, `camera_test` |
+| `scripts/cinematics` (3) | `timeline_builder`, `timeline_schema`, `generate_all` — ultimate beat timelines |
 | `scripts/input` (7) | `input_source`, `keyboard_source`, `gamepad_source`, `touch_source`, `touch_layout`, `input_manager`, `input_test` |
-| `scripts/progression` (6) | `profile`, `mastery`, `upgrades`, `rewards`, `save_store` (+ tests) |
-| `scripts/render` (7+) | `geo_kit`, `mesh_bucket`, `rig_style`, `skeleton_factory`, `body_mesh`, `hair_mesh`, `weapon_mesh` — rig assembly, no `FighterView` yet |
-| `scripts/render_ext` (4) | `lighting_rig`, `shadow_blob`, `portrait_gen` (SceneTree) |
-| `scripts/render_universe` (4+) | per-universe geometry/palette parameters (Naruto, One Piece, …) |
+| `scripts/progression` (6) | `profile`, `mastery`, `upgrades`, `rewards`, `save_store`, `progression_test` |
+| `scripts/render` (9) | `rig_builder` (skeleton+meshes+outline), `skeleton_factory`, `body_mesh`, `hair_mesh`, `weapon_mesh`, `rig_style`, `geo_kit`, `mesh_bucket`, `render_test` — no `FighterView` node yet |
+| `scripts/render_ext` (6) | `lighting_rig`, `shadow_blob`, `toon_material`, `form_layer`, `stand_rig`, `portrait_gen` (SceneTree) |
+| `scripts/render_universe` (6) | per-universe style modules (Dragon Ball, One Piece, Naruto, Bleach, JoJo + dispatcher) |
 | `scripts/vfx` (8) | `vfx_manager`, `particles` (pooled), `impact`, `trails`, `afterimages`, `layers`, `screen_fx`, `arena_fx` — no aura/zone/decal bodies yet |
-| `scripts/abilities` (4+) | `ability_system` (beams, projectiles, zones, teleports, clones, counters, grabs, ults) + `ability_geometry` |
-| `scripts/physics_k` | **empty** — no Jolt world, debris or ragdolls |
-| `scripts/audio` | **empty** — no procedural SFX/music |
-| `scripts/arenas` | **empty** — no stage builder/destructibles |
-| `scripts/ui` (12) + `ui/hud` (12) | `ui_service`, `title_screen`, `mode_select`, `touch_controls`, `roster_repository`, `ui_kit`, `ui_nav`, `ui_settings_store`, `ui_screen`; HUD bars/timer/combo/announce/callout/damage layer, `battle_hud`/`hud_side` |
-| `scripts/ui_ext` (9) | a11y, focus router, remap panel, round intro, versus (+ scenes) |
+| `scripts/abilities` (4) | `ability_system` (beams, projectiles, zones, teleports, clones, counters, grabs, ults), `ability_geometry`, `cinematic_ultimate`, `abilities_test` |
+| `scripts/physics_k` (4) | Jolt world adapter, KO `ragdoll`, lantern `debris_system`, `ragdoll_test` |
+| `scripts/audio` (4) | `audio_engine`, `audio_attach` (SvcEvents → cue adapter), `music_director`, `synths` — procedural, zero audio assets |
+| `scripts/arenas` (2) | `arena_mesh_util` — procedural mesh/material helpers only; no stage builder or destructible layout yet |
+| `scripts/ui` (15) + `ui/hud` (12) | title, mode select, character select, stage select, pause, results, settings, progression screens, `ui_service`, `ui_kit`, `ui_nav`, touch controls; HUD `battle_hud`/side lanes/bars/timer/combo/announce/callout/damage layer/slots + `hud_test` |
+| `scripts/ui_ext` (9) | a11y, focus router, icons/portraits gen, progression model, remap panel, roster/stage browsers, round intro, versus |
 | `scripts/training` (5) | training scene/config/dummy, frame-data overlay, hitbox debug |
+| `scripts/modes` (5) | ladder, mode config, run state, scoring, boss-rush screen |
+| `scripts/mobile` (3) | mobile profile, orientation manager, render budget |
+| `scripts/replay_ui` (6) | replay browser/library/menu/transport/playback HUD + test |
 | `shaders/` (24 `.gdshader`) | toon body/outline, aura, afterimage, trail, impact burst/ring/flash, speedlines, smear, shockwave, zone, projectile, decal, particle add/ink, arena sky + fog |
-| `assets/` | procedural textures (`tools_asset/gen_textures.py`), OFL license texts; `audio/` and `portraits/` empty |
-| `tests/` (4 topic suites + runner) | `run_tests.gd` (orchestrator), `combat_data_test.gd`, `battle_test.gd`, `roster_data_test.gd`, `save_migration_test.gd` |
+| `assets/` | 5 procedural textures (`tools_asset/gen_textures.py`), 200 generated select/hero portraits (`render_ext/portrait_gen.gd`), OFL license texts; `audio/` still empty |
+| `tests/` (9 topic suites + runner) | `run_tests.gd` (orchestrator), `battle`, `combat_data`, `fight`, `ko_visibility`, `mobile`, `modes`, `roster_data`, `save_migration`, `vfx` |
 | `tools_evidence/` | capture/record/gate/manifest scripts + `missing_refs.gd` |
 | `tools_build/` | Linux/Web/Android export scripts |
 | `tools_asset/` | deterministic texture generator (Python/Pillow) |
 | `tools_perf/` | `perf_probe.gd`, `soak_test.gd`, `run_perf.sh` |
-| `scenes/` | `main.tscn`, `training/training.tscn`, `ui/{hud,touch_overlay}.tscn`, `ui_ext/{remap_panel,round_intro,versus}.tscn`, `cine/` |
+| `scenes/` | `main.tscn`, `ui_service.tscn`, 11 screens under `ui/` (title, mode/character/stage select, pause, results, settings, progression, hud, touch), `ui_ext/*`, `modes/boss_rush.tscn`, `replay_ui/replay_browser.tscn`, `training/training.tscn`, `cine/capture.tscn` |
 | `docs/` | `PARITY.md`, `ARCHITECTURE.md`, `QA_GODOT.md`, `ACCESSIBILITY.md`/`BALANCE.md`/`CHARACTER_ART.md`/`CI.md`/`EVIDENCE_MANIFEST.md`/`LIGHTING.md`/`REMAP.md`/`TRAINING.md` |
 | `builds/` | gitignored Linux/Web/Android artifacts (stale until re-exported) |
 

@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3 uid="uid://stickverse_fight"]
+
+[ext_resource type="Script" path="res://scripts/fight/fight_scene.gd" id="1_fight"]
+
+[node name="Fight" type="Node3D"]
+script = ExtResource("1_fight")
+auto_start = true
+default_p1_id = "goku"
+default_p2_id = "naruto"
+default_cpu = true
+default_ai_difficulty = "standard"
+default_quality = "high"

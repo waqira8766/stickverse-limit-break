@@ -98,9 +98,15 @@ var _scripts: Dictionary = {} # kind -> GDScript
 var _resolved_via: Dictionary = {} # kind -> String (ClassDB name or path)
 var _arena_min_x := FALLBACK_MIN_X
 var _arena_max_x := FALLBACK_MAX_X
+var _start_gap := 4.4
 var _cinematic_attacker := -1
 var _cinematic_ticks_left := 0
 var _recorder: RecorderBus = null
+## FighterSim instances for the current match, keyed by fighter index. They are
+## deliberately NOT attached under the battle's "sim" key: Battle grew a native
+## sim path mid-flight (W3), and the benchmark must measure through the stable
+## documented `fighter_step` seam instead of racing that integration.
+var _match_sims: Array = []
 
 
 # --------------------------------------------------------------------------- #
@@ -202,6 +208,7 @@ func _load_arena_bounds() -> void:
 	if arena != null:
 		_arena_min_x = float(arena.get("MIN_X"))
 		_arena_max_x = float(arena.get("MAX_X"))
+		_start_gap = float(arena.get("START_GAP"))
 
 
 # --------------------------------------------------------------------------- #
@@ -282,12 +289,13 @@ func _run_match(pair: Array, difficulty: String, max_ticks: int) -> Dictionary:
 	var battle: Variant = (_scripts["battle"] as GDScript).new(recorder, {"seed": seed_int})
 	battle.start_match(def_a, def_b, {})
 
-	# FighterSim instances ride under "sim" so Battle's reset_fighter /
-	# _apply_loadout seams delegate round resets to W4 code.
+	# FighterSim instances live on the benchmark side (see _match_sims note);
+	# Battle steps them through its fighter_step seam each tick.
+	_match_sims = []
 	for i in 2:
 		var definition: Dictionary = battle.fighters[i]["definition"]
-		battle.fighters[i]["sim"] = (_scripts["fighter_sim"] as GDScript).new(
-			definition, i, (_scripts["rng"] as GDScript).new(seed_base + ":sim%d" % i))
+		_match_sims.append((_scripts["fighter_sim"] as GDScript).new(
+			definition, i, (_scripts["rng"] as GDScript).new(seed_base + ":sim%d" % i)))
 
 	var ais: Array = [
 		(_scripts["adaptive_ai"] as GDScript).new(0, difficulty, seed_base + ":ai0"),
@@ -305,12 +313,24 @@ func _run_match(pair: Array, difficulty: String, max_ticks: int) -> Dictionary:
 	var stuck_ticks := 0
 	var illegal: Array = []
 	var ticks_run := 0
+	var last_round_seen := 1
 	var frames: Array = [
 		{"held": 0, "pressed": 0, "dirX": 0.0, "dirY": 0.0},
 		{"held": 0, "pressed": 0, "dirX": 0.0, "dirY": 0.0},
 	]
 
 	for tick in max_ticks:
+		# Between-round sim reset: Battle.reset_fighter rewrites the dict but
+		# only delegates to sims attached via its own "sim" path (unused here),
+		# so mirror its round-2+ reset (keep_meter=true) on the seam side.
+		if battle.round_number != last_round_seen:
+			last_round_seen = battle.round_number
+			if battle.round_number > 1:
+				for i in 2:
+					var gap := float(_start_gap)
+					(_match_sims[i] as Object).call("reset_for_round",
+						-gap if i == 0 else gap, 1 if i == 0 else -1, true)
+
 		# Input is sampled once per simulation tick, then Battle advances
 		# exactly one 60 Hz tick — never render-frame driven.
 		var meta := {
@@ -390,11 +410,18 @@ func _check_illegal(fighters: Array, stuck_so_far: int) -> Array:
 # --------------------------------------------------------------------------- #
 
 ## fighter_step seam: sync dict -> sim, advance FighterSim one tick, sync back.
+## Sims are looked up by the fighter dict's "index" (see _match_sims).
 func _fighter_step(state: Dictionary, opponent_state: Dictionary, frame: Dictionary, _battle: Variant) -> void:
-	var sim: Variant = state.get("sim", null)
+	var index := int(state.get("index", -1))
+	if index < 0 or index >= _match_sims.size():
+		return
+	var sim: Variant = _match_sims[index]
 	if sim == null or not (sim is Object):
 		return
-	var opp_sim: Variant = opponent_state.get("sim", null)
+	var opp_index := 1 - index
+	if opp_index >= _match_sims.size():
+		return
+	var opp_sim: Variant = _match_sims[opp_index]
 	if opp_sim == null:
 		return
 
@@ -559,9 +586,9 @@ func _summarize(matches: Array, label: String) -> Dictionary:
 func _evaluate_gate(overall: Dictionary) -> Dictionary:
 	var ko_rate := float(overall.get("ko_rate", 0.0))
 	var mean_hits := float(overall.get("mean_hits_per_match", 0.0))
-	var pass := ko_rate >= GATE_KO_RATE_MIN and mean_hits >= GATE_MEAN_HITS_MIN
+	var ok := ko_rate >= GATE_KO_RATE_MIN and mean_hits >= GATE_MEAN_HITS_MIN
 	return {
-		"pass": pass,
+		"pass": ok,
 		"ko_rate": ko_rate,
 		"mean_hits_per_match": mean_hits,
 		"thresholds": {

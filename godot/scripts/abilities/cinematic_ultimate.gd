@@ -460,7 +460,10 @@ static func _timeline_less(a: Dictionary, b: Dictionary) -> bool:
 var attacker := 0
 var defender := 1
 var attacker_id := ""
-var script: Dictionary = {}
+## The UltimateScript Dictionary (id/title/color/duration/camera/beats/hits).
+## Named `ult_script`: a member named `script` would collide with the
+## Object.script property.
+var ult_script: Dictionary = {}
 var tick := 0
 var active := true
 var attacker_clip := "ult_charge"
@@ -478,12 +481,12 @@ func _init(attacker_index: int, definition: Dictionary) -> void:
 	attacker = attacker_index
 	defender = 1 if attacker_index == 0 else 0
 	attacker_id = str(definition.get("id", ""))
-	script = script_for(definition)
-	var camera_value: Variant = script.get("camera", [])
+	ult_script = script_for(definition)
+	var camera_value: Variant = ult_script.get("camera", [])
 	camera_key = {}
 	if camera_value is Array and (camera_value as Array).size() > 0:
 		camera_key = (camera_value as Array)[0]
-	var clips_value: Variant = script.get("clips", null)
+	var clips_value: Variant = ult_script.get("clips", null)
 	if clips_value is Dictionary:
 		attacker_clip = str((clips_value as Dictionary).get("charge", "ult_charge"))
 
@@ -514,10 +517,10 @@ func begin(battle: Dictionary) -> void:
 	dfd["buffered_press"] = 0
 	atk["facing"] = 1 if float(dfd.get("x", 0.0)) >= float(atk.get("x", 0.0)) else -1
 	dfd["facing"] = -1 if int(atk["facing"]) == 1 else 1
-	_emit(&"ultimateStart", {"side": _side_of(attacker), "fighterId": attacker_id, "name": script.get("title", "LIMIT BREAK")})
+	_emit(&"ultimateStart", {"side": _side_of(attacker), "fighterId": attacker_id, "name": ult_script.get("title", "LIMIT BREAK")})
 	_emit(&"announce", {
-		"text": script.get("title", "LIMIT BREAK"),
-		"sub": script.get("subtitle", "LIMIT BREAK"),
+		"text": ult_script.get("title", "LIMIT BREAK"),
+		"sub": ult_script.get("subtitle", "LIMIT BREAK"),
 		"tone": "hero" if attacker_id == "ryujin" else "void",
 		"ticks": 120,
 	})
@@ -525,7 +528,7 @@ func begin(battle: Dictionary) -> void:
 	_emit(&"slowmo", {"scale": 0.55, "ticks": 12})
 	_emit(&"vfx", {
 		"kind": "cinematic_enter", "x": 0.0, "y": 1.5, "z": 0.0,
-		"color": script.get("color", "#ffd34d"), "scale": 1.4, "side": _side_of(attacker),
+		"color": ult_script.get("color", "#ffd34d"), "scale": 1.4, "side": _side_of(attacker),
 	})
 	_emit(&"sfx", {"id": "ultimate_start", "volume": 1.0, "pitch": 1.0})
 
@@ -539,11 +542,11 @@ func update(battle: Dictionary) -> void:
 	var atk: Dictionary = fighters[attacker]
 	var dfd: Dictionary = fighters[defender]
 	tick += 1
-	var beats: Array = script.get("beats", [])
+	var beats: Array = ult_script.get("beats", [])
 	while _beat_index < beats.size() and int((beats[_beat_index] as Dictionary).get("tick", 0)) <= tick:
 		_apply_beat(battle, beats[_beat_index] as Dictionary, atk, dfd)
 		_beat_index += 1
-	var hits: Array = script.get("hits", [])
+	var hits: Array = ult_script.get("hits", [])
 	while _hit_index < hits.size() and int((hits[_hit_index] as Dictionary).get("tick", 0)) <= tick:
 		_apply_hit(battle, hits[_hit_index] as Dictionary, atk, dfd)
 		_hit_index += 1
@@ -553,7 +556,7 @@ func update(battle: Dictionary) -> void:
 	if float(dfd.get("health", 0.0)) <= 0.0 and _hit_index < hits.size() and str(dfd.get("state", "")) != "ko":
 		dfd["health"] = 1.0
 	update_camera()
-	if tick >= int(script.get("duration", DEFAULT_DURATION)) and not _pending_end:
+	if tick >= int(ult_script.get("duration", DEFAULT_DURATION)) and not _pending_end:
 		_pending_end = true
 		finish(battle)
 
@@ -593,7 +596,7 @@ func _apply_beat(battle: Dictionary, beat: Dictionary, atk: Dictionary, dfd: Dic
 		_emit(&"vfx", {
 			"kind": vfx.get("kind", "ultimate_hit"),
 			"x": vfx.get("x", 0.0), "y": vfx.get("y", 0.0), "z": vfx.get("z", 0.0),
-			"color": vfx.get("color", script.get("color", "#ffd34d")),
+			"color": vfx.get("color", ult_script.get("color", "#ffd34d")),
 			"scale": vfx.get("scale", 1.0),
 			"side": _side_of(attacker),
 		})
@@ -611,7 +614,7 @@ func _apply_hit(battle: Dictionary, hit: Dictionary, atk: Dictionary, dfd: Dicti
 	defender_clip = str(hit.get("flinch", "hitLight"))
 	flinch_version += 1
 	if not is_final:
-		var clips_value: Variant = script.get("clips", null)
+		var clips_value: Variant = ult_script.get("clips", null)
 		attacker_clip = str((clips_value as Dictionary).get("barrage", "ult_barrage")) if clips_value is Dictionary else "ult_barrage"
 		clip_version += 1
 	_emit(&"hit", {
@@ -631,7 +634,7 @@ func _apply_hit(battle: Dictionary, hit: Dictionary, atk: Dictionary, dfd: Dicti
 	_emit(&"vfx", {
 		"kind": hit.get("vfx", "ultimate_hit"),
 		"x": float(dfd.get("x", 0.0)), "y": 1.35, "z": 0.0,
-		"color": script.get("color", "#ffd34d"),
+		"color": ult_script.get("color", "#ffd34d"),
 		"scale": hit.get("scale", 1.0),
 		"side": _side_of(attacker),
 	})
@@ -649,7 +652,7 @@ func _apply_hit(battle: Dictionary, hit: Dictionary, atk: Dictionary, dfd: Dicti
 
 
 func update_camera() -> void:
-	var keys: Array = script.get("camera", [])
+	var keys: Array = ult_script.get("camera", [])
 	if keys.is_empty():
 		return
 	var a: Dictionary = keys[0]
@@ -672,11 +675,11 @@ func update_camera() -> void:
 	if bool(b.get("cut", false)):
 		w = 0.0
 	elif ease == "out":
-		w = ease_out_cubic(raw)
+		w = ease_out_cubic01(raw)
 	elif ease == "in":
-		w = ease_in_out_cubic(raw)
+		w = ease_in_out_cubic01(raw)
 	else:
-		w = smoothstep(raw)
+		w = smoothstep01(raw)
 	var a_shake := 0.0 if a.get("shake", null) == null else float(a["shake"])
 	var b_shake := 0.0 if b.get("shake", null) == null else float(b["shake"])
 	camera_key = {
@@ -818,16 +821,18 @@ static func _synthetic_definition(fighter_id: String) -> Dictionary:
 	}
 
 
-static func smoothstep(t: float) -> float:
+## Easing ports of src/core/math.ts — suffixed `01` so they never collide with
+## Godot's built-in smoothstep().
+static func smoothstep01(t: float) -> float:
 	var x := clampf(t, 0.0, 1.0)
 	return x * x * (3.0 - 2.0 * x)
 
 
-static func ease_out_cubic(t: float) -> float:
+static func ease_out_cubic01(t: float) -> float:
 	return 1.0 - pow(1.0 - clampf(t, 0.0, 1.0), 3.0)
 
 
-static func ease_in_out_cubic(t: float) -> float:
+static func ease_in_out_cubic01(t: float) -> float:
 	var x := clampf(t, 0.0, 1.0)
 	return 4.0 * x * x * x if x < 0.5 else 1.0 - pow(-2.0 * x + 2.0, 3.0) / 2.0
 

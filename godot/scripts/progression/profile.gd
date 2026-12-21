@@ -12,11 +12,12 @@ const MasteryApi := preload("res://scripts/progression/mastery.gd")
 
 const SCHEMA_VERSION := 1
 const STARTING_CURRENCY := 500
+## Mirrors Mastery.MASTERY_MIN / MASTERY_MAX (compile-time copies so the
+## normalizer stays const-only; progression_test asserts the curve agrees).
 const MASTERY_MIN := 1
 const MASTERY_MAX := 100
 const MAX_UPGRADE_RANK := 5
 const DEFAULT_PLAYER_ID := "local-player"
-const FIGHTER_ID_NOT_FOUND := -1
 const LIST_LIMIT := 64
 
 ## Mirrors ALL_FIGHTER_IDS in src/fighters/roster/Shared.ts (order is canonical).

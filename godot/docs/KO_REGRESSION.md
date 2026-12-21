@@ -4,7 +4,8 @@ The single most important visual defect this rebuild must never ship with:
 **a defeated fighter turns invisible.** This document is the contract for the
 regression suite that guards it.
 
-- Suite: `godot/tests/ko_visibility_test.gd`
+- Suite: `godot/tests/ko_visibility_test.gd` (exit 0 = no failures; skips are
+  printed and counted, never silent)
 - Original browser fix: commit `a38bff4` (`src/fighters/FighterView.ts`,
   `src/core/Game.ts`) — the authoritative behavior reference.
 - Godot contract: `godot/CONTRACTS.md`, "KO/ragdoll rule".
@@ -32,7 +33,7 @@ rest of the match.
 1. **Unconditional hide + silent spawn failure.** The view hid the rig
    before knowing whether a ragdoll had taken over. The spawner had two
    silent failure paths: physics not ready (a dummy no-op handle was pushed
-   and discarded) and `spawn_ragdoll()` returning `null`. Either way the rig
+   and discarded) and `spawnRagdoll()` returning `null`. Either way the rig
    was already hidden with nothing replacing it.
 2. **Same-sim round reuse never restored visibility.** Round resets reuse the
    same fighter sim object (`reset_for_round`), so the per-bind
@@ -42,51 +43,75 @@ rest of the match.
    (fresh sims) restored it — the sneakiest variant, because round 1 looks
    fine.
 
-## The corrected rule (what "fixed" means here)
+## The corrected rule (what the suite enforces)
 
-- The KO handler returns `true` **only** when a physical ragdoll actually took
-  over the silhouette; the rig hides only then (`root.visible = not replaced`).
-- Physics-not-ready and ragdoll-null both return `false` and push **no**
-  dummy handle; the fighter stays visible in its final pose, shadow included.
-- The shadow blob follows the rig (`shadow.visible == rig.root.visible`).
+- The KO handler hides the rig **only** when a ragdoll actually spawned and
+  is visible; physics-not-ready and spawn-returns-null both leave the rig
+  visible in its final pose, shadow included.
+- No write-only dummy ragdoll handles.
 - Leaving the `ko` state (round reset on the **same** sim instance) restores
-  `rig.root.visible = true` before clearing the KO latch.
+  `visible = true` before clearing the KO latch.
+- Rematch (fresh instances) rebuilds fully visible.
 
-## Test procedure
+## Test procedure — six layers
 
-The suite has five layers, all in `tests/ko_visibility_test.gd`
-(`extends SceneTree`, pure logic + scene-graph visibility flags, no raster):
+All in `tests/ko_visibility_test.gd` (`extends SceneTree`, pure logic +
+scene-graph visibility flags, no raster):
 
-1. **Contract tests (always runnable, both fighters/sides).** A stub rig
-   Dictionary `{root: Node3D, skeleton: Skeleton3D, meshes: Array[MeshInstance3D]}`
-   plus a stub view implementing the documented rule. Asserts: KO with no
-   ragdoll → rig stays visible, no dummy handle; KO with ragdoll → rig hidden
-   AND a visible ragdoll exists (exactly-one silhouette); leaving `ko` →
-   visibility restored on the **same** instance id; rematch → fresh instances
-   visible; the spawner-returns-null path stays visible.
+1. **Contract tests (always runnable, both fighters/sides).** Stub rig
+   Dictionary `{root, skeleton, meshes}` + a stub view implementing the
+   documented rule. KO with no ragdoll → rig stays visible, no dummy handle;
+   KO with ragdoll → rig hidden AND a visible ragdoll (exactly-one
+   silhouette); leaving `ko` → visibility restored on the **same** instance
+   id; rematch → fresh instances visible; spawner-returns-null path visible.
 2. **Detector tests.** Replays both original defects (unconditional hide;
-   missing round-reset restore) and asserts the suite flags them — the test
-   proves it has teeth.
-3. **Real `FighterSim` integration.** Loads `scripts/fighters/fighter_sim.gd`
-   by path (guarded), builds sims from `data/fighters/goku.json` /
-   `vegeta.json`, forces KO through the real damage path
-   (`receive_damage`), checks the `ko` state and `ko` event, then drives the
-   documented view contract with the sim's real `state` Dictionary — including
-   the same-object `reset_for_round` transition (root cause 2).
-4. **Real view/scene/ragdoll integration (auto-activates).** Probes
-   `ClassDB.class_exists` and script paths for the real view, scene and
-   ragdoll classes (several name candidates, since owning workers choose
-   names). When found: instantiate, force KO without physics, assert every
-   `MeshInstance3D` in the rig `is_visible_in_tree()`, then spawn a ragdoll
-   and assert rig hidden + ragdoll visible. Until the classes land, these
-   assertions are **SKIP**ped (counted and printed, never silently dropped).
-5. **Roster sweep.** All 25 fighter ids from `data/fighters/*.json` (cross-
-   checked against `roster_manifest.json`); each must build a rig (real
-   `RigBuilder` when W6 lands it, else a JSON-palette stub) with
+   missing round-reset restore) and asserts the suite flags them — proof the
+   test has teeth.
+3. **Real `FighterSim` integration.** Builds sims from
+   `data/fighters/goku.json`/`vegeta.json`, forces KO through the real
+   damage path (`receive_damage`), checks the `ko` state + `ko` event, and
+   drives the view contract with the real `state` Dictionary — including the
+   same-object `reset_for_round` transition (root cause 2). Real rigs from
+   W6's `RigBuilder` when usable (stub fallback otherwise), including W6's
+   own `set_visible`/`visible_rig` KO hook, and W18's real `Ragdoll.spawn`:
+   spawn from the real skeleton (hides rig, ragdoll visible), spawn from a
+   bone-deficient skeleton returns null → rig **stays visible** (the exact
+   TS defect path), round reset restores.
+4. **Real view integration.** Instantiates the landed view (probes
+   `FighterView*`/`FighterVisual` classes + paths), builds its meshes, and
+   forces KO without physics via the controller's no-ragdoll path: every
+   `MeshInstance3D` must be `is_visible_in_tree()`; a real ragdoll spawn may
+   hide it only then; `restore_visibility()` brings it back on the same
+   instance.
+5. **Real scene integration.** Instantiates the landed scene
+   (`FightScene`), awaits one frame for its deferred `_ready`, calls
+   `start_match({p1_id, p2_id})`, forces BOTH fighters KO through the
+   battle's fighter dicts, drives the controller's fixed-step tick, and
+   asserts: KO branch ran for both, both rigs stay visible (no ragdoll
+   answering), the round-reset restore seam (`_restore_rigs`) re-shows a
+   hidden rig on the same instance, and `rematch()` rebuilds both rigs
+   visible.
+6. **Roster sweep.** All 25 fighter ids from `data/fighters/*.json`
+   (cross-checked against `roster_manifest.json`); each must build a rig
+   (real `RigBuilder` when usable, else a JSON-palette stub) with
    `meshes.size() > 0` and every mesh visible in tree. Per-fighter
    PASS/SKIP/FAIL lines + `ROSTER_SWEEP pass/skip/fail` summary.
 
-Exit code is `0` when nothing fails; skips never fail the suite.
+### Engine behavior the suite depends on (Godot 4.8)
+
+- `Node3D.is_visible_in_tree()` reflects the node's **own** `visible` flag
+  immediately, but descendants update **one frame later** after an ancestor
+  hide. Same-tick assertions therefore target the node the KO hook actually
+  hides; mesh flags are asserted in the visible direction, where they are
+  immediate.
+- A scene child's `_ready` (e.g. FightScene's, which builds MatchController)
+  runs deferred after `add_child` from inside `SceneTree._initialize`; the
+  suite awaits one `process_frame` before scene checks.
+- Workers land code concurrently. Every real-class probe goes through
+  `ClassDB.class_exists` + script paths + `can_instantiate()`, so a mid-edit
+  parse error **skips** that section cleanly (counted + printed) instead of
+  aborting the suite. When a real class is mid-edit the suite reports fewer
+  checks and more skips — never false failures.
 
 ## Running it headless
 
@@ -95,24 +120,27 @@ Exit code is `0` when nothing fails; skips never fail the suite.
   --headless --path godot -s tests/ko_visibility_test.gd
 ```
 
-Expected output ends with:
+Output ends with:
 
 ```
 ROSTER_SWEEP pass=25 skip=0 fail=0
 RESULT: <passed>/<passed+failed> passed, <skipped> skipped
 ```
 
-Current verified state (2026-12-21): **73/73 passed, 3 skipped** — the three
-skips are the real `FighterView`/`FightScene` integration assertions, waiting
-on the view/scene workers to land their classes.
+Verified runs:
+- **2026-12-21 (final, all real classes landed): 115/115 passed, 0 skipped,
+  ROSTER_SWEEP pass=25.** All six layers active: contract + detector, real
+  FighterSim KO path, real RigBuilder rigs, real W18 `Ragdoll.spawn` (success,
+  null-failure keeping the rig visible, round-reset restore), real
+  FighterVisual view, real FightScene+MatchController scene contract, and the
+  25-fighter roster sweep on real rigs.
+- During the wave, while other workers' files were mid-edit, the suite
+  degraded gracefully (e.g. 80/80 + 3 skips with RigBuilder mid-edit) —
+  fewer checks and more skips, never false failures.
 
-## Known related defect (found by this suite, owned by W4)
+## Related defect found by this suite (resolved)
 
-Constructing `FighterSim` from the shipped roster JSON emits
+Constructing `FighterSim` from the shipped roster JSON emitted
 `Invalid call. Nonexistent 'float' constructor` at
-`scripts/fighters/fighter_sim.gd:647`: the exported moves contain
-`"lunge": {"vertical": null}` and the parser calls `float(null)`, aborting
-`_normalize_move` for those moves (goku n3/n4/n5/s1, vegeta n0–n5/s3). It does
-not affect the KO assertions, but lunge normalization for those moves is
-silently dropped. Suggested fix: guard `if lunge_in.get("vertical") != null:`
-before the `float()` conversion.
+`scripts/fighters/fighter_sim.gd` (the `"lunge": {"vertical": null}` entries).
+W4 has since guarded the `vertical` parse; current runs are clean.

@@ -198,16 +198,20 @@ func _read_manifest_ids() -> Array:
 	if parsed == null:
 		return []
 	if parsed is Array:
-		return _ids_from_array(parsed as Array)
+		var parsed_array: Array = parsed
+		return _ids_from_array(parsed_array)
 	if parsed is Dictionary:
-		var manifest: Dictionary = parsed as Dictionary
+		var manifest: Dictionary = parsed
 		for key in ["fighters", "ids", "order", "roster"]:
-			if manifest.has(key) and manifest[key] is Array:
-				return _ids_from_array(manifest[key] as Array)
+			if manifest.has(key):
+				var candidate: Variant = manifest[key]
+				if candidate is Array:
+					var candidate_array: Array = candidate
+					return _ids_from_array(candidate_array)
 		for key in manifest.keys():
 			var value: Variant = manifest[key]
 			if value is Dictionary:
-				var row: Dictionary = value as Dictionary
+				var row: Dictionary = value
 				if not row.has("id"):
 					row = row.duplicate()
 					row["id"] = str(key)
@@ -220,7 +224,7 @@ func _ids_from_array(source: Array) -> Array:
 	var out: Array = []
 	for item in source:
 		if item is Dictionary:
-			var row: Dictionary = item as Dictionary
+			var row: Dictionary = item
 			var row_id := str(row.get("id", ""))
 			if row_id != "":
 				_manifest_meta[row_id] = row
@@ -242,7 +246,7 @@ func _load_entry(fighter_id: String, force_placeholder: bool = false) -> Fighter
 	if not force_placeholder:
 		var parsed: Variant = _read_json("%s/%s.json" % [FIGHTERS_DIR, fighter_id])
 		if parsed is Dictionary:
-			data = parsed as Dictionary
+			data = parsed
 	entry.has_data = not data.is_empty()
 
 	entry.display_name = str(data.get("name", meta.get("name", fallback.get("name", fighter_id.to_upper())))).to_upper()
@@ -280,7 +284,7 @@ func _build_moves(entry: FighterEntry, data: Dictionary) -> void:
 	var move_by_id: Dictionary = {}
 	for item in raw_moves:
 		if item is Dictionary:
-			var move: Dictionary = item as Dictionary
+			var move: Dictionary = item
 			var move_id := str(move.get("id", ""))
 			if move_id != "":
 				move_by_id[move_id] = move
@@ -315,8 +319,20 @@ func _build_moves(entry: FighterEntry, data: Dictionary) -> void:
 func _move_entry(move_by_id: Dictionary, move_id: String, fallback_name: String, kind: String, slot: int) -> Dictionary:
 	var raw: Dictionary = {}
 	if move_id != "" and move_by_id.has(move_id):
-		raw = move_by_id[move_id] as Dictionary
+		raw = move_by_id[move_id]
 	var move_name := str(raw.get("name", fallback_name)).to_upper()
+	# Beam/zone specials carry their payload on `ability.damage`; the dossier
+	# should show what the move actually threatens, so take the largest of the
+	# direct hit, the ability payload and the summed hit list.
+	var damage := _pick_number([raw], ["damage"], 0.0)
+	var ability := _as_dict(raw.get("ability", {}))
+	if not ability.is_empty():
+		damage = maxf(damage, _pick_number([ability], ["damage"], 0.0))
+	var hit_total := 0.0
+	for hit in _as_array(raw.get("hits", [])):
+		if hit is Dictionary:
+			hit_total += _pick_number([hit], ["damage"], 0.0)
+	damage = maxf(damage, hit_total)
 	return {
 		"id": move_id,
 		"name": move_name,
@@ -326,7 +342,7 @@ func _move_entry(move_by_id: Dictionary, move_id: String, fallback_name: String,
 		"startup": int(_pick_number([raw], ["startup"], 0.0)),
 		"active": int(_pick_number([raw], ["active"], 0.0)),
 		"recovery": int(_pick_number([raw], ["recovery"], 0.0)),
-		"damage": int(_pick_number([raw], ["damage"], 0.0)),
+		"damage": int(damage),
 		"cost": int(_pick_number([raw], ["energyCost", "cost"], 0.0)),
 		"cooldown": int(_pick_number([raw], ["cooldownTicks", "cooldown"], 0.0)),
 		"hit_level": str(raw.get("hitLevel", "mid")).to_upper(),
@@ -379,7 +395,7 @@ static func _pick_number(sources: Array, keys: Array, fallback: float) -> float:
 	for source in sources:
 		if source is not Dictionary:
 			continue
-		var dict: Dictionary = source as Dictionary
+		var dict: Dictionary = source
 		for key in keys:
 			if not dict.has(key):
 				continue

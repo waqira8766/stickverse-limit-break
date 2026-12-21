@@ -1170,9 +1170,11 @@ func _maybe_melee(self_v: Dictionary, enemy: Dictionary, distance: float, book: 
 		var bait := _parry_bait_delay() if mixup else 0
 		if not _can_connect(facts, self_v, enemy, bait):
 			continue
-		if not _lane_safe(facts, self_v, enemy) and not (scrubbing and not bool(facts["lunge"])):
-			continue
 		var lunge_facts: Dictionary = facts["lunge"]
+		# While scrubbing a lane-drifted opponent, non-lunge attacks may fire even
+		# when _lane_safe refuses them; lunges would grind the pushbox.
+		if not _lane_safe(facts, self_v, enemy) and not (scrubbing and lunge_facts.is_empty()):
+			continue
 		var lane_cost := absf(gap + float(facts["knockback_z_signed"]) * 0.75) + (0.0 if lunge_facts.is_empty() else 0.08)
 		if lane_cost >= best_lane:
 			continue
@@ -1402,9 +1404,10 @@ func _can_connect(facts: Dictionary, self_v: Dictionary, enemy: Dictionary, extr
 				self_y = self_y + float(self_v["vy"]) * t + 0.5 * GRAVITY * t * t
 			# Jumping specials (slam/meteor) rise from the lunge start; without
 			# modelling the arc every dive looks like it hits a standing foe.
-			if not lunge.is_empty() and lunge.has("vertical") and tick_now >= int(lunge.get("tick", 0)):
-				var dt := float(tick_now - int(lunge.get("tick", 0))) / 60.0
-				self_y = maxf(0.0, float(self_v["y"]) + float(lunge.get("vertical", 0.0)) * dt + 0.5 * GRAVITY * dt * dt)
+			var vertical := _lunge_vertical(lunge)
+			if absf(vertical) > 0.0001 and tick_now >= _as_int(lunge.get("tick", 0), 0):
+				var dt := float(tick_now - _as_int(lunge.get("tick", 0), 0)) / 60.0
+				self_y = maxf(0.0, float(self_v["y"]) + vertical * dt + 0.5 * GRAVITY * dt * dt)
 			var enemy_x := float(enemy["x"]) + float(enemy["vx"]) * t
 			var enemy_y := float(enemy["y"])
 			if not bool(enemy["grounded"]):
@@ -1433,13 +1436,43 @@ func _can_connect(facts: Dictionary, self_v: Dictionary, enemy: Dictionary, extr
 	return false
 
 
+## Tolerant numeric readers for authored data: the roster emits `null` for
+## unused optional fields (e.g. `lunge.vertical`), and float(null) is a hard
+## runtime error in GDScript.
+static func _as_num(value: Variant, fallback: float) -> float:
+	if value is int or value is float:
+		return float(value)
+	return fallback
+
+
+static func _as_int(value: Variant, fallback: int) -> int:
+	if value is int or value is float:
+		return int(value)
+	return fallback
+
+
+## Authored lunge rise/fall speed. Accepts a scalar or a nested descriptor and
+## treats null (the common case) as "no vertical arc".
+static func _lunge_vertical(lunge: Dictionary) -> float:
+	var value: Variant = lunge.get("vertical", 0.0)
+	if value is int or value is float:
+		return float(value)
+	if value is Dictionary:
+		var nested: Dictionary = value
+		for key in ["speed", "value", "offset", "y", "velocity"]:
+			var inner: Variant = nested.get(key, null)
+			if inner is int or inner is float:
+				return float(inner)
+	return 0.0
+
+
 func _lunge_travel_at(lunge: Dictionary, tick_now: int) -> float:
 	if lunge.is_empty():
 		return 0.0
-	var start := int(lunge.get("tick", 0))
-	var span := int(lunge.get("ticks", 0))
+	var start := _as_int(lunge.get("tick", 0), 0)
+	var span := _as_int(lunge.get("ticks", 0), 0)
 	var elapsed := mini(maxi(tick_now - start, 0), span)
-	return float(lunge.get("speed", 0.0)) * float(elapsed) / 60.0
+	return _as_num(lunge.get("speed", 0.0), 0.0) * float(elapsed) / 60.0
 
 
 func _ideal_range(book: Dictionary) -> float:
@@ -1881,7 +1914,7 @@ func _ready_special(self_v: Dictionary, facts: Dictionary, now: int) -> Dictiona
 	if float(self_v["meter"]) < float(facts["cost"]):
 		return {}
 	var cooldowns: Dictionary = self_v["cooldowns"]
-	if float(cooldowns.get(str(facts["id"]), 0)) > 0.0:
+	if _as_num(cooldowns.get(str(facts["id"]), 0), 0.0) > 0.0:
 		return {}
 	if now - _last_special_tick < 8:
 		return {}
@@ -1907,7 +1940,7 @@ func _enemy_special_ready(enemy: Dictionary, facts: Dictionary) -> bool:
 	if facts.is_empty():
 		return false
 	var cooldowns: Dictionary = enemy["cooldowns"]
-	return float(cooldowns.get(str(facts["id"]), 0)) <= 0.0 and float(enemy["meter"]) >= float(facts["cost"])
+	return _as_num(cooldowns.get(str(facts["id"]), 0), 0.0) <= 0.0 and float(enemy["meter"]) >= float(facts["cost"])
 
 
 func _retreat_allowed(self_v: Dictionary, dir: int) -> bool:
@@ -2031,6 +2064,67 @@ func _commit_raw(held: int, pressed: int, screen_dir: int) -> Dictionary:
 
 
 # ---------------------------------------------------------------------------
+# Battle adapter (W3 `Battle` object or a prebuilt Dictionary)
+# ---------------------------------------------------------------------------
+
+## Build the Dictionary view `tick()` reads from either the W3 `Battle` object
+## (duck-typed: no parse-time dependency on battle.gd) or a Dictionary that is
+## already shaped like it (returned as-is).
+static func battle_view(source: Variant) -> Dictionary:
+	if source is Dictionary:
+		var given: Dictionary = source
+		return given
+	var view: Dictionary = {}
+	if not (source is Object):
+		return view
+	var obj: Object = source
+	view["tick"] = int(_object_get(obj, "tick_count", 0))
+	view["phase"] = str(_object_get(obj, "phase", "fight"))
+	view["round"] = int(_object_get(obj, "round_number", 1))
+	view["round_timer_ticks"] = int(_object_get(obj, "round_timer_ticks", ROUND_SECONDS * 60))
+	view["cinematic"] = bool(_object_get(obj, "cinematic_active", false))
+	view["fighters_ready"] = bool(obj.call("fighters_ready")) if obj.has_method("fighters_ready") else true
+	view["projectiles"] = _object_get(obj, "projectiles", [])
+	view["zones"] = _object_get(obj, "zones", [])
+	var definitions: Array = []
+	var fighters: Variant = _object_get(obj, "fighters", [])
+	if fighters is Array:
+		var list: Array = fighters
+		for entry in list:
+			if entry is Dictionary:
+				var state: Dictionary = entry
+				definitions.append(state.get("definition", null))
+	view["definitions"] = definitions
+	return view
+
+
+## One-call integration for the fixed step:
+##   var frame := ai.sample(battle, 1)          # W3 Battle object
+##   var frame := ai.sample(view, 1, states)    # prebuilt Dictionary + states
+## Returns a legal InputFrame Dictionary every call.
+func sample(battle_source: Variant, side_index: int, states: Array = []) -> Dictionary:
+	if side_index < 0 or side_index > 1:
+		return _commit_neutral()
+	var view := battle_view(battle_source)
+	var pair: Array = states
+	if pair.size() < 2 and battle_source is Object:
+		var obj: Object = battle_source
+		var fighters: Variant = _object_get(obj, "fighters", [])
+		if fighters is Array:
+			pair = fighters
+	if pair.size() < 2:
+		return _commit_neutral()
+	var own: Dictionary = pair[side_index]
+	var other: Dictionary = pair[1 - side_index]
+	return tick(view, own, other)
+
+
+static func _object_get(obj: Object, property: String, fallback: Variant) -> Variant:
+	var value: Variant = obj.get(property)
+	return fallback if value == null else value
+
+
+# ---------------------------------------------------------------------------
 # State views
 # ---------------------------------------------------------------------------
 
@@ -2091,8 +2185,8 @@ func _view(s: Dictionary, book: Dictionary, definition: Dictionary, idx: int) ->
 		"held": _s_int(s, ["held"], 0),
 		"ultimate_cooldown": ultimate_cooldown,
 		"rounds_won": _s_int(s, ["rounds_won", "roundsWon"], 0),
-		"run_speed": float(stats.get("runSpeed", 6.4)),
-		"air_speed": float(stats.get("airSpeed", 4.2)),
+		"run_speed": _s_float(s, ["run_speed", "runSpeed"], float(stats.get("runSpeed", stats.get("run_speed", 6.4)))),
+		"air_speed": _s_float(s, ["air_speed", "airSpeed"], float(stats.get("airSpeed", stats.get("air_speed", 4.2)))),
 		"cooldowns": s.get("cooldowns", {}) if s.get("cooldowns") is Dictionary else {},
 	}
 

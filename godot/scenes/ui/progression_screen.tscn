@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://stickverse_ui_progression"]
+[gd_scene load_steps=2 format=3 uid="uid://stickverse_ui_progression_screen"]
 
-[ext_resource type="Script" path="res://scripts/ui/progression_screen.gd" id="1_progression"]
+[ext_resource type="Script" path="res://scripts/ui/progression_screen.gd" id="1_progression_screen"]
 
 [node name="ProgressionScreen" type="Control"]
 layout_mode = 3
@@ -9,4 +9,4 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_progression")
+script = ExtResource("1_progression_screen")

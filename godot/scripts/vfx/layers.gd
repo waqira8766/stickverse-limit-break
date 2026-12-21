@@ -68,6 +68,7 @@ func ensure_setup() -> void:
 	_ring_mat.shader = RING_SHADER
 	_ring_mat.render_priority = 5
 	_ring_node = _make_multimesh(quad, _ring_mat, ring_capacity, false, true)
+	_ring_mm = _ring_node.multimesh
 	for i in ring_capacity:
 		_ring_items.append({
 			"active": false, "pos": Vector3.ZERO, "color": Color.WHITE,
@@ -79,6 +80,7 @@ func ensure_setup() -> void:
 	_smear_mat.shader = SMEAR_SHADER
 	_smear_mat.render_priority = 8
 	_smear_node = _make_multimesh(quad, _smear_mat, smear_capacity, true, true)
+	_smear_mm = _smear_node.multimesh
 	for i in smear_capacity:
 		_smear_items.append({
 			"active": false, "pos": Vector3.ZERO, "color": Color.WHITE,
@@ -90,6 +92,7 @@ func ensure_setup() -> void:
 	_decal_mat.shader = DECAL_SHADER
 	_decal_mat.render_priority = 1
 	_decal_node = _make_multimesh(quad, _decal_mat, decal_capacity, false, true)
+	_decal_mm = _decal_node.multimesh
 	for i in decal_capacity:
 		_decal_items.append({
 			"active": false, "pos": Vector3.ZERO, "color": Color.WHITE,

@@ -2,11 +2,13 @@ extends SceneTree
 ## FighterSim behavior suite — headless:
 ##   godot --headless --path godot -s res://scripts/fighters/fighter_test.gd
 ##
-## Ports four behaviors from tests/unit (battle.test.ts / forms.test.ts):
+## Ports six behaviors from tests/unit (battle.test.ts / forms.test.ts):
 ##   1. directional chain resolution (forward / down / neutral fallback),
 ##   2. transform meter spend, upgraded special and expiry,
 ##   3. transform interruption/refund and KO-during-wind-up,
-##   4. knockdown wake-up invulnerability, plus a two-run determinism hash.
+##   4. knockdown wake-up invulnerability,
+##   5. defender-side take_hit pipeline (block chip/guard, parry, launch),
+##   6. two-run determinism hash over a 360-tick scripted match.
 
 const FighterSimScript := preload("res://scripts/fighters/fighter_sim.gd")
 
@@ -38,6 +40,7 @@ func _initialize() -> void:
 	_test_transform()
 	_test_transform_refund()
 	_test_wakeup_invuln()
+	_test_take_hit_pipeline()
 	_test_determinism()
 	print("RESULT: %d/%d passed" % [_count - _failures, _count])
 	quit(1 if _failures > 0 else 0)
@@ -410,7 +413,48 @@ func _test_wakeup_invuln() -> void:
 	_check("launch lands into knockdown", landed and is_equal_approx(c.y, 0.0))
 
 # --------------------------------------------------------------------------- #
-# 6. Determinism: two sims, same data/seed/inputs → identical state + events
+# 6. Defender-side take_hit pipeline (W3 arbiter result shape)
+# --------------------------------------------------------------------------- #
+
+func _test_take_hit_pipeline() -> void:
+	var pair := _make_pair()
+	var a = pair[0]
+	var b = pair[1]
+
+	a.observe_input(SimInput.make(SimConst.BTN.BLOCK, SimConst.BTN.BLOCK, 0.0, 0.0))
+	a.simulate(b)
+	_check("block state entered from BLOCK hold", a.state_name == "block")
+	a.guard = 100.0
+	a.take_hit({
+		"damage": 100.0, "blocked": true, "chip": 6.0, "guard_damage": 12.0,
+		"blockstun": 9, "knockback": {"x": 1.2, "y": 0.0, "z": 0.0},
+	})
+	_check("blocked hit chips health", is_equal_approx(a.health, 994.0))
+	_check("blocked hit drains guard", is_equal_approx(a.guard, 88.0))
+	_check("blocked hit applies blockstun", a.blockstun_ticks == 9)
+	_check_close("blocked hit pushes back", a.vx, 0.6)
+	_check_close("blocked hit builds meter", a.meter, 5.2)
+
+	var pair2 := _make_pair()
+	var c = pair2[0]
+	var d = pair2[1]
+	c.state_name = "block"
+	c.take_hit({"parried": true})
+	_check("parry grants invulnerability", c.invuln_ticks == 12)
+	_check("parry arms cooldown", c.parry_cooldown == SimConst.Fight.PARRY_COOLDOWN_TICKS)
+	_check_close("parry builds meter", c.meter, 16.0)
+
+	var pair3 := _make_pair()
+	var e = pair3[0]
+	var f = pair3[1]
+	e.take_hit({"damage": 25.0, "hitstun": 20, "launch": true, "knockback": {"x": 2.0, "y": 4.0}})
+	_check("take_hit launch enters launched", e.state_name == "launched")
+	_check("take_hit damage applied", is_equal_approx(e.health, 975.0))
+	_check("take_hit knockback applied", is_equal_approx(e.vy, 4.0))
+	_check_close("take_hit builds defender meter", e.meter, 4.5)
+
+# --------------------------------------------------------------------------- #
+# 7. Determinism: two sims, same data/seed/inputs → identical state + events
 # --------------------------------------------------------------------------- #
 
 func _script_frames(count: int, seed_value: int) -> Array:

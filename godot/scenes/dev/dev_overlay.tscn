@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://sv_devoverlay1"]
+
+[ext_resource type="Script" path="res://scripts/dev/dev_overlay.gd" id="1_overlay"]
+
+[node name="DevOverlay" type="CanvasLayer"]
+layer = 90
+visible = false
+script = ExtResource("1_overlay")

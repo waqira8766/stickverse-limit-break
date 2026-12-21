@@ -4,11 +4,19 @@ extends Node3D
 ##
 ## Reads sim dictionaries, Battle.projectiles/zones and rig bones; never writes
 ## simulation state. Owns every pooled GPU resource and frees only on shutdown.
-## Integration:
-##   var vfx := VfxManager.new(); add_child(vfx)
-##   vfx.attach_fighters([left_view, right_view])
-##   vfx.update(delta, [left_sim, right_sim], {"projectiles": [], "zones": []})
+##
+## Self-driving integration (see docs/VFX_WIRING.md):
+##   var vfx := VfxManager.new()
+##   add_child(vfx)                    # _ready subscribes to SvcEvents itself
+##   vfx.attach(battle, views)        # optional; auto-wire finds MatchController
+##   # optional explicit tick: vfx.update(delta) — otherwise auto_wire drives.
 ##   vfx.shutdown()
+##
+## `attach(battle, views)` takes the Battle object (or an equivalent Dictionary
+## with fighters/projectiles/zones) and the scene view records. Views may be
+## the Dictionary records FightScene builds ("node"/"skeleton"/"spec") or rig
+## objects. Nothing in FightScene is read — the manager only duck-reads the
+## two documented MatchController properties (`battle`, `views`).
 ##
 ## Determinism: visual variation uses Rng streams derived from the manager seed
 ## (Rng.derive-style forking via Rng.new with separate constants), never
@@ -48,6 +56,12 @@ const QUALITY_TABLE := {
 }
 
 var create_screen_fx := true
+## Self-driving mode: with no explicit update() calls, the manager ticks
+## itself once per render frame from the sources handed to attach() (or, if
+## none, from a sibling MatchController's `battle`/`views` properties). An
+## explicit update() in the same frame suppresses the auto pass. Presentation
+## only — the auto pass never touches simulation state.
+var auto_wire := true
 var quality_tier: StringName = &"high"
 
 var layers = null
@@ -55,6 +69,13 @@ var particles = null
 var trails = null
 var afterimages = null
 var screen_fx = null
+
+var _auto_controller = null
+var _auto_views_key := ""
+var _auto_poll := 0
+var _last_update_frame := -1
+var _attached_battle: Variant = null
+var _attached_views: Array = []
 
 var _views: Array = []
 var _sims: Array = []
@@ -99,6 +120,62 @@ static func _empty_profile() -> Dictionary:
 
 func _ready() -> void:
 	ensure_setup()
+	set_process(auto_wire)
+
+
+func _process(delta: float) -> void:
+	if not auto_wire or _disposed or not _built:
+		return
+	if _last_update_frame == Engine.get_process_frames():
+		return  # An explicit update() already ticked this frame.
+	var source := _auto_source()
+	if source.is_empty():
+		return
+	update(delta, source["sims"], source["battle"])
+
+
+## Resolves the auto-pass data source: attach() sources first, else a sibling
+## MatchController (`battle` + `views`, the two documented properties; the
+## legacy `visuals` alias is still honored). Handles Battle objects, plain
+## Dictionaries, and Dictionary or Object view records.
+func _auto_source() -> Dictionary:
+	var controller: Node = null
+	var battle_raw: Variant = _attached_battle
+	if battle_raw == null:
+		controller = _find_controller()
+		if controller == null:
+			return {}
+		battle_raw = controller.get("battle")
+		if battle_raw == null:
+			return {}
+	var view_list := _attached_views
+	if controller != null:
+		var views: Variant = controller.get("views")
+		if views == null:
+			views = controller.get("visuals")
+		if views is Array:
+			view_list = views
+	# Re-bind bones only when the view list identity changes (rematch), not
+	# every frame. Empty lists never re-bind.
+	var key := _views_key(view_list)
+	if key != _auto_views_key:
+		_auto_views_key = key
+		attach_fighters(view_list)
+	var battle := _normalize_battle(battle_raw)
+	return {"sims": _sims_from(battle), "battle": battle}
+
+
+func _find_controller() -> Node:
+	if _auto_controller != null and is_instance_valid(_auto_controller):
+		return _auto_controller
+	_auto_poll += 1
+	if _auto_poll % 30 != 1:
+		return null
+	var tree := get_tree()
+	if tree == null:
+		return null
+	_auto_controller = tree.root.find_child("MatchController", true, false)
+	return _auto_controller
 
 
 func ensure_setup() -> void:
@@ -208,6 +285,20 @@ func _build_auras() -> void:
 		_wing_materials.append(wmats)
 
 
+## Self-driving hand-off. `battle` may be the Battle object (RefCounted/Node
+## exposing fighters/projectiles/zones) or an equivalent Dictionary; `views`
+## are the scene view records (Dictionaries with "node"/"skeleton"/"spec")
+## or rig objects. After this call the manager needs nothing else — auto_wire
+## ticks update(delta) from _process and the bus subscription fires events.
+func attach(battle: Variant, views: Array = []) -> void:
+	ensure_setup()
+	_attached_battle = battle
+	if not views.is_empty():
+		_attached_views = views.duplicate()
+		attach_fighters(views)
+	_auto_views_key = _views_key(_attached_views)
+
+
 func attach_fighters(views: Array) -> void:
 	ensure_setup()
 	_views = views.duplicate()
@@ -301,6 +392,8 @@ func _bind_events() -> void:
 
 
 func _resolve_bus() -> Node:
+	if not is_inside_tree():
+		return null
 	var tree := get_tree()
 	if tree == null:
 		return null
@@ -314,15 +407,82 @@ func _unsubscribe_all() -> void:
 	_unsubs.clear()
 
 
-## Called once per render frame, never from the fixed tick.
-func update(dt: float, sim_states: Array, battle: Dictionary) -> void:
+## Battle object or Dictionary -> the internal presentation dict. Object.get
+## takes exactly one argument (unlike Dictionary.get), so defaults are
+## applied here once for both shapes.
+static func _normalize_battle(battle: Variant) -> Dictionary:
+	if battle is Dictionary:
+		return battle
+	if battle is Object and is_instance_valid(battle):
+		var object := battle as Object
+		return {
+			"projectiles": _obj_get(object, "projectiles", []),
+			"zones": _obj_get(object, "zones", []),
+			"fighters": _obj_get(object, "fighters", []),
+			"cinematic": _obj_get(object, "cinematic", null),
+		}
+	return {}
+
+
+static func _obj_get(object: Object, key: String, fallback: Variant) -> Variant:
+	var value: Variant = object.get(key)
+	return fallback if value == null else value
+
+
+## Presentation sims are the battle fighter state dictionaries (x/y/z/state/
+## meter/...), exactly what the TS director consumed.
+static func _sims_from(battle: Dictionary) -> Array:
+	var fighters: Variant = battle.get("fighters", [])
+	return fighters if fighters is Array else []
+
+
+## Stable identity for a view list so a rebuild (rematch) re-binds bones but
+## an unchanged list does not. Dictionary view records key on node+skeleton
+## instance ids; Object views on their own instance id.
+func _views_key(views: Array) -> String:
+	var parts := PackedStringArray()
+	for entry in views:
+		if entry is Dictionary:
+			var data: Dictionary = entry
+			var node: Variant = data.get("node", null)
+			var skeleton: Variant = data.get("skeleton", null)
+			parts.append("%d:%d" % [
+				(node as Object).get_instance_id() if node is Object else 0,
+				(skeleton as Object).get_instance_id() if skeleton is Object else 0])
+		elif entry is Object and is_instance_valid(entry):
+			parts.append("%d" % (entry as Object).get_instance_id())
+	return ",".join(parts)
+
+
+## Called once per render frame, never from the fixed tick. Two forms:
+##   update(delta)               self-driving — resolves sources from
+##                               attach()/MatchController; no per-frame call
+##                               needed at all when auto_wire is on.
+##   update(delta, sims, battle) explicit — wins over the auto pass this
+##                               frame. `battle` may be a Dictionary or a
+##                               Battle-like Object; `sims` may be left empty to
+##                               derive from battle.fighters.
+func update(dt: float, sim_states: Array = [], battle: Variant = null) -> void:
 	ensure_setup()
 	if _disposed:
 		return
+	var resolved: Dictionary = {}
+	if battle is Dictionary:
+		resolved = battle
+	elif battle is Object:
+		resolved = _normalize_battle(battle)
+	elif not _battle.is_empty():
+		resolved = _battle
+	elif _attached_battle != null:
+		resolved = _normalize_battle(_attached_battle)
+	var sims := sim_states
+	if sims.is_empty():
+		sims = _sims_from(resolved)
+
 	var step := clampf(dt, 0.0, 0.05)
 	_time += step
-	_sims = sim_states
-	_battle = battle
+	_sims = sims
+	_battle = resolved
 
 	for side in 2:
 		var view: Variant = null
@@ -349,6 +509,7 @@ func update(dt: float, sim_states: Array, battle: Dictionary) -> void:
 		zones = zn
 	layers.sync_projectiles(projectiles, _time)
 	layers.sync_zones(zones, _time)
+	_last_update_frame = Engine.get_process_frames()
 
 
 # --- aura ----------------------------------------------------------------
@@ -530,7 +691,7 @@ func _hide_wings(side: int) -> void:
 # --- ribbons / afterimages ----------------------------------------------
 
 func _update_ribbons(side: int, view: Variant, sim: Variant, dt: float) -> void:
-	if view == null or sim == null or not _view_visible(view):
+	if view == null or sim == null or not _view_visible(view) or not _view_has_bones(view):
 		trails.clear_side(side)
 		return
 	var cinematic := _cinematic_attacker() == side
@@ -564,7 +725,7 @@ func _update_ribbons(side: int, view: Variant, sim: Variant, dt: float) -> void:
 
 
 func _update_auto_afterimages(side: int, view: Variant, sim: Variant, dt: float) -> void:
-	if view == null or sim == null or not _view_visible(view):
+	if view == null or sim == null or not _view_visible(view) or not _view_has_bones(view):
 		_auto_afterimage_timer[side] = 0.0
 		return
 	var cinematic := _cinematic_attacker() == side
@@ -585,7 +746,7 @@ func _spawn_afterimage(side: int, count: int) -> void:
 	if side < 0 or side >= _views.size():
 		return
 	var view: Variant = _views[side]
-	if view == null or not _view_visible(view):
+	if view == null or not _view_visible(view) or not _view_has_bones(view):
 		return
 	var sim: Variant = _sims[side] if side < _sims.size() else null
 	var facing := _sim_float(sim, "facing", 1.0) if sim != null else 1.0
@@ -600,7 +761,26 @@ func _sample_bones(view: Variant) -> Dictionary:
 	return bones
 
 
+func _view_has_bones(view: Variant) -> bool:
+	if view is Dictionary:
+		var data: Dictionary = view
+		return data.get("skeleton", null) is Skeleton3D
+	if view is Object and is_instance_valid(view):
+		var object := view as Object
+		return object.has_method(&"get_bone_world") or object.has_method(&"get_bone_position") \
+			or object.has_method(&"bone_world") or _skeleton_for(object) != null
+	return false
+
+
 func _bone_world(view: Variant, bone: StringName) -> Vector3:
+	if view is Dictionary:
+		var data: Dictionary = view
+		var rig_skeleton: Variant = data.get("skeleton", null)
+		if rig_skeleton is Skeleton3D:
+			var rig_index := (rig_skeleton as Skeleton3D).find_bone(String(bone))
+			if rig_index >= 0:
+				return (rig_skeleton as Skeleton3D).global_transform * (rig_skeleton as Skeleton3D).get_bone_global_pose(rig_index).origin
+		return Vector3.ZERO
 	if view == null or not (view is Object):
 		return Vector3.ZERO
 	if not is_instance_valid(view):
@@ -1138,6 +1318,15 @@ func _energy_for_fighter(id: String) -> Color:
 
 
 func _view_id(view: Variant) -> String:
+	if view is Dictionary:
+		var data: Dictionary = view
+		var direct := String(data.get("id", data.get("fighter_id", "")))
+		if direct != "":
+			return direct
+		var spec: Variant = data.get("spec", null)
+		if spec is Dictionary:
+			return String((spec as Dictionary).get("id", ""))
+		return ""
 	if view is Object and is_instance_valid(view):
 		var object := view as Object
 		var value: Variant = object.get("fighter_id")
@@ -1152,6 +1341,17 @@ func _view_id(view: Variant) -> String:
 
 
 func _view_palette(view: Variant) -> Dictionary:
+	if view is Dictionary:
+		var data: Dictionary = view
+		var direct: Variant = data.get("palette", null)
+		if direct is Dictionary:
+			return direct
+		var spec: Variant = data.get("spec", null)
+		if spec is Dictionary:
+			var style: Variant = (spec as Dictionary).get("style", null)
+			if style is Dictionary and (style as Dictionary).get("palette", null) is Dictionary:
+				return (style as Dictionary)["palette"]
+		return {}
 	if view is Object and is_instance_valid(view):
 		var object := view as Object
 		var palette: Variant = object.get("palette")
@@ -1169,7 +1369,11 @@ func _view_palette(view: Variant) -> Dictionary:
 
 
 func _view_energy(view: Variant, side: int) -> Color:
-	if view is Object and is_instance_valid(view):
+	if view is Dictionary:
+		var direct: Variant = (view as Dictionary).get("energy_color", null)
+		if direct is Color:
+			return direct
+	elif view is Object and is_instance_valid(view):
 		var value: Variant = (view as Object).get("energy_color")
 		if value is Color:
 			return value
@@ -1180,7 +1384,11 @@ func _view_energy(view: Variant, side: int) -> Color:
 
 
 func _view_aura_color(view: Variant, side: int) -> Color:
-	if view is Object and is_instance_valid(view):
+	if view is Dictionary:
+		var direct: Variant = (view as Dictionary).get("aura_color", null)
+		if direct is Color:
+			return direct
+	elif view is Object and is_instance_valid(view):
 		var value: Variant = (view as Object).get("aura_color")
 		if value is Color:
 			return value
@@ -1193,7 +1401,11 @@ func _view_aura_color(view: Variant, side: int) -> Color:
 
 
 func _view_style_scale(view: Variant) -> float:
-	if view is Object and is_instance_valid(view):
+	if view is Dictionary:
+		var direct: Variant = (view as Dictionary).get("style_scale", null)
+		if direct is float or direct is int:
+			return maxf(0.2, float(direct))
+	elif view is Object and is_instance_valid(view):
 		var value: Variant = (view as Object).get("style_scale")
 		if value is float or value is int:
 			return maxf(0.2, float(value))
@@ -1201,6 +1413,15 @@ func _view_style_scale(view: Variant) -> float:
 
 
 func _view_visible(view: Variant) -> bool:
+	if view is Dictionary:
+		var data: Dictionary = view
+		var direct: Variant = data.get("visible", null)
+		if direct is bool:
+			return direct
+		var node: Variant = data.get("node", null)
+		if node is Node3D:
+			return (node as Node3D).visible
+		return true
 	if view is Object and is_instance_valid(view):
 		var value: Variant = (view as Object).get("visible")
 		if value is bool:

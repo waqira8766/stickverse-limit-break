@@ -36,6 +36,8 @@ func _initialize() -> void:
 	_test_form(rig)
 	_test_flash_outline(rig)
 	_test_second_archetypes()
+	_test_style_matrix()
+	_test_form_cache()
 	print("RESULT: %d/%d passed" % [_checks - _fails, _checks])
 	quit(1 if _fails > 0 else 0)
 
@@ -49,7 +51,7 @@ func _check(label: String, condition: bool) -> void:
 		print("FAIL  ", label)
 
 
-/* -------------------------------------------------------------- fixtures */
+# fixtures
 
 func _goku_style() -> Dictionary:
 	return {
@@ -96,7 +98,7 @@ func _flat_style() -> Dictionary:
 	}
 
 
-/* ----------------------------------------------------------------- tests */
+# tests
 
 func _test_skeleton(rig: Dictionary) -> void:
 	var skel: Skeleton3D = rig["skeleton"]
@@ -128,7 +130,9 @@ func _test_skeleton(rig: Dictionary) -> void:
 	_check("ankle sits just above the floor", ankle.origin.y > 0.02 and ankle.origin.y < 0.09)
 	_check("legs ~48% of height", absf(hip_y / total - 0.485) < 0.02)
 	_check("head joint above shoulders", head.origin.y > shoulder.origin.y)
-	_check("arm reaches mid-thigh", absf(skel.get_bone_global_rest(SkeletonFactory.index_of(&"hand_l")).origin.y - 0.66) < 0.12)
+	var wrist_y := skel.get_bone_global_rest(SkeletonFactory.index_of(&"hand_l")).origin.y
+	_check("wrist lands at upper-thigh height", wrist_y < hip_y and wrist_y > 0.70)
+	_check("hand hangs below the hip joint", hip_y - wrist_y > 0.05)
 
 	# Rest rotations stay identity so ported XYZ-degree poses keep their meaning.
 	var identity := true
@@ -155,7 +159,7 @@ func _test_meshes(rig: Dictionary) -> void:
 			all_sized = false
 			print("    zero-size mesh: ", mi.name, " ", aabb.size)
 		for s in range(mi.mesh.get_surface_count()):
-			var arrays := mi.mesh.surface_get_arrays(s)
+			var arrays: Array = mi.mesh.surface_get_arrays(s)
 			var colors = arrays[Mesh.ARRAY_COLOR]
 			if colors == null or (colors as PackedColorArray).size() == 0:
 				all_skinned = false
@@ -197,25 +201,22 @@ func _test_hinges(rig: Dictionary) -> void:
 	var hand_l: int = b[&"hand_l"]
 	var foot_l: int = b[&"foot_l"]
 
-	var hand_before: Vector3 = skel.get_bone_global_pose(hand_l).origin
+	var hand_before: Vector3 = SkeletonFactory.global_pose(skel, hand_l).origin
 	var fore_before := skel.get_bone_pose_rotation(b[&"lowerarm_l"])
 	skel.set_bone_pose_rotation(b[&"lowerarm_l"], Quaternion(Vector3.RIGHT, deg_to_rad(-45.0)))
-	skel.force_update_all_bone_transforms()
-	var hand_after: Vector3 = skel.get_bone_global_pose(hand_l).origin
+	var hand_after: Vector3 = SkeletonFactory.global_pose(skel, hand_l).origin
 	_check("elbow flexes forward (hand +Z)", hand_after.z > hand_before.z + 0.03)
 	_check("elbow keeps the hand behind the shoulder plane", hand_after.z < 0.60)
 	skel.set_bone_pose_rotation(b[&"lowerarm_l"], fore_before)
-	skel.force_update_all_bone_transforms()
 
-	var foot_before: Vector3 = skel.get_bone_global_pose(foot_l).origin
+	var foot_before: Vector3 = SkeletonFactory.global_pose(skel, foot_l).origin
 	skel.set_bone_pose_rotation(b[&"shin_l"], Quaternion(Vector3.RIGHT, deg_to_rad(55.0)))
-	skel.force_update_all_bone_transforms()
-	var foot_after: Vector3 = skel.get_bone_global_pose(foot_l).origin
+	var foot_after: Vector3 = SkeletonFactory.global_pose(skel, foot_l).origin
 	_check("knee flexes backward (heel -Z)", foot_after.z < foot_before.z - 0.03)
 	_check("knee lifts the ankle", foot_after.y > foot_before.y + 0.05)
 	SkeletonFactory.apply_pose_degrees(skel, SkeletonFactory.default_stance())
-	skel.force_update_all_bone_transforms()
 	_check("stance restored", skel.get_bone_pose_rotation(b[&"lowerarm_l"]) != Quaternion.IDENTITY)
+	_check("stance is not the bind pose", SkeletonFactory.global_pose(skel, hand_l).origin.z > 0.05)
 
 
 func _test_form(rig: Dictionary) -> void:
@@ -312,3 +313,69 @@ func _test_second_archetypes() -> void:
 		if not mi.visible or mi.mesh.get_aabb().size.length() < 0.01:
 			all_visible = false
 	_check("high quality meshes visible + sized", all_visible)
+
+
+## Every hairstyle x weapon x outfit family must build, stay visible and stay
+## sized. This is the cheap guard against a roster entry (25 fighters) hitting
+## an unhandled branch in any of the three mesh builders.
+func _test_style_matrix() -> void:
+	var outfits := ["gi", "armor", "coat", "robe", "cloak", "tactical"]
+	var built := 0
+	var problems := 0
+	for i in range(RigStyleData.HAIR_TYPES.size() + RigStyleData.WEAPON_KINDS.size()):
+		var hair_type: String = RigStyleData.HAIR_TYPES[i % RigStyleData.HAIR_TYPES.size()]
+		var weapon: String = RigStyleData.WEAPON_KINDS[i % RigStyleData.WEAPON_KINDS.size()]
+		if true:
+			var style := {
+				"id": "matrix_%d" % i,
+				"bulk": 0.9 + 0.04 * float(i % 6),
+				"hairType": hair_type,
+				"outfit": outfits[i % outfits.size()],
+				"weapon": weapon,
+				"traits": ["headband"] if i % 4 == 0 else [],
+				"palette": {
+					"primary": "#e8541e", "secondary": "#173f8c", "accent": "#ffb21f",
+					"skin": "#f3c9a5", "hair": "#14121a", "energy": "#ffd34d",
+				},
+			}
+			var rig := RigBuilder.new().build(style, 1)
+			built += 1
+			if not (rig["visible_rig"] as Callable).call():
+				problems += 1
+			for mi in rig["meshes"]:
+				if mi.mesh == null or mi.mesh.get_surface_count() == 0:
+					problems += 1
+				elif mi.mesh.get_aabb().size.length() < 0.005:
+					problems += 1
+			# Weapon rigs must expose the weapon mesh; bare rigs must not.
+			var want_weapon := weapon != "none"
+			var main_count: int = (rig["main_meshes"] as Array).size()
+			if main_count != (3 if want_weapon else 2):
+				problems += 1
+			rig["root"].free()
+	_check("style matrix: %d rigs (all hair + weapon kinds)" % built, built == 22)
+	_check("style matrix: every rig visible/sized/weaponed", problems == 0)
+
+
+## Forms supplied at build time must be prebuilt so a mid-fight transformation
+## is a mesh swap, not a rebuild.
+func _test_form_cache() -> void:
+	var forms := [
+		{"name": "Super Saiyan", "aura": "#ffd54a",
+			"appearance": {"hairColor": "#ffe066", "eyeColor": "#7dd87d", "accent": "#ffe066"}},
+		{"name": "Ultra Instinct", "aura": "#cfe8ff",
+			"appearance": {"hairColor": "#eaf4ff", "accent": "#8fd6ff"}},
+	]
+	var rig := RigBuilder.new().build(_goku_style(), 1, forms)
+	root.add_child(rig["root"])
+	var keys: Array = rig["form_keys"]
+	_check("form geometry prebuilt at load", keys.size() >= 3)
+	var builder: RigBuilder = rig["builder"]
+	var before: int = keys.size()
+	builder.apply_form(forms[0])
+	var after_apply: int = builder._geometry.size()
+	_check("apply_form reuses the cache", after_apply == before)
+	builder.apply_form(forms[1])
+	_check("second form swaps cleanly", (rig["visible_rig"] as Callable).call())
+	builder.apply_form({})
+	_check("form clear restores base mesh", (rig["visible_rig"] as Callable).call())

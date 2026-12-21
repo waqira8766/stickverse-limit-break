@@ -10,11 +10,17 @@ extends RefCounted
 ## Caching: a template material per (palette, form) hash is kept in
 ## `_template_cache`; callers get a duplicate that shares the same Shader
 ## resource, so flash / dissolve stay per-fighter while shader data stays hot.
-## If the shaders fail to load or compile, `attach()` falls back to plain
+## If the shaders fail to load or compile, `apply()` falls back to plain
 ## StandardMaterial3D so a rig never renders invisible (W6 contract).
+##
+## Primary entry point for RigBuilder (2-line call, see docs/TOON_WIRING.md):
+##   ToonMaterial.apply(mesh, palette, form)
+## `apply` is idempotent: calling it twice on the same mesh never duplicates
+## the outline hull child; it is reused and re-tuned instead.
 
 const SHADER_TOON_PATH := "res://shaders/char/char_toon.gdshader"
 const SHADER_OUTLINE_PATH := "res://shaders/char/char_outline.gdshader"
+const HULL_NODE_NAME := "OutlineHull"
 
 # Threshold defaults for the three-tone ramp; tuned for the fixed light rig.
 const DEFAULT_STEP_LO := 0.34
@@ -87,26 +93,50 @@ static func instance_for(palette: Dictionary, form: Dictionary) -> ShaderMateria
 	return get_template(palette, form).duplicate() as ShaderMaterial
 
 
-## Damage flash, 0 = normal, 1 = full flash_color. Call every frame the
-## flash is active; pass 0.0 to clear.
-static func set_flash(mat: ShaderMaterial, amount: float) -> void:
-	if mat == null:
-		return
-	var m := clampf(amount, 0.0, 1.0)
-	mat.set_shader_parameter("flash_amount", m)
+## Damage flash on a mesh materialised by apply(): drives the body material
+## AND its outline hull so the whole fighter flashes as one piece. Also
+## accepts a bare ShaderMaterial (drives just that material).
+## 0 = normal, 1 = full flash_color. Call every frame the flash is active;
+## pass 0.0 to clear.
+static func set_flash(target: Variant, amount: float) -> void:
+	for mat in _target_materials(target):
+		mat.set_shader_parameter("flash_amount", clampf(amount, 0.0, 1.0))
 
 
-## Form-swap / teleport dissolve, 0 = intact, 1 = fully gone. Drives both the
-## noise-thresholded discard and the edge burn.
-static func set_dissolve(mat: ShaderMaterial, t: float) -> void:
-	if mat == null:
-		return
-	mat.set_shader_parameter("dissolve", clampf(t, 0.0, 1.0))
+## Form-swap / teleport dissolve on a mesh (body + hull together), 0 = intact,
+## 1 = fully gone: noise-thresholded discard plus edge burn on both materials.
+## Also accepts a bare ShaderMaterial.
+static func set_dissolve(target: Variant, t: float) -> void:
+	for mat in _target_materials(target):
+		mat.set_shader_parameter("dissolve", clampf(t, 0.0, 1.0))
 
 
-## Applies the body material to `mesh` and adds an outline hull child.
+## Resolves the materials a flash/dissolve call must drive: the body override
+## and the outline hull of a MeshInstance3D, or a single bare ShaderMaterial.
+static func _target_materials(target: Variant) -> Array[ShaderMaterial]:
+	var mats: Array[ShaderMaterial] = []
+	if target is MeshInstance3D:
+		var mi := target as MeshInstance3D
+		if mi.material_override is ShaderMaterial:
+			mats.append(mi.material_override as ShaderMaterial)
+		var hull := hull_of(mi)
+		if hull != null and hull.material_override is ShaderMaterial:
+			mats.append(hull.material_override as ShaderMaterial)
+	elif target is ShaderMaterial:
+		mats.append(target as ShaderMaterial)
+	return mats
+
+
+## Applies the toon body material to `mesh` and attaches (or reuses) the
+## inverted-hull outline child. IDEMPOTENT: a second call on the same mesh
+## re-tunes the existing "OutlineHull" child instead of stacking a duplicate.
 ## Returns the outline MeshInstance3D, or null if the fallback path was used.
 ## The caller owns geometry/lifetime; only materials are touched here.
+static func apply(mesh: MeshInstance3D, palette: Dictionary, form: Dictionary,
+		outline_width_scale: float = 1.0) -> MeshInstance3D:
+	return attach(mesh, palette, form, outline_width_scale)
+
+
 static func attach(mesh: MeshInstance3D, palette: Dictionary, form: Dictionary,
 		outline_width_scale: float = 1.0) -> MeshInstance3D:
 	if mesh == null:
@@ -121,18 +151,31 @@ static func attach(mesh: MeshInstance3D, palette: Dictionary, form: Dictionary,
 	var outline_shader := _load_shader(SHADER_OUTLINE_PATH)
 	if outline_shader == null:
 		return null # body renders toon; outline is decorative
-	var hull := MeshInstance3D.new()
-	hull.name = "OutlineHull"
-	hull.mesh = mesh.mesh
-	hull.scale = Vector3.ONE
-	hull.transform = Transform3D.IDENTITY
-	var outline := ShaderMaterial.new()
-	outline.shader = outline_shader
-	outline.set_shader_parameter("width_scale", outline_width_scale)
-	_copy_game_uniforms(body, outline)
-	hull.material_override = outline
-	mesh.add_child(hull)
+	# Idempotency: reuse an existing hull child so repeated apply() calls
+	# (form swaps, style re-runs) never stack a second outline pass.
+	var hull := hull_of(mesh)
+	if hull == null:
+		hull = MeshInstance3D.new()
+		hull.name = HULL_NODE_NAME
+		hull.mesh = mesh.mesh
+		hull.scale = Vector3.ONE
+		hull.transform = Transform3D.IDENTITY
+		var outline := ShaderMaterial.new()
+		outline.shader = outline_shader
+		hull.material_override = outline
+		mesh.add_child(hull)
+	var outline_mat := hull.material_override as ShaderMaterial
+	outline_mat.set_shader_parameter("width_scale", outline_width_scale)
+	_copy_game_uniforms(body, outline_mat)
 	return hull
+
+
+## The outline hull child for a mesh previously materialised by apply(),
+## or null if the mesh has none / the hull was freed.
+static func hull_of(mesh: MeshInstance3D) -> MeshInstance3D:
+	if mesh == null:
+		return null
+	return mesh.get_node_or_null(NodePath(HULL_NODE_NAME)) as MeshInstance3D
 
 
 ## Fallback when shaders cannot compile: a readable StandardMaterial3D so the

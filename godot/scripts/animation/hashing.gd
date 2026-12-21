@@ -49,6 +49,17 @@ static func seeded_unit(seed: Variant = "", salt: Variant = 0) -> float:
 	return float(hash32((base ^ extra) & 0xffffffff)) / 4294967296.0
 
 
+## Unit float from an already-computed seed hash and a salt hash. Hot-path
+## variant used by the pose library so a pose pays for one FNV pass, not 84.
+static func seeded_unit_from_base(base: int, salt_hash: int) -> float:
+	return float(hash32((base ^ salt_hash) & 0xffffffff)) / 4294967296.0
+
+
+## Signed jitter from precomputed hashes, same math as jitter().
+static func jitter_from_base(base: int, salt_hash: int, amount: float = 1.0) -> float:
+	return (seeded_unit_from_base(base, salt_hash) * 2.0 - 1.0) * amount
+
+
 ## Signed jitter in degrees (or root units), deterministic for seed + salt.
 static func jitter(seed: String, salt: Variant = 0, amount: float = 1.0) -> float:
 	return (seeded_unit(seed, salt) * 2.0 - 1.0) * amount

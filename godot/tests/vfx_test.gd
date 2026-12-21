@@ -7,15 +7,52 @@ extends SceneTree
 ## dictionaries, and 100 spawn/despawn cycles never churn scene nodes. No
 ## rendering assertions — this suite is about wiring, pooling and leaks.
 
-const ManagerScript := preload("res://scripts/vfx/vfx_manager.gd")
+const MANAGER_PATH := "res://scripts/vfx/vfx_manager.gd"
 const BusScript := preload("res://scripts/core/event_bus.gd")
+const SHADER_PATHS := [
+	"res://shaders/toon_body.gdshader",
+	"res://shaders/toon_outline.gdshader",
+	"res://shaders/aura_flame.gdshader",
+	"res://shaders/projectile.gdshader",
+	"res://shaders/zone.gdshader",
+	"res://shaders/shockwave_ring.gdshader",
+	"res://shaders/smear_arc.gdshader",
+	"res://shaders/afterimage.gdshader",
+	"res://shaders/speedlines_screen.gdshader",
+	"res://shaders/impact_frame.gdshader",
+	"res://shaders/ground_decal.gdshader",
+	"res://shaders/particle_add.gdshader",
+	"res://shaders/particle_ink.gdshader",
+]
 
 var _failures := 0
 var _count := 0
+var _watchdog: Timer = null
 
 
 func _initialize() -> void:
 	print("=== vfx tests ===")
+	# Nodes are not inside the tree during _initialize, so the actual run is
+	# deferred to the first idle frame (bus autoload + manager _ready are live).
+	# Watchdog: a runtime error aborts _run before quit(); the autostart timer
+	# still terminates the headless process.
+	_watchdog = Timer.new()
+	_watchdog.one_shot = true
+	_watchdog.wait_time = 30.0
+	_watchdog.autostart = true
+	_watchdog.timeout.connect(_on_watchdog)
+	root.add_child(_watchdog)
+	call_deferred(&"_run")
+
+
+func _run() -> void:
+	var manager_script: Variant = load(MANAGER_PATH)
+	if manager_script == null or not manager_script.can_instantiate():
+		_check("vfx manager compiles", false)
+		print("RESULT: %d/%d passed" % [_count - _failures, _count])
+		quit(1)
+		return
+
 	var bus = root.get_node_or_null(^"SvcEvents")
 	var temporary_bus := false
 	if bus == null:
@@ -24,12 +61,23 @@ func _initialize() -> void:
 		root.add_child(bus)
 		temporary_bus = true
 
-	var manager = ManagerScript.new()
+	var manager = manager_script.new()
 	manager.name = "VfxTestManager"
 	root.add_child(manager)
 	manager.ensure_setup()
 	_check("manager builds", manager.get_child_count() > 0)
 	_check("screen fx attached", manager.screen_fx != null)
+
+	# Force every shader through the material compiler (headless dummy renderer
+	# still validates render_mode/uniform syntax).
+	var compiled := 0
+	for shader_path: String in SHADER_PATHS:
+		var shader: Variant = load(shader_path)
+		if shader is Shader:
+			var material := ShaderMaterial.new()
+			material.shader = shader
+			compiled += 1
+	_check("all shaders load", compiled == SHADER_PATHS.size())
 
 	var sims := [_make_sim(0.0, 0, "idle", 40.0, false), _make_sim(4.0, 1, "attack", 80.0, true)]
 	var battle := {"projectiles": [], "zones": [], "fighters": sims, "cinematic": null}
@@ -83,6 +131,34 @@ func _initialize() -> void:
 	_check("spark emitters capped", manager.particles.active_slot_count(0) <= 4)
 	manager.set_quality("high")
 	_check("afterimage slots high", int(manager.afterimages.max_slots) == 9)
+
+	# Bone-driven layers: fake Dictionary views with a real Skeleton3D (the shape
+	# FightScene view records use) exercise ribbons and afterimages.
+	var rig_holder := Node3D.new()
+	root.add_child(rig_holder)
+	var factory: Variant = load("res://scripts/render/skeleton_factory.gd")
+	var skeleton: Skeleton3D = null
+	if factory != null and factory.has_method("build_skeleton"):
+		var built: Variant = factory.call("build_skeleton", {})
+		if built is Skeleton3D:
+			skeleton = built
+	if skeleton != null:
+		rig_holder.add_child(skeleton)
+	var fake_views: Array = []
+	for side in 2:
+		if skeleton != null:
+			fake_views.append({"skeleton": skeleton, "node": rig_holder, "palette": {"energy": "#ffd34d"}})
+	manager.attach_fighters(fake_views)
+	var action_sims := [
+		_make_sim(0.0, 0, "attack", 60.0, true),
+		_make_sim(3.0, 1, "dash", 60.0, true),
+	]
+	for i in 24:
+		manager.update(1.0 / 60.0, action_sims, battle)
+	_check("bone trails sampled", int(manager.trails.point_count()) > 0)
+	_check("afterimages spawned", int(manager.afterimages.active_slot_count()) > 0)
+	manager.clear()
+	manager.attach_fighters([])
 
 	var base_children: int = manager.get_child_count()
 	for cycle in 100:
@@ -157,3 +233,8 @@ func _check(name: String, condition: bool) -> void:
 	else:
 		_failures += 1
 		print("FAIL  ", name)
+
+
+func _on_watchdog() -> void:
+	print("FAIL  watchdog timeout (script probably aborted mid-test)")
+	quit(1)

@@ -180,6 +180,12 @@ func apply_layout() -> void:
 			var radius := layout.radius_for(action, viewport_min)
 			btn.configure(action, radius, GLYPHS.get(action, "?"), TouchLayout.HOLD_ACTIONS.has(action), layout.opacity)
 			var center := inner_origin + Vector2(pos.x * inner_size.x, pos.y * inner_size.y)
+			# Clamp so the full circle (plus stroke) stays inside the safe rect:
+			# portrait 'Transform' at x=0.955 would otherwise poke past the
+			# right edge on 390px-wide screens and become half-unusable.
+			center = center.clamp(
+				inner_origin + Vector2(radius, radius),
+				inner_origin + inner_size - Vector2(radius, radius))
 			btn.position = center - Vector2(radius, radius)
 			btn.size = Vector2(radius, radius) * 2.0
 	queue_redraw()
@@ -212,12 +218,18 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed:
-			_touch_started(touch.index, to_local(touch.position))
+			_touch_started(touch.index, _to_local_point(touch.position))
 		else:
 			_touch_ended(touch.index)
 	elif event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
-		_touch_moved(drag.index, to_local(drag.position))
+		_touch_moved(drag.index, _to_local_point(drag.position))
+
+
+## Control has no Node3D-style to_local; canvas-local is the correct mapping.
+func _to_local_point(screen_position: Vector2) -> Vector2:
+	var inverse := get_global_transform_with_canvas().affine_inverse()
+	return inverse * screen_position
 
 
 func _touch_started(index: int, local: Vector2) -> void:

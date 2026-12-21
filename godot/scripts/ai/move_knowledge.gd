@@ -209,13 +209,17 @@ static func is_blocked(hit_level: String, crouching: bool) -> bool:
 # Book construction
 # ---------------------------------------------------------------------------
 
-## Cached fighter analysis. `definition` is one godot/data/fighters/*.json dict.
+## Cached fighter analysis. `definition` is either a raw fighter JSON dict
+## (godot/data/fighters/*.json) or the MoveLoader envelope
+## (`moves`: id → MoveDef, `normal_set`: snake ids). Both are accepted so the AI
+## works before and after W2's normalization.
 static func build(definition: Dictionary) -> Dictionary:
 	var resolved: Dictionary = definition
-	if _list(resolved, ["moves"]).is_empty():
+	var moves_raw: Array = _move_entries(resolved)
+	if moves_raw.is_empty():
 		resolved = fallback_definition()
+		moves_raw = _move_entries(resolved)
 	var def_id := _text(resolved, ["id", "fighter_id"], "generic")
-	var moves_raw: Array = _list(resolved, ["moves"])
 	var key := "%s|%d" % [def_id, moves_raw.size()]
 	if _cache.has(key):
 		return _cache[key]
@@ -223,9 +227,9 @@ static func build(definition: Dictionary) -> Dictionary:
 	var roles := _resolve_roles(resolved)
 	var by_id: Dictionary = {}
 	for raw_v in moves_raw:
-		if not (raw_v is Dictionary):
+		var raw := _move_record(raw_v)
+		if raw.is_empty():
 			continue
-		var raw: Dictionary = raw_v
 		var mid := _text(raw, ["id"], "")
 		if mid == "":
 			continue
@@ -325,7 +329,10 @@ static func build(definition: Dictionary) -> Dictionary:
 		var ability := str(m["ability"])
 		if projectile.is_empty() and is_projectile_ability(ability):
 			projectile = m
-		if rush.is_empty() and (ability == "dragon_rush" or (float(m["lunge_distance"]) >= 4.0 and str(m["kind"]) == "special")):
+		# Rush accepts the legacy handcrafted name, the roster factory kind
+		# ("rush") and any long-lunge special (Dragon Rush-style travel).
+		if rush.is_empty() and (ability == "dragon_rush" or ability == "rush"
+			or (float(m["lunge_distance"]) >= 4.0 and str(m["kind"]) == "special")):
 			rush = m
 		if dive.is_empty() and DIVE_ABILITIES.has(ability):
 			dive = m
@@ -378,6 +385,88 @@ static func build(definition: Dictionary) -> Dictionary:
 
 static func clear_cache() -> void:
 	_cache.clear()
+
+
+## Move entries from either shape: Array (raw schema) or Dictionary id → MoveDef.
+static func _move_entries(definition: Dictionary) -> Array:
+	var raw: Variant = definition.get("moves", null)
+	if raw is Array:
+		var list: Array = raw
+		return list
+	if raw is Dictionary:
+		var map: Dictionary = raw
+		var out: Array = []
+		for move_id in map.keys():
+			out.append(map[move_id])
+		return out
+	return []
+
+
+## Normalize one move entry to the flat record this module parses.
+static func _move_record(entry: Variant) -> Dictionary:
+	if entry is Dictionary:
+		var record: Dictionary = entry
+		return record
+	if entry is Object:
+		var move_obj: Object = entry
+		if move_obj.has_method("get_id"):
+			return _move_from_object(move_obj)
+	return {}
+
+
+## Flatten a W2 `MoveDef` (class_name MoveDef, frame_data.gd) into the JSON field
+## names `_to_facts()` already understands. Read-only: the MoveDef is untouched.
+static func _move_from_object(obj: Object) -> Dictionary:
+	var knockback := Vector2.ZERO
+	var offset := Vector3.ZERO
+	var kb_value: Variant = obj.call("get_knockback")
+	if kb_value is Vector2:
+		knockback = kb_value
+	var offset_value: Variant = obj.call("get_hit_offset")
+	if offset_value is Vector3:
+		offset = offset_value
+	var chains: Array = []
+	var chain_value: Variant = obj.call("get_chains")
+	if chain_value is Array:
+		var raw_chains: Array = chain_value
+		for chain_v in raw_chains:
+			if chain_v is Dictionary:
+				var chain: Dictionary = chain_v
+				chains.append({
+					"target": str(chain.get("target", "")),
+					"requiresForward": bool(chain.get("requires_forward", false)),
+					"requiresDown": bool(chain.get("requires_down", false)),
+				})
+	return {
+		"id": str(obj.call("get_id")),
+		"name": str(obj.call("get_move_name")),
+		"kind": str(obj.call("get_kind_name")),
+		"startup": int(obj.call("get_startup")),
+		"active": int(obj.call("get_active")),
+		"recovery": int(obj.call("get_recovery")),
+		"duration": int(obj.call("get_duration")),
+		"damage": int(obj.call("get_damage")),
+		"reach": float(obj.call("get_reach")),
+		"hitLevel": str(obj.call("get_hit_level")),
+		"hitOffsetX": offset.x,
+		"hitOffsetY": offset.y,
+		"hitOffsetZ": offset.z,
+		"hitRadius": float(obj.call("get_hit_radius")),
+		"hitstun": int(obj.call("get_hitstun")),
+		"blockstun": int(obj.call("get_blockstun")),
+		"hitstop": int(obj.call("get_hitstop")),
+		"guardDamage": int(obj.call("get_guard_damage")),
+		"knockback": {"x": knockback.x, "y": knockback.y, "z": 0.0},
+		"launch": bool(obj.call("is_launch")),
+		"knockdown": bool(obj.call("is_knockdown")),
+		"chains": chains,
+		"energyCost": int(obj.call("get_energy_cost")),
+		"cooldownTicks": int(obj.call("get_cooldown_ticks")),
+		"airOk": bool(obj.call("is_air_ok")),
+		"groundOk": bool(obj.call("is_ground_ok")),
+		"ability": obj.call("get_ability"),
+		"motion": str(obj.call("get_motion")),
+	}
 
 
 static func _first_facts(by_id: Dictionary) -> Dictionary:
@@ -638,6 +727,11 @@ static func _to_facts(raw: Dictionary, role: Dictionary, _definition: Dictionary
 		counter_window = [maxi(1, startup - 2), startup + active + 2]
 	var invuln: Array = _list(raw, ["invuln"])
 	var chain_window: Array = _list(raw, ["chainWindow", "chain_window"])
+	if chain_window.is_empty() and not chain.is_empty():
+		# The schema does not author a chain window; FighterSim derives the same
+		# fallback ([startup - 1, duration]) so the CPU's chain press lands inside
+		# the window the simulation actually accepts.
+		chain_window = [maxi(1, first_start - 1), duration]
 	var lunge_distance := 0.0
 	if not lunge.is_empty():
 		lunge_distance = _num(lunge, ["speed"], 0.0) * float(_int(lunge, ["ticks"], 0)) / 60.0
@@ -702,7 +796,7 @@ static func _lunge_travel_at(lunge: Dictionary, tick: int) -> float:
 static func _mk_move(
 	id: String, name: String, kind: String, startup: int, active: int,
 	recovery: int, damage: int, hit_level: String, off_x: float, off_y: float,
-	radius: float, guard: int, ability: Variant, air_ok: bool,
+	radius: float, guard: int, ability: Variant = null, air_ok: bool = false,
 ) -> Dictionary:
 	return {
 		"id": id, "name": name, "kind": kind, "startup": startup,

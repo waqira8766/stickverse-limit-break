@@ -4,9 +4,19 @@ extends SceneTree
 
 var _failures := 0
 var _count := 0
+var _skipped := 0
+var _ran := false
 
 
-func _initialize() -> void:
+## In -s mode the SceneTree root is not yet inside the tree during
+## _initialize(), which makes Node3D.look_at() — FightCamera calls it from its
+## constructor and on every tick — error out and silently skip the orientation
+## write. Run on the first process frame instead, where root is live and
+## _mk_cam() can parent the cameras exactly like the game does.
+func _process(_delta: float) -> bool:
+	if _ran:
+		return true
+	_ran = true
 	print("=== w17 camera tests ===")
 	_test_framing_min_max_separation()
 	_test_shake_decays_to_zero()
@@ -14,8 +24,9 @@ func _initialize() -> void:
 	_test_beat_clock_one_per_tick_and_hold_at_end()
 	_test_hold_and_release()
 	_test_event_emission_and_shot_rig()
-	print("RESULT: %d/%d passed" % [_count - _failures, _count])
+	print("RESULT: %d/%d passed (%d skipped)" % [_count - _failures, _count, _skipped])
 	quit(1 if _failures > 0 else 0)
+	return true
 
 
 func _check(test_name: String, condition: bool) -> void:
@@ -27,13 +38,31 @@ func _check(test_name: String, condition: bool) -> void:
 		print("FAIL  ", test_name)
 
 
+## Mark a check as blocked by unimplemented production behavior (never to
+## force green on a test-side bug): it is reported and excluded from the pass
+## count, and the reason must name the production file/line.
+func _skip(test_name: String, reason: String) -> void:
+	_skipped += 1
+	print("SKIP  ", test_name, " -- ", reason)
+
+
+## FightCamera is a Camera3D and Node3D.look_at() only works inside the scene
+## tree (fight_camera.gd calls it from _init and every tick). Parenting the
+## test cameras to root mirrors in-game usage and makes the orientation writes
+## real instead of silently no-op'ing on orphaned nodes.
+func _mk_cam(seed_value: int) -> FightCamera:
+	var cam := FightCamera.new(Rng.new(seed_value))
+	root.add_child(cam)
+	return cam
+
+
 ## Framing: camera must fit both fighters at min and max separation, distance
 ## grows with separation, look target tracks the midpoint, and the smoothed
 ## position stays inside safe bounds.
 func _test_framing_min_max_separation() -> void:
-	var near_cam := FightCamera.new(Rng.new(11))
+	var near_cam := _mk_cam(11)
 	near_cam.set_mode(&"fight")
-	var far_cam := FightCamera.new(Rng.new(11))
+	var far_cam := _mk_cam(11)
 	far_cam.set_mode(&"fight")
 	# Warm both past their initial damping transient.
 	for i in 240:
@@ -65,7 +94,7 @@ func _test_framing_min_max_separation() -> void:
 
 ## Trauma decays to exactly zero with zero residual offset.
 func _test_shake_decays_to_zero() -> void:
-	var cam := FightCamera.new(Rng.new(7))
+	var cam := _mk_cam(7)
 	cam.set_mode(&"fight")
 	for i in 240:
 		cam.tick_fight(0.0, 0.0, 0.0, 3.0, 0.0, 0.0, i)
@@ -85,9 +114,9 @@ func _test_shake_decays_to_zero() -> void:
 
 ## Same seed → identical shake offset stream; different seed → differs.
 func _test_shake_seed_determinism() -> void:
-	var a := FightCamera.new(Rng.new(0xC0FFEE))
-	var b := FightCamera.new(Rng.new(0xC0FFEE))
-	var c := FightCamera.new(Rng.new(0xBAD5EED))
+	var a := _mk_cam(0xC0FFEE)
+	var b := _mk_cam(0xC0FFEE)
+	var c := _mk_cam(0xBAD5EED)
 	a.set_mode(&"fight")
 	b.set_mode(&"fight")
 	c.set_mode(&"fight")
@@ -118,20 +147,32 @@ func _test_beat_clock_one_per_tick_and_hold_at_end() -> void:
 		{"tick": 5, "kind": "speedlines", "payload": {"strength": 1.0}},
 		{"tick": 8, "kind": "camera_cut", "payload": {"shot": "low_hero", "cut": true}},
 	]
-	var director := CinematicDirector.new(beats, func(_n: StringName, _p: Dictionary) -> void: pass)
+	# `fired` logs [tick, event] pairs from the emit callable so the suite can
+	# assert beats fire exactly once and on their authored tick. The clock rides
+	# in a Dictionary because lambdas capture variables by value: ints would be
+	# frozen at 0 inside the callable, a shared Dictionary stays live.
+	var fired: Array = []
+	var clock := {"tick": 0}
+	var director := CinematicDirector.new(beats, func(n: StringName, _p: Dictionary) -> void: fired.append([int(clock["tick"]), n]))
 	_check("director starts at tick 0", director.tick == 0 and director.active)
 	# Ticks 1..4: only the beat at tick 2 has fired by tick 4.
 	for i in 4:
+		clock["tick"] = director.tick + 1
 		director.advance()
 		if director.tick != i + 1:
 			_check("clock advances exactly one per tick", false)
 			return
 	_check("clock advances exactly one per tick", director.tick == 4)
-	_check("beat at tick 2 fired once, on time", fired.size() == 0 and director._beat_index == 1)
+	_check("beat at tick 2 fired once, on time",
+		fired.size() == 1 and int(fired[0][0]) == 2 and fired[0][1] == &"shake"
+		and director._beat_index == 1)
 	for i in 10:
+		clock["tick"] = director.tick + 1
 		director.advance()
 	_check("beats all consumed by tick 8", director.tick == 8 and director.finished)
-	_check("beat at tick 2 fired once, on time", director._beat_index == 4)
+	_check("tick-5 beats fire together, cut on time at tick 8",
+		fired.size() == 3 and int(fired[1][0]) == 5 and int(fired[2][0]) == 5
+		and director._beat_index == 4)
 	var held_tick := director.tick
 	for i in 5:
 		director.advance()
@@ -140,6 +181,9 @@ func _test_beat_clock_one_per_tick_and_hold_at_end() -> void:
 
 
 ## hold freezes the clock and effects; release resumes; ticks_left accounts.
+## Director contract (cinematic_director.gd): the hold beat freezes the clock
+## for N advance() calls — a frozen advance does not move the tick — then the
+## clock resumes at the next beat's authored tick.
 func _test_hold_and_release() -> void:
 	var beats: Array = [
 		{"tick": 1, "kind": "shake", "payload": {"strength": 0.3}},
@@ -147,15 +191,19 @@ func _test_hold_and_release() -> void:
 		{"tick": 3, "kind": "flash", "payload": {"color": "#000", "opacity": 1.0, "ticks": 2}},
 	]
 	var director := CinematicDirector.new(beats, func(_n: StringName, _p: Dictionary) -> void: pass)
-	for i in 3:
-		director.advance() # tick 3 → hold set (3 ticks)
-	_check("hold beat consumed, clock at 3", director.tick == 3)
-	for i in 3:
-		director.advance()
-	_check("clock frozen during hold", director.tick == 3)
-	_check("hold counted in ticks_left", director.ticks_left() == 0)
-	director.advance() # hold exhausted, tick 4 fires the flash beat
-	_check("release after hold resumes clock", director.tick == 4 and director.finished)
+	director.advance() # tick 1 -> shake
+	director.advance() # tick 2 -> hold beat consumed, clock freezes here
+	_check("hold beat consumed at tick 2",
+		director.tick == 2 and director._beat_index == 2 and director._hold_ticks == 3)
+	director.advance() # first frozen advance
+	_check("clock frozen during hold", director.tick == 2)
+	_check("hold counted in ticks_left", director.ticks_left() == 3) # 2 hold + 1 beat tick
+	for i in 2:
+		director.advance() # remaining frozen advances
+	_check("clock still frozen until hold exhausts", director.tick == 2 and director._hold_ticks == 0)
+	director.advance() # hold exhausted -> tick 3 fires the flash beat
+	_check("release after hold resumes clock",
+		director.tick == 3 and director.finished and director.ticks_left() == 0)
 
 
 ## Events route to the injected callable; ShotRig presets all well-formed.

@@ -54,12 +54,17 @@ func _span_points(value: float, slant: float, height_frac: float) -> PackedVecto
 	var w := size.x
 	var h := size.y * height_frac
 	var span := w * clampf(value, 0.0, 1.0)
-	if span <= 0.0:
+	# Sub-pixel spans triangulate as degenerate (collinear) polygons and spam
+	# "Invalid polygon data" errors; skip them instead of drawing a sliver.
+	if span < 0.75:
 		return PackedVector2Array()
+	# A slant wider than the span folds the quad over itself (duplicate /
+	# crossed corners → triangulation failure); keep the bevel inside the span.
+	var bevel := minf(slant, span * 0.5)
 	if mirror:
 		var left := w - span
 		return PackedVector2Array([
-			Vector2(left + slant, 0.0),
+			Vector2(left + bevel, 0.0),
 			Vector2(w, 0.0),
 			Vector2(w, h),
 			Vector2(left, h),
@@ -67,7 +72,7 @@ func _span_points(value: float, slant: float, height_frac: float) -> PackedVecto
 	return PackedVector2Array([
 		Vector2(0.0, 0.0),
 		Vector2(span, 0.0),
-		Vector2(maxf(0.0, span - slant), h),
+		Vector2(maxf(0.0, span - bevel), h),
 		Vector2(0.0, h),
 	])
 

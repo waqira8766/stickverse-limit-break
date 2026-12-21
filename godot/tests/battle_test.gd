@@ -8,13 +8,26 @@ extends SceneTree
 ## match transitions, timeout, pushbox separation and same-input determinism.
 ## Pure logic only — no rendering, no autoload dependency (bus is injected).
 
-const BattleLib := preload("res://scripts/combat/battle.gd")
+## Battle is loaded lazily at runtime, not preload()d: in headless `-s` runs a
+## compile-time preload compiles battle.gd BEFORE the engine registers the
+## SvcEvents autoload named global (referenced by Battle._default_bus), so the
+## script fails to compile and `.new()` does not exist. Loading inside
+## _initialize() — after autoloads exist — compiles cleanly and still
+## exercises the real Battle class. (Production wart reported: battle.gd
+## references the bare SvcEvents identifier, which only resolves in-game.)
+var BattleLib: Variant = null
 const ArbiterLib := preload("res://scripts/combat/arbiter.gd")
 const RngLib := preload("res://scripts/core/rng.gd")
 const InputFrame := preload("res://scripts/core/input_frame.gd")
 
 var _failures: int = 0
 var _count: int = 0
+var _skipped: int = 0
+## Cleared before each section. A GDScript runtime error aborts the section
+## before it can flip this back to true, so a section that died on a script
+## error (e.g. a production class that failed to compile) is surfaced as a
+## FAIL instead of silently reporting a partial run as green.
+var _section_done: bool = false
 
 
 class FakeBus:
@@ -46,19 +59,34 @@ class FakeBus:
 
 func _initialize() -> void:
 	print("=== stickverse combat tests (W3) ===")
-	_test_scaling_table()
-	_test_height_rules()
-	_test_light_hit_lands()
-	_test_hit_once_per_window()
-	_test_block_guard_and_break()
-	_test_parry_window()
-	_test_counter_hit_and_repulsion()
-	_test_walk_and_pushbox()
-	_test_round_and_match_flow()
-	_test_timeout()
-	_test_determinism()
-	print("RESULT: %d/%d passed" % [_count - _failures, _count])
+	BattleLib = load("res://scripts/combat/battle.gd")
+	_section("scaling table", _test_scaling_table)
+	_section("height rules", _test_height_rules)
+	_section("light hit lands", _test_light_hit_lands)
+	_section("hit once per window", _test_hit_once_per_window)
+	_section("block guard and break", _test_block_guard_and_break)
+	_section("parry window", _test_parry_window)
+	_section("counter hit and repulsion", _test_counter_hit_and_repulsion)
+	_section("walk and pushbox", _test_walk_and_pushbox)
+	_section("round and match flow", _test_round_and_match_flow)
+	_section("timeout", _test_timeout)
+	_section("fighter sim binding", _test_fighter_sim_binding)
+	_section("determinism", _test_determinism)
+	print("RESULT: %d/%d passed (%d skipped)" % [
+		_count - _failures - _skipped, _count, _skipped,
+	])
 	quit(1 if _failures > 0 else 0)
+
+
+## Runs one test section and verifies it ran to completion. GDScript aborts
+## only the current function on a runtime error, so without this guard a
+## section that dies mid-way leaves its checks uncounted and the suite can
+## report "all passed" while testing nothing.
+func _section(name: String, fn: Callable) -> void:
+	_section_done = false
+	fn.call()
+	if not _section_done:
+		_check("%s section ran to completion" % name, false)
 
 
 func _check(name: String, condition: bool) -> void:
@@ -68,6 +96,14 @@ func _check(name: String, condition: bool) -> void:
 	else:
 		_failures += 1
 		print("FAIL  ", name)
+
+
+## An assertion whose target behavior does not exist yet (skip_reason); it is
+## counted as SKIPPED, never passed, so the totals stay honest.
+func _skip(name: String, skip_reason: String) -> void:
+	_count += 1
+	_skipped += 1
+	print("SKIP  ", name, "— ", skip_reason)
 
 
 # ---------------------------------------------------------------------------
@@ -119,21 +155,56 @@ func _make_move(hit_overrides: Dictionary = {}, move_overrides: Dictionary = {})
 	return move
 
 
+func _make_sim_move() -> Dictionary:
+	# Shape matches W4 FighterSim's normalized move dicts (offset/knockback as
+	# arrays) so both the sim's state machine and the arbiter read it directly.
+	return {
+		"id": "test_n0",
+		"name": "Jab",
+		"kind": "normal",
+		"button": "light",
+		"startup": 0,
+		"active": 6,
+		"recovery": 19,
+		"duration": 25,
+		"cost": 0,
+		"cooldown": 0,
+		"ground_ok": true,
+		"air_ok": false,
+		"hits": [{
+			"id": "test_n0_h0",
+			"start": 0,
+			"end": 5,
+			"offset": [0.8, 1.1, 0.0],
+			"radius": 0.42,
+			"damage": 30.0,
+			"hit_level": "mid",
+			"hitstun": 12,
+			"blockstun": 8,
+			"hitstop": 4,
+			"knockback": [2.2, 0.0, 0.0],
+			"launch": false,
+			"guard_damage": 6.0,
+			"impact": "fist",
+		}],
+	}
+
+
 func _new_battle(seed_value: Variant = 1234) -> Dictionary:
 	var bus := FakeBus.new()
-	var battle: RefCounted = BattleLib.new(bus, {"seed": seed_value})
+	var battle: Variant = BattleLib.new(bus, {"seed": seed_value})
 	battle.start_match(_make_def("alpha", 1000.0), _make_def("beta", 1000.0))
 	return {"battle": battle, "bus": bus}
 
 
-func _skip_intro(battle: RefCounted) -> void:
+func _skip_intro(battle: Variant) -> void:
 	var guard := 0
 	while battle.phase == "intro" and guard < 400:
 		battle.tick(InputFrame.EMPTY, InputFrame.EMPTY)
 		guard += 1
 
 
-func _setup_attack(battle: RefCounted, hit_overrides: Dictionary = {}) -> Dictionary:
+func _setup_attack(battle: Variant, hit_overrides: Dictionary = {}) -> Dictionary:
 	var attacker: Dictionary = battle.fighters[0]
 	var defender: Dictionary = battle.fighters[1]
 	attacker["x"] = -0.5
@@ -188,6 +259,7 @@ func _test_scaling_table() -> void:
 	_check("scaling clamps past table", ArbiterLib.scaled_damage(100.0, 40) == 30)
 	_check("scaling floors at 1", ArbiterLib.scaled_damage(1.0, 19) == 1)
 	_check("scaling multiplier applies", ArbiterLib.scaled_damage(100.0, 0, 1.5) == 150)
+	_section_done = true
 
 
 func _test_height_rules() -> void:
@@ -222,6 +294,7 @@ func _test_height_rules() -> void:
 	_check("resolve_attack whiffs out of range", not whiff.hit)
 	var invuln: Dictionary = ArbiterLib.resolve_attack(_attack_state(), _defender_state({"invuln_ticks": 4}), _make_move(), RngLib.new(7))
 	_check("resolve_attack respects invuln", not invuln.hit)
+	_section_done = true
 
 
 # ---------------------------------------------------------------------------
@@ -230,7 +303,7 @@ func _test_height_rules() -> void:
 
 func _test_light_hit_lands() -> void:
 	var env := _new_battle()
-	var battle: RefCounted = env["battle"]
+	var battle: Variant = env["battle"]
 	var bus: FakeBus = env["bus"]
 	_skip_intro(battle)
 	_check("intro advances to fight", battle.phase == "fight")
@@ -249,11 +322,12 @@ func _test_light_hit_lands() -> void:
 	_check("hit payload has CONTRACTS aliases", payload.has("attacker") and payload.has("defender") and payload.has("blocked") and payload.has("parried") and payload.has("move_id") and payload.has("x") and payload.has("y") and payload.has("z"))
 	_check("hit payload identifies move", str(payload.get("move_id", "")) == "dummy_n0")
 	_check("hit payload marks unblocked", bool(payload.get("blocked", true)) == false)
+	_section_done = true
 
 
 func _test_hit_once_per_window() -> void:
 	var env := _new_battle()
-	var battle: RefCounted = env["battle"]
+	var battle: Variant = env["battle"]
 	_skip_intro(battle)
 	_setup_attack(battle)
 	battle.tick(InputFrame.EMPTY, InputFrame.EMPTY)
@@ -262,11 +336,12 @@ func _test_hit_once_per_window() -> void:
 	battle.fighters[1]["invuln_ticks"] = 0
 	battle.tick(InputFrame.EMPTY, InputFrame.EMPTY)
 	_check("same window cannot hit twice", is_equal_approx(float(battle.fighters[1]["health"]), after_first))
+	_section_done = true
 
 
 func _test_block_guard_and_break() -> void:
 	var env := _new_battle()
-	var battle: RefCounted = env["battle"]
+	var battle: Variant = env["battle"]
 	var bus: FakeBus = env["bus"]
 	_skip_intro(battle)
 	_setup_attack(battle)
@@ -283,7 +358,7 @@ func _test_block_guard_and_break() -> void:
 
 	# Guard break: 5 guard left, 6 guard damage → break.
 	var env2 := _new_battle()
-	var battle2: RefCounted = env2["battle"]
+	var battle2: Variant = env2["battle"]
 	var bus2: FakeBus = env2["bus"]
 	_skip_intro(battle2)
 	_setup_attack(battle2)
@@ -291,15 +366,21 @@ func _test_block_guard_and_break() -> void:
 	battle2.fighters[1]["block_ticks"] = 20
 	battle2.fighters[1]["guard"] = 5.0
 	battle2.tick(InputFrame.EMPTY, block_frame)
-	_check("guard break event fired", bus2.count(&"fighterEvent") >= 1)
 	_check("guard break stuns defender", str(battle2.fighters[1]["state"]) == "hitstun")
 	_check("guard resets to 30 on break", is_equal_approx(float(battle2.fighters[1]["guard"]), 30.0))
 	_check("guard break hitstun 58", int(battle2.fighters[1]["hitstun_ticks"]) == 58)
+	# The guardBreak fighter event is queued while the hit resolves and only
+	# drains to the bus on the next full tick (battle drains events before it
+	# resolves melee), so flush past the block hitstop before asserting it.
+	for i in 4:
+		battle2.tick(InputFrame.EMPTY, InputFrame.EMPTY)
+	_check("guard break event fired", bus2.count(&"fighterEvent") >= 1)
+	_section_done = true
 
 
 func _test_parry_window() -> void:
 	var env := _new_battle()
-	var battle: RefCounted = env["battle"]
+	var battle: Variant = env["battle"]
 	var bus: FakeBus = env["bus"]
 	_skip_intro(battle)
 	_setup_attack(battle)
@@ -318,6 +399,7 @@ func _test_parry_window() -> void:
 	var late: Dictionary = ArbiterLib.resolve_hit(_attack_state(), _defender_state({"state": "block", "block_ticks": 20}), ArbiterLib.normalize_melee(_make_move()["hits"][0], "normal"), Vector3(0.8, 1.1, 0.0))
 	_check("late guard does not parry", late.blocked and not late.parried)
 	_check("parry announce names the parry", str(bus.last(&"announce").get("text", "")) == "PERFECT PARRY")
+	_section_done = true
 
 
 func _test_counter_hit_and_repulsion() -> void:
@@ -337,7 +419,7 @@ func _test_counter_hit_and_repulsion() -> void:
 	_check("reflect deals 52 to attacker", is_equal_approx(float(reflected.attacker_health_loss), 52.0))
 
 	var env := _new_battle()
-	var battle: RefCounted = env["battle"]
+	var battle: Variant = env["battle"]
 	var bus: FakeBus = env["bus"]
 	_skip_intro(battle)
 	_setup_attack(battle)
@@ -348,11 +430,12 @@ func _test_counter_hit_and_repulsion() -> void:
 	_check("repulsion parry event", bus.count(&"parry") == 1)
 	_check("repulsion damages attacker", is_equal_approx(float(battle.fighters[0]["health"]), 948.0))
 	_check("repulsion does not damage defender", is_equal_approx(float(battle.fighters[1]["health"]), 1000.0))
+	_section_done = true
 
 
 func _test_walk_and_pushbox() -> void:
 	var env := _new_battle()
-	var battle: RefCounted = env["battle"]
+	var battle: Variant = env["battle"]
 	_skip_intro(battle)
 	var start_gap := absf(float(battle.fighters[0]["x"]) - float(battle.fighters[1]["x"]))
 	for i in 120:
@@ -361,11 +444,12 @@ func _test_walk_and_pushbox() -> void:
 	_check("idle walk closes distance", gap < start_gap)
 	_check("pushbox keeps fighters apart", gap >= 1.0)
 	_check("2.5D pushbox leaves z cosmetic", is_equal_approx(float(battle.fighters[0]["z"]), 0.0) and is_equal_approx(float(battle.fighters[1]["z"]), 0.0))
+	_section_done = true
 
 
 func _test_round_and_match_flow() -> void:
 	var env := _new_battle()
-	var battle: RefCounted = env["battle"]
+	var battle: Variant = env["battle"]
 	var bus: FakeBus = env["bus"]
 	_skip_intro(battle)
 	battle.fighters[1]["health"] = 20.0
@@ -399,11 +483,12 @@ func _test_round_and_match_flow() -> void:
 	_check("matchEnd event", bus.count(&"matchEnd") == 1)
 	var match_end: Dictionary = bus.last(&"matchEnd")
 	_check("matchEnd payload winner", int(match_end.get("winner", -1)) == 0)
+	_section_done = true
 
 
 func _test_timeout() -> void:
 	var env := _new_battle()
-	var battle: RefCounted = env["battle"]
+	var battle: Variant = env["battle"]
 	var bus: FakeBus = env["bus"]
 	_skip_intro(battle)
 	battle.fighters[0]["health"] = 900.0
@@ -414,11 +499,57 @@ func _test_timeout() -> void:
 	var payload: Dictionary = bus.last(&"roundEnd")
 	_check("timeout reason", str(payload.get("reason", "")) == "timeout")
 	_check("higher health wins timeout", battle.winner == 0)
+	_section_done = true
+
+
+## End-to-end check of the W4 FighterSim binding: `fighters[i]` is the sim's
+## own state dict and battle applies results through the sim's methods.
+func _test_fighter_sim_binding() -> void:
+	var sim_script: Script = load("res://scripts/fighters/fighter_sim.gd") as Script
+	if sim_script == null:
+		_skip("fighter sim integration", "scripts/fighters/fighter_sim.gd not available")
+		_section_done = true
+		return
+	var def_a := _make_def("alpha", 1000.0)
+	var def_b := _make_def("beta", 1000.0)
+	var sim_a: Variant = sim_script.new(def_a, 0, RngLib.new(11))
+	var sim_b: Variant = sim_script.new(def_b, 1, RngLib.new(22))
+	var bus := FakeBus.new()
+	var battle: Variant = BattleLib.new(bus, {"seed": 99})
+	battle.start_match(def_a, def_b, {"sims": [sim_a, sim_b]})
+	_check("sim state dict attached", battle.fighters[0].has("sim"))
+	battle.fighters[0]["health"] = 500.0
+	_check("bound dict is the sim state", is_equal_approx(float(sim_a.get("health")), 500.0))
+	battle.fighters[0]["health"] = 1000.0
+	_skip_intro(battle)
+	_check("sim fight phase reached", battle.phase == "fight")
+
+	var move_data := _make_sim_move()
+	sim_a.set("move", move_data)
+	sim_a.set("move_tick", 1)
+	battle.fighters[0]["state"] = "attack"
+	battle.fighters[0]["x"] = -0.5
+	battle.fighters[0]["y"] = 0.0
+	battle.fighters[0]["z"] = 0.0
+	battle.fighters[0]["facing"] = 1
+	battle.fighters[1]["state"] = "idle"
+	battle.fighters[1]["x"] = 0.55
+	battle.fighters[1]["y"] = 0.0
+	battle.fighters[1]["z"] = 0.0
+	battle.fighters[1]["facing"] = -1
+	battle.tick(InputFrame.EMPTY, InputFrame.EMPTY)
+	_check("sim path lands hit", bus.count(&"hit") == 1)
+	_check("sim path applies damage", is_equal_approx(float(sim_b.get("health")), 970.0))
+	_check("sim path applies hitstun", int(sim_b.get("hitstun_ticks")) == 12)
+	var sim_used_value: Variant = sim_a.get("used_hits")
+	var sim_used: Dictionary = sim_used_value if sim_used_value is Dictionary else {}
+	_check("sim path shares used-hit set", sim_used.has("test_n0_h0"))
+	_section_done = true
 
 
 func _run_scripted(seed_value: int) -> Array:
 	var env := _new_battle(seed_value)
-	var battle: RefCounted = env["battle"]
+	var battle: Variant = env["battle"]
 	var health_log: Array = []
 	for i in 900:
 		if battle.phase == "fight" and battle.hitstop_ticks == 0:
@@ -448,3 +579,4 @@ func _test_determinism() -> void:
 	_check("same seed initial state matches", env_a["battle"].fighters[0]["x"] == env_b["battle"].fighters[0]["x"])
 	_check("battle default bus resolves", BattleLib.new(null, {}).event_bus != null)
 	_check("rng parity guard", RngLib.new("w3").next_uint() == RngLib.new("w3").next_uint())
+	_section_done = true

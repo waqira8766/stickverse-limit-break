@@ -4,9 +4,11 @@ extends SceneTree
 ##
 ## Same shape as scripts/core/core_test.gd so the suites fold into the wave
 ## runner unchanged. Pure logic: two synthetic battles step a deterministic
-## counter function; the replay is recorded, saved, loaded back and verified,
-## then one input frame is corrupted on disk and verify must flag the first
-## checkpoint after the corruption.
+## counter function; the replay is recorded, saved, loaded back FROM DISK and
+## verified, then one input frame is corrupted on disk and verify must flag
+## the first checkpoint after the corruption. Checkpoint hashes are 63-bit
+## values far above 2^53, so a clean disk verify passing proves the schema-2
+## decimal-string wide-int encoding round-trips exactly.
 
 const ReplayGd := preload("res://scripts/core/replay.gd")
 const StateHashGd := preload("res://scripts/core/state_hash.gd")
@@ -131,10 +133,12 @@ func _test_record_save_load_verify() -> void:
 
 	# Recording battle: step the real counter sim, checkpoint every INTERVAL.
 	var rec := CounterBattle.new()
+	var recorded_hashes: Array = []
 	for t in TICKS:
 		var state: Dictionary = rec.step(p1_frames[t], p2_frames[t])
 		if (t + 1) % INTERVAL == 0:
 			replay.checkpoint(t + 1, state)
+			recorded_hashes.append(StateHashGd.hash_battle(state))
 	_check("recorded duration matches frames", replay.duration_ticks() == TICKS)
 	_check("recorded a checkpoint per interval", replay.checkpoint_count() == TICKS / INTERVAL)
 
@@ -147,7 +151,12 @@ func _test_record_save_load_verify() -> void:
 	if loaded == null:
 		return
 	_check("metadata round-trips", loaded.battle_seed() == SEED and loaded.duration_ticks() == TICKS and loaded.fighter_p1() == "goku" and loaded.fighter_p2() == "vegeta" and loaded.stage() == "celestial_torii" and loaded.created_at() == CREATED_AT and loaded.checkpoint_interval() == INTERVAL)
-	_check("checkpoints round-trip", loaded.checkpoint_count() == TICKS / INTERVAL)
+	# Exact int64 equality per checkpoint — impossible with the old float form.
+	var cps_exact := loaded.checkpoint_count() == recorded_hashes.size()
+	for i in loaded.checkpoint_count():
+		var cp := loaded.checkpoint_at(i)
+		cps_exact = cps_exact and int(cp[0]) == (i + 1) * INTERVAL and int(cp[1]) == int(recorded_hashes[i])
+	_check("checkpoints round-trip exactly (int64 via decimal string)", cps_exact)
 
 	var verify_sim := CounterBattle.new()
 	var result: Dictionary = loaded.verify(verify_sim.step_fn())
@@ -174,6 +183,8 @@ func _test_record_save_load_verify() -> void:
 
 ## Copy the saved replay, flip one held bit at tick 45 — between the
 ## checkpoints at 30 and 60 — and verify must flag the tick-60 checkpoint.
+## The copy goes through JSON.stringify again, so the schema-2 decimal-string
+## hashes survive untouched and only the input bit differs.
 func _test_corrupt_frame_divergence() -> void:
 	var src := FileAccess.open("user://replays/" + CLEAN_NAME + ".json", FileAccess.READ)
 	if src == null:

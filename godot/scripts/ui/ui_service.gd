@@ -123,6 +123,9 @@ func pop() -> void:
 	screen.queue_free()
 	if _stack.is_empty():
 		screen_changed.emit("")
+		# Settings can be opened from the pause overlay; focus returns there.
+		if _pause != null and _pause.visible and _pause.has_method("focus_default"):
+			_pause.call("focus_default")
 		return
 	var top: Control = _stack.back()
 	top.visible = true
@@ -178,6 +181,13 @@ func _boot_title() -> void:
 func start_match(config: Dictionary = {}) -> void:
 	for key in config.keys():
 		match_config[key] = config[key]
+	# Mode aliases: the menu screens say "versus", the TS port and the sim
+	# contract say "local". Normalise here so consumers only see one name.
+	var mode := str(match_config.get("mode", "cpu"))
+	if mode == "versus" or mode == "2p" or mode == "2-player":
+		match_config["mode"] = "local"
+	if str(match_config.get("difficulty", "")) == "":
+		match_config["difficulty"] = "standard"
 	hide_pause()
 	clear_screens()
 	match_requested.emit(match_config.duplicate(true))
@@ -345,6 +355,9 @@ func _build_toast() -> void:
 	var root := Control.new()
 	root.name = "ToastLayer"
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Screens and the pause overlay are added later, so the toast layer relies
+	# on z_index rather than child order to stay on top.
+	root.z_index = 200
 	UiKit.full_rect(root)
 	add_child(root)
 	_toast_box = UiKit.panel(12, UiKit.GOLD, Color(UiKit.INK, 0.94))

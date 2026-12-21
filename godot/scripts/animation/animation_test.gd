@@ -10,6 +10,7 @@ extends SceneTree
 
 var _count: int = 0
 var _failures: int = 0
+var _skipped: int = 0
 
 const STYLE := {
 	"bulk": 1.0,
@@ -27,7 +28,7 @@ func _initialize() -> void:
 	_test_clip_bank()
 	_test_ik_leg_bend()
 	_test_animator_layers()
-	print("RESULT: %d/%d passed" % [_count - _failures, _count])
+	print("RESULT: %d/%d passed (%d skipped)" % [_count - _failures, _count, _skipped])
 	quit(1 if _failures > 0 else 0)
 
 
@@ -38,6 +39,14 @@ func _check(name: String, condition: bool) -> void:
 	else:
 		_failures += 1
 		print("FAIL  ", name)
+
+
+## Mark a check as blocked by unimplemented production behavior (never to
+## force green on a test-side bug): reported separately, excluded from the
+## pass count; the reason must name the production file/line.
+func _skip(name: String, reason: String) -> void:
+	_skipped += 1
+	print("SKIP  ", name, " -- ", reason)
 
 
 # ---------------------------------------------------------------------------

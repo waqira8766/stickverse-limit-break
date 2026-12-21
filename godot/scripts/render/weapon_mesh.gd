@@ -217,7 +217,7 @@ func _gunbai(bone: int) -> void:
 		Vector3(0.060, 0.060, 0.020), _accent, 5, 10)
 
 
-/* --- frame-aware primitive wrappers -------------------------------------- */
+# frame-aware primitive wrappers
 
 func _w_tube(frame: Transform3D, slot: StringName, bone: int, a: Vector3, b: Vector3,
 		r0: float, r1: float, colour: Color, sides: int) -> void:

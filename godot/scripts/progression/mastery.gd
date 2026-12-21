@@ -103,6 +103,9 @@ static func apply_xp(fighter: Variant, amount: int) -> Dictionary:
 			"xp_into_mastery": 0,
 			"xp_to_next": xp_to_next(MASTERY_MIN),
 			"mastered": false,
+			"applied": 0,
+			"level": MASTERY_MIN,
+			"bar": 0.0,
 		}
 	var requested := maxi(0, amount)
 	var xp_before := mini(TOTAL_XP_TO_MASTERY_MAX, maxi(0, _fighter_xp(fighter)))
@@ -110,6 +113,8 @@ static func apply_xp(fighter: Variant, amount: int) -> Dictionary:
 	var synced_xp := maxi(xp_before, total_xp_for_mastery(mastery_before))
 	var capped_xp := mini(TOTAL_XP_TO_MASTERY_MAX, synced_xp + requested)
 	var mastery_after := mastery_from_total_xp(capped_xp)
+	var next := xp_to_next(mastery_after)
+	var into := xp_into_mastery(capped_xp)
 
 	fighter.xp = capped_xp
 	fighter.mastery = mastery_after
@@ -121,9 +126,13 @@ static func apply_xp(fighter: Variant, amount: int) -> Dictionary:
 		"mastery_after": mastery_after,
 		"levels_gained": maxi(0, mastery_after - mastery_before),
 		"leveled_up": mastery_after > mastery_before,
-		"xp_into_mastery": xp_into_mastery(capped_xp),
-		"xp_to_next": xp_to_next(mastery_after),
+		"xp_into_mastery": into,
+		"xp_to_next": next,
 		"mastered": mastery_after >= MASTERY_MAX,
+		# Short aliases used by the results screen copy.
+		"applied": capped_xp - synced_xp,
+		"level": mastery_after,
+		"bar": 1.0 if next == 0 else clampf(float(into) / float(next), 0.0, 1.0),
 	}
 
 

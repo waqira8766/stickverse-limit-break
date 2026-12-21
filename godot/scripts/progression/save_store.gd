@@ -11,6 +11,8 @@ extends RefCounted
 
 const ProfileApi := preload("res://scripts/progression/profile.gd")
 
+## Mirrors PlayerProfile.SCHEMA_VERSION; the migration hook delegates to
+## PlayerProfile.migrate_dict so the document version has one owner.
 const SCHEMA_VERSION := 1
 const SAVE_DEBOUNCE_MS := 300
 const RECORD_KEY := "local-player"
@@ -129,7 +131,7 @@ func save_now() -> bool:
 
 	var document := {
 		"key": RECORD_KEY,
-		"schemaVersion": SCHEMA_VERSION,
+		"schemaVersion": ProfileApi.SCHEMA_VERSION,
 		"savedAt": ProfileApi.now_ms(),
 		"profile": profile.to_dict(),
 	}

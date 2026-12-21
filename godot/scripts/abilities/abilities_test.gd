@@ -27,6 +27,7 @@ func _initialize() -> void:
 	_untest_hook_bus()
 	_test_ultimate_timeline()
 	_test_ultimate_director()
+	_test_roster_moves_resolve()
 	_test_same_seed_same_projectiles()
 	print("RESULT: %d/%d passed" % [_count - _failures, _count])
 	quit(1 if _failures > 0 else 0)
@@ -119,9 +120,10 @@ func _test_geometry() -> void:
 	_check("sphere_capsule_hit miss", not AG.sphere_capsule_hit(0.0, 0.0, 0.0, 0.5, 0.0, 1.0, 0.0, 0.2, 0.2))
 	var standing := _make_fighter(0, 0.0)
 	_check("standing body hit at chest", AG.sphere_touches_fighter(0.0, 1.1, 0.0, 0.3, standing))
+	_check("standing head reaches an overhead sphere", AG.sphere_touches_fighter(0.0, 2.0, 0.0, 0.2, standing))
 	var crouching := _make_fighter(0, 0.0)
 	crouching["crouching"] = true
-	_check("crouching ducks an overhead sphere", not AG.sphere_touches_fighter(0.0, 1.6, 0.0, 0.3, crouching))
+	_check("crouching ducks an overhead sphere", not AG.sphere_touches_fighter(0.0, 2.0, 0.0, 0.2, crouching))
 	var down := _make_fighter(0, 0.0)
 	down["state"] = "knockdown"
 	_check("knockdown body stays hittable on the floor", AG.sphere_touches_fighter(0.0, 0.3, 0.0, 0.3, down))
@@ -392,7 +394,7 @@ func _test_ultimate_director() -> void:
 	var director := CU.new(0, goku)
 	director.begin(battle)
 	_check("begin locks both fighters into the cinematic", str(attacker["state"]) == "cinematic" and str(defender["state"]) == "cinematic")
-	var duration := int(director.script["duration"])
+	var duration := int(director.ult_script["duration"])
 	for t: int in duration + 2:
 		var _unused := t
 		director.update(battle)
@@ -410,15 +412,70 @@ func _test_ultimate_director() -> void:
 	var ko_director := CU.new(0, goku)
 	var ko_final_tick := 0
 	ko_director.begin(ko_battle)
-	ko_final_tick = int(ko_director.script["finalDamageTick"])
+	ko_final_tick = int(ko_director.ult_script["finalDamageTick"])
 	var held := true
-	for t: int in int(ko_director.script["duration"]) + 2:
+	for t: int in int(ko_director.ult_script["duration"]) + 2:
 		var _unused2 := t
 		ko_director.update(ko_battle)
 		if ko_director.tick < ko_final_tick and float(ko_defender["health"]) <= 0.0:
 			held = false
 	_check("early flinches hold the KO until the finisher", held)
 	_check("final hit resolves the KO", float(ko_defender["health"]) <= 0.0 and str(ko_defender["state"]) == "ko")
+
+
+# ---------------------------------------------------------------------------
+# Full-roster smoke test (real exported fighter JSON against every handler)
+# ---------------------------------------------------------------------------
+
+func _test_roster_moves_resolve() -> void:
+	var dir := DirAccess.open("res://data/fighters")
+	if dir == null:
+		_check("roster data present (godot/data/fighters)", false)
+		return
+	var ids: Array[String] = []
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while not file_name.is_empty():
+		if file_name.ends_with(".json"):
+			ids.append(file_name.trim_suffix(".json"))
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	ids.sort()
+	var moves_checked := 0
+	var dirty: Array = []
+	for fighter_id: String in ids:
+		var definition := _load_definition(fighter_id)
+		var moves_value: Variant = definition.get("moves", [])
+		if not (moves_value is Array):
+			continue
+		for move_value: Variant in moves_value:
+			if not (move_value is Dictionary):
+				continue
+			var move: Dictionary = move_value
+			var ability_value: Variant = move.get("ability", null)
+			if not (ability_value is Dictionary):
+				continue
+			moves_checked += 1
+			var attacker := _make_fighter(0, -4.0)
+			var defender := _make_fighter(1, 3.0)
+			var battle := _make_battle(attacker, defender)
+			var system := AS.new()
+			var duration := maxi(10, int(move.get("duration", 60)))
+			var rng := Rng.new(4242)
+			attacker["state"] = "attack"
+			# Move window plus enough grace for the longest payload (72-tick
+			# projectile life, 90-tick zone delay, afterglow) to retire.
+			for t: int in duration + 260:
+				attacker["move_tick"] = t
+				system.resolve(attacker, move, battle, rng)
+				system.tick(battle)
+			var healthy := is_finite(float(defender["health"])) and float(defender["health"]) >= 0.0
+			var clean := is_finite(float(attacker["x"])) and system.zones.is_empty() and system.projectiles.is_empty()
+			if not (healthy and clean):
+				dirty.append("%s/%s" % [fighter_id, str(move.get("id", "?"))])
+	_check("roster specials resolve for all fighters (%d ability moves)" % moves_checked, moves_checked >= 100 and dirty.is_empty())
+	if not dirty.is_empty():
+		print("       dirty moves: ", ", ".join(PackedStringArray(dirty)))
 
 
 # ---------------------------------------------------------------------------

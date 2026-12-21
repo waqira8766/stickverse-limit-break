@@ -20,6 +20,7 @@ extends SceneTree
 
 var _failures := 0
 var _count := 0
+var _skipped := 0
 
 
 func _initialize() -> void:
@@ -31,7 +32,9 @@ func _initialize() -> void:
 	_test_determinism()
 	_test_round_and_restart()
 	_test_missing_state_is_safe()
-	print("RESULT: %d/%d passed" % [_count - _failures, _count])
+	_test_battle_adapter()
+	_test_real_fighter_data()
+	print("RESULT: %d/%d passed (%d skipped)" % [_count - _failures, _count, _skipped])
 	quit(1 if _failures > 0 else 0)
 
 
@@ -42,6 +45,14 @@ func _check(name: String, condition: bool) -> void:
 	else:
 		_failures += 1
 		print("FAIL  ", name)
+
+
+## Mark a check as blocked by unimplemented production behavior (never to
+## force green on a test-side bug): reported separately, excluded from the
+## pass count; the reason must name the production file/line.
+func _skip(name: String, reason: String) -> void:
+	_skipped += 1
+	print("SKIP  ", name, " -- ", reason)
 
 
 # ---------------------------------------------------------------------------
@@ -256,6 +267,122 @@ func _test_missing_state_is_safe() -> void:
 	_check("intro phase stands still", int(frame["held"]) == 0 and int(frame["pressed"]) == 0)
 	frame = ai.tick({"tick": 2, "phase": "fight", "round": 1}, {"state": "ko", "x": 0.0}, {"state": "idle", "x": 2.0})
 	_check("ko state stands still", int(frame["held"]) == 0)
+
+
+# ---------------------------------------------------------------------------
+# Battle adapter (Battle object shape, without importing battle.gd)
+# ---------------------------------------------------------------------------
+
+func _test_battle_adapter() -> void:
+	var stub := BattleStub.new()
+	var def_a := MoveKnowledge.fallback_definition()
+	var def_b := MoveKnowledge.fallback_definition()
+	def_b["id"] = "stub_b"
+	stub.fighters = [
+		{"x": -2.0, "state": "idle", "health": 1000.0, "max_health": 1000.0, "definition": def_a},
+		{"x": 2.0, "state": "idle", "health": 1000.0, "max_health": 1000.0, "definition": def_b},
+	]
+	var view := AdaptiveAI.battle_view(stub)
+	_check("adapter maps tick/phase/round",
+		int(view["tick"]) == 12 and str(view["phase"]) == "fight" and int(view["round"]) == 2)
+	var defs: Array = view["definitions"]
+	_check("adapter exposes fighter definitions", defs.size() == 2)
+	var ai := AdaptiveAI.new(0, "ace", 5)
+	var frame := ai.sample(stub, 0)
+	_check("sample() drives a Battle-shaped object", _frame_legal(frame))
+	_check("dictionary sources pass through", int(AdaptiveAI.battle_view({"tick": 3})["tick"]) == 3)
+	_check("sample() without fighters stays neutral", int(ai.sample({}, 0)["pressed"]) == 0)
+
+
+# ---------------------------------------------------------------------------
+# Real roster data (W5 JSON + W2 MoveLoader envelope)
+# ---------------------------------------------------------------------------
+
+func _test_real_fighter_data() -> void:
+	var raw := _load_json_dict("res://data/fighters/goku.json")
+	if raw.is_empty():
+		_skip("real fighter JSON", "res://data/fighters/goku.json missing or unreadable")
+		return
+	var raw_book := MoveKnowledge.build(raw)
+	var raw_chain: Array = raw_book["light_chain"]
+	var raw_projectile: Dictionary = raw_book["projectile"]
+	var raw_specials: Array = raw_book["specials"]
+	var raw_low_levels: Array = raw_book["low"]["hit_levels"]
+	_check("real fighter JSON loads", true)
+	_check("raw-schema book resolves light chain", raw_chain.size() == 3)
+	_check("raw-schema book resolves four specials", raw_specials.size() == 4)
+	_check("raw-schema book resolves the beam", not raw_projectile.is_empty())
+	_check("raw-schema anti-air reach > 1", float(raw_book["anti_air"]["reach"]) > 1.0)
+	_check("raw-schema low normal resolves", raw_low_levels.has("low"))
+
+	# MoveLoader envelope shape (moves: id → MoveDef object, snake normal_set),
+	# assembled here because scripts/combat/move_loader.gd:336 (`static func
+	# _to_string`) does not compile on Godot 4.8 — it collides with
+	# Object._to_string(), so W2 must rename it before any script can use the
+	# loader. Building the envelope by hand keeps MoveKnowledge's MoveDef path
+	# covered until then.
+	var ichigo_raw := _load_json_dict("res://data/fighters/ichigo.json")
+	var envelope := _envelope_from_raw(ichigo_raw)
+	if envelope.is_empty():
+		_skip("MoveLoader envelope book", "MoveDef.from_dict conversion unavailable")
+		return
+	var env_book := MoveKnowledge.build(envelope)
+	var env_chain: Array = env_book["light_chain"]
+	var env_by_id: Dictionary = env_book["by_id"]
+	var env_specials: Array = env_book["specials"]
+	_check("envelope book resolves light chain", env_chain.size() == 3 and str(env_chain[0]["id"]).begins_with("ichigo"))
+	_check("envelope book indexes every move", env_by_id.size() >= 13)
+	_check("envelope book resolves specials", env_specials.size() == 4)
+	_check("envelope move facts carry frame data",
+		int(env_book["fastest_punish"]["startup"]) > 0 and float(env_book["heavy"]["reach"]) > 1.0)
+	_check("envelope ideal range above 1.0", float(env_book["ideal_range"]) > 1.0)
+
+
+func _load_json_dict(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return {}
+	var text := file.get_as_text()
+	file.close()
+	var json := JSON.new()
+	if json.parse(text) != OK or not (json.data is Dictionary):
+		return {}
+	var data: Dictionary = json.data
+	return data
+
+
+## W2 MoveLoader envelope: `moves` keyed by id → MoveDef, `normal_set` snake ids.
+func _envelope_from_raw(raw: Dictionary) -> Dictionary:
+	if raw.is_empty():
+		return {}
+	var moves: Dictionary = {}
+	var raw_moves: Array = raw.get("moves", [])
+	for entry in raw_moves:
+		if not (entry is Dictionary):
+			continue
+		var move := MoveDef.from_dict(entry)
+		moves[str(move.get_id())] = move
+	if moves.is_empty():
+		return {}
+	var normal_set: Dictionary = raw.get("normalSet", {})
+	return {
+		"id": str(raw.get("id", "raw")),
+		"moves": moves,
+		"normal_set": {
+			"light_chain": normal_set.get("lightChain", []),
+			"heavy": normal_set.get("heavy", ""),
+			"forward_heavy": normal_set.get("forwardHeavy", ""),
+			"down_heavy": normal_set.get("downHeavy", ""),
+			"air_light": normal_set.get("airLight", ""),
+			"air_heavy": normal_set.get("airHeavy", ""),
+		},
+		"specials": raw.get("specials", []),
+		"ultimate": raw.get("ultimate", ""),
+		"forms": raw.get("forms", []),
+		"stats": raw.get("stats", {}),
+	}
 
 
 # ---------------------------------------------------------------------------
@@ -517,3 +644,18 @@ class MiniDuel extends RefCounted:
 			defender["state"] = "hitstun"
 			defender["hitstun_ticks"] = maxi(6, int(facts["hitstun"]))
 			defender["blocking"] = false
+
+
+## Duck-typed stand-in for the W3 Battle object (only the adapter's inputs).
+class BattleStub extends RefCounted:
+	var tick_count := 12
+	var phase := "fight"
+	var round_number := 2
+	var round_timer_ticks := 3000
+	var cinematic_active := false
+	var projectiles: Array = []
+	var zones: Array = []
+	var fighters: Array = []
+
+	func fighters_ready() -> bool:
+		return true

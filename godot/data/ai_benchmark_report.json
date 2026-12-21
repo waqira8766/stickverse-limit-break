@@ -1,0 +1,856 @@
+{
+  "args": {
+    "difficulties": [
+      "standard",
+      "ace"
+    ],
+    "full": false,
+    "max_ticks": 7200
+  },
+  "fixed_hz": 60,
+  "gate": {
+    "ko_rate": 1.0,
+    "mean_hits_per_match": 50.2,
+    "pass": true,
+    "thresholds": {
+      "ko_rate_min": 0.5,
+      "mean_hits_min_per_120s_match": 20.0,
+      "note": "Browser-tuned floor: AI-vs-AI landed 36-64 hits with KOs after tuning (was 2-17 hits, zero KOs)."
+    }
+  },
+  "generated_utc": 1797845586.62936,
+  "godot_version": "4.8-stable (official)",
+  "matches": [
+    {
+      "aborted": false,
+      "attacks_started": 117,
+      "blocks": 2,
+      "difficulty": "standard",
+      "finished": false,
+      "hits_by_side": [
+        32,
+        34
+      ],
+      "hits_total": 66,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 120.0,
+      "match_winner": -1,
+      "pair": "goku_vs_luffy",
+      "parries": 7,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 1
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 0
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 3055177612,
+      "specials_used": 13,
+      "ticks_run": 7200,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.435897435897436,
+      "whiffs": 51
+    },
+    {
+      "aborted": false,
+      "attacks_started": 89,
+      "blocks": 3,
+      "difficulty": "ace",
+      "finished": true,
+      "hits_by_side": [
+        20,
+        33
+      ],
+      "hits_total": 53,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 74.4,
+      "match_winner": 1,
+      "pair": "goku_vs_luffy",
+      "parries": 7,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 1
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 1
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 2253838460,
+      "specials_used": 8,
+      "ticks_run": 4464,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.404494382022472,
+      "whiffs": 36
+    },
+    {
+      "aborted": false,
+      "attacks_started": 108,
+      "blocks": 1,
+      "difficulty": "standard",
+      "finished": false,
+      "hits_by_side": [
+        36,
+        23
+      ],
+      "hits_total": 59,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 120.0,
+      "match_winner": -1,
+      "pair": "goku_vs_naruto",
+      "parries": 8,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 0
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 1
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 4244822819,
+      "specials_used": 15,
+      "ticks_run": 7200,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.453703703703704,
+      "whiffs": 49
+    },
+    {
+      "aborted": false,
+      "attacks_started": 112,
+      "blocks": 3,
+      "difficulty": "ace",
+      "finished": false,
+      "hits_by_side": [
+        25,
+        33
+      ],
+      "hits_total": 58,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 120.0,
+      "match_winner": -1,
+      "pair": "goku_vs_naruto",
+      "parries": 9,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 0
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 1
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 2910022561,
+      "specials_used": 12,
+      "ticks_run": 7200,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.482142857142857,
+      "whiffs": 54
+    },
+    {
+      "aborted": false,
+      "attacks_started": 73,
+      "blocks": 0,
+      "difficulty": "standard",
+      "finished": false,
+      "hits_by_side": [
+        19,
+        23
+      ],
+      "hits_total": 42,
+      "illegal": [],
+      "ko_rounds": 1,
+      "match_seconds": 120.0,
+      "match_winner": -1,
+      "pair": "goku_vs_jotaro",
+      "parries": 4,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 1
+        }
+      ],
+      "rounds_completed": 1,
+      "seed": 1264346325,
+      "specials_used": 14,
+      "ticks_run": 7200,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.424657534246575,
+      "whiffs": 31
+    },
+    {
+      "aborted": false,
+      "attacks_started": 37,
+      "blocks": 0,
+      "difficulty": "ace",
+      "finished": false,
+      "hits_by_side": [
+        5,
+        16
+      ],
+      "hits_total": 21,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 120.0,
+      "match_winner": -1,
+      "pair": "goku_vs_jotaro",
+      "parries": 3,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 1
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 0
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 724793119,
+      "specials_used": 4,
+      "ticks_run": 7200,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.432432432432432,
+      "whiffs": 16
+    },
+    {
+      "aborted": false,
+      "attacks_started": 110,
+      "blocks": 1,
+      "difficulty": "standard",
+      "finished": true,
+      "hits_by_side": [
+        24,
+        28
+      ],
+      "hits_total": 52,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 87.12,
+      "match_winner": 1,
+      "pair": "goku_vs_ichigo",
+      "parries": 6,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 1
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 1
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 650677971,
+      "specials_used": 12,
+      "ticks_run": 5227,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.527272727272727,
+      "whiffs": 58
+    },
+    {
+      "aborted": false,
+      "attacks_started": 100,
+      "blocks": 2,
+      "difficulty": "ace",
+      "finished": false,
+      "hits_by_side": [
+        27,
+        23
+      ],
+      "hits_total": 50,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 120.0,
+      "match_winner": -1,
+      "pair": "goku_vs_ichigo",
+      "parries": 12,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 0
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 1
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 3300092305,
+      "specials_used": 10,
+      "ticks_run": 7200,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.5,
+      "whiffs": 50
+    },
+    {
+      "aborted": false,
+      "attacks_started": 95,
+      "blocks": 0,
+      "difficulty": "standard",
+      "finished": true,
+      "hits_by_side": [
+        28,
+        29
+      ],
+      "hits_total": 57,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 96.28,
+      "match_winner": 0,
+      "pair": "luffy_vs_naruto",
+      "parries": 4,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 0
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 0
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 3355895771,
+      "specials_used": 7,
+      "ticks_run": 5777,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.4,
+      "whiffs": 38
+    },
+    {
+      "aborted": false,
+      "attacks_started": 126,
+      "blocks": 2,
+      "difficulty": "ace",
+      "finished": false,
+      "hits_by_side": [
+        38,
+        31
+      ],
+      "hits_total": 69,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 120.0,
+      "match_winner": -1,
+      "pair": "luffy_vs_naruto",
+      "parries": 12,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 1
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 0
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 3989289337,
+      "specials_used": 15,
+      "ticks_run": 7200,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.452380952380952,
+      "whiffs": 57
+    },
+    {
+      "aborted": false,
+      "attacks_started": 66,
+      "blocks": 0,
+      "difficulty": "standard",
+      "finished": true,
+      "hits_by_side": [
+        18,
+        33
+      ],
+      "hits_total": 51,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 73.78,
+      "match_winner": 1,
+      "pair": "luffy_vs_jotaro",
+      "parries": 3,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 1
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 1
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 3576585597,
+      "specials_used": 4,
+      "ticks_run": 4427,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.227272727272727,
+      "whiffs": 15
+    },
+    {
+      "aborted": false,
+      "attacks_started": 59,
+      "blocks": 2,
+      "difficulty": "ace",
+      "finished": true,
+      "hits_by_side": [
+        7,
+        28
+      ],
+      "hits_total": 35,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 74.85,
+      "match_winner": 1,
+      "pair": "luffy_vs_jotaro",
+      "parries": 6,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 1
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 1
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 1996908007,
+      "specials_used": 8,
+      "ticks_run": 4491,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.406779661016949,
+      "whiffs": 24
+    },
+    {
+      "aborted": false,
+      "attacks_started": 127,
+      "blocks": 5,
+      "difficulty": "standard",
+      "finished": true,
+      "hits_by_side": [
+        40,
+        25
+      ],
+      "hits_total": 65,
+      "illegal": [],
+      "ko_rounds": 3,
+      "match_seconds": 110.13,
+      "match_winner": 0,
+      "pair": "luffy_vs_ichigo",
+      "parries": 3,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 0
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 1
+        },
+        {
+          "reason": "ko",
+          "round": 3,
+          "winner": 0
+        }
+      ],
+      "rounds_completed": 3,
+      "seed": 1918199499,
+      "specials_used": 17,
+      "ticks_run": 6608,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.488188976377953,
+      "whiffs": 62
+    },
+    {
+      "aborted": false,
+      "attacks_started": 79,
+      "blocks": 1,
+      "difficulty": "ace",
+      "finished": true,
+      "hits_by_side": [
+        26,
+        17
+      ],
+      "hits_total": 43,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 88.63,
+      "match_winner": 0,
+      "pair": "luffy_vs_ichigo",
+      "parries": 7,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 0
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 0
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 206333737,
+      "specials_used": 5,
+      "ticks_run": 5318,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.455696202531646,
+      "whiffs": 36
+    },
+    {
+      "aborted": false,
+      "attacks_started": 56,
+      "blocks": 1,
+      "difficulty": "standard",
+      "finished": true,
+      "hits_by_side": [
+        13,
+        28
+      ],
+      "hits_total": 41,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 66.15,
+      "match_winner": 1,
+      "pair": "naruto_vs_jotaro",
+      "parries": 3,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 1
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 1
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 1460949140,
+      "specials_used": 3,
+      "ticks_run": 3969,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.267857142857143,
+      "whiffs": 15
+    },
+    {
+      "aborted": false,
+      "attacks_started": 67,
+      "blocks": 0,
+      "difficulty": "ace",
+      "finished": true,
+      "hits_by_side": [
+        25,
+        17
+      ],
+      "hits_total": 42,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 72.2,
+      "match_winner": 0,
+      "pair": "naruto_vs_jotaro",
+      "parries": 5,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 0
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 0
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 2900694756,
+      "specials_used": 8,
+      "ticks_run": 4332,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.373134328358209,
+      "whiffs": 25
+    },
+    {
+      "aborted": false,
+      "attacks_started": 118,
+      "blocks": 1,
+      "difficulty": "standard",
+      "finished": true,
+      "hits_by_side": [
+        44,
+        18
+      ],
+      "hits_total": 62,
+      "illegal": [],
+      "ko_rounds": 3,
+      "match_seconds": 115.6,
+      "match_winner": 0,
+      "pair": "naruto_vs_ichigo",
+      "parries": 10,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 0
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 1
+        },
+        {
+          "reason": "ko",
+          "round": 3,
+          "winner": 0
+        }
+      ],
+      "rounds_completed": 3,
+      "seed": 1357291462,
+      "specials_used": 8,
+      "ticks_run": 6936,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.474576271186441,
+      "whiffs": 56
+    },
+    {
+      "aborted": false,
+      "attacks_started": 77,
+      "blocks": 3,
+      "difficulty": "ace",
+      "finished": true,
+      "hits_by_side": [
+        28,
+        15
+      ],
+      "hits_total": 43,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 74.2,
+      "match_winner": 0,
+      "pair": "naruto_vs_ichigo",
+      "parries": 7,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 0
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 0
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 2554475122,
+      "specials_used": 8,
+      "ticks_run": 4452,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.441558441558442,
+      "whiffs": 34
+    },
+    {
+      "aborted": false,
+      "attacks_started": 79,
+      "blocks": 2,
+      "difficulty": "standard",
+      "finished": true,
+      "hits_by_side": [
+        27,
+        21
+      ],
+      "hits_total": 48,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 76.6,
+      "match_winner": 0,
+      "pair": "jotaro_vs_ichigo",
+      "parries": 5,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 0
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 0
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 3159897960,
+      "specials_used": 11,
+      "ticks_run": 4596,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.392405063291139,
+      "whiffs": 31
+    },
+    {
+      "aborted": false,
+      "attacks_started": 86,
+      "blocks": 0,
+      "difficulty": "ace",
+      "finished": false,
+      "hits_by_side": [
+        26,
+        21
+      ],
+      "hits_total": 47,
+      "illegal": [],
+      "ko_rounds": 2,
+      "match_seconds": 120.0,
+      "match_winner": -1,
+      "pair": "jotaro_vs_ichigo",
+      "parries": 9,
+      "round_reasons": [
+        {
+          "reason": "ko",
+          "round": 1,
+          "winner": 0
+        },
+        {
+          "reason": "ko",
+          "round": 2,
+          "winner": 1
+        }
+      ],
+      "rounds_completed": 2,
+      "seed": 595622088,
+      "specials_used": 11,
+      "ticks_run": 7200,
+      "transforms_used": 0,
+      "ultimates_used": 0,
+      "whiff_rate": 0.453488372093023,
+      "whiffs": 39
+    }
+  ],
+  "max_ticks_per_match": 7200,
+  "resolved_via": {
+    "adaptive_ai": "res://scripts/ai/adaptive_ai.gd",
+    "battle": "res://scripts/combat/battle.gd",
+    "fighter_sim": "res://scripts/fighters/fighter_sim.gd",
+    "rng": "res://scripts/core/rng.gd",
+    "sim_const": "res://scripts/core/sim_constants.gd"
+  },
+  "schema": "ai_benchmark_report/v1",
+  "scope_notes": [
+    "Ultimate cinematics resolved by a benchmark timeline (150 ticks, then ULTIMATE_DAMAGE=220 via Battle.finish_cinematic) until the W16 director lands.",
+    "Projectile/zone ability verbs are no-ops: specials engage through their authored melee windows only."
+  ],
+  "summary": {
+    "blocks": 29,
+    "illegal_matches": 0,
+    "ko_matches": 20,
+    "ko_rate": 1.0,
+    "label": "all",
+    "matches": 20,
+    "mean_hits_per_match": 50.2,
+    "mean_hits_per_min": 30.58,
+    "mean_match_seconds": 98.5,
+    "mean_rounds_per_match": 2.05,
+    "parries": 130,
+    "per_difficulty": [
+      {
+        "blocks": 13,
+        "illegal_matches": 0,
+        "ko_matches": 10,
+        "ko_rate": 1.0,
+        "label": "standard",
+        "matches": 10,
+        "mean_hits_per_match": 54.3,
+        "mean_hits_per_min": 33.05,
+        "mean_match_seconds": 98.57,
+        "mean_rounds_per_match": 2.1,
+        "parries": 53,
+        "specials_used": 104,
+        "transforms_used": 0,
+        "ultimates_used": 0,
+        "whiff_rate": 0.43
+      },
+      {
+        "blocks": 16,
+        "illegal_matches": 0,
+        "ko_matches": 10,
+        "ko_rate": 1.0,
+        "label": "ace",
+        "matches": 10,
+        "mean_hits_per_match": 46.1,
+        "mean_hits_per_min": 28.1,
+        "mean_match_seconds": 98.43,
+        "mean_rounds_per_match": 2.0,
+        "parries": 77,
+        "specials_used": 89,
+        "transforms_used": 0,
+        "ultimates_used": 0,
+        "whiff_rate": 0.45
+      }
+    ],
+    "specials_used": 193,
+    "transforms_used": 0,
+    "ultimates_used": 0,
+    "whiff_rate": 0.44
+  }
+}

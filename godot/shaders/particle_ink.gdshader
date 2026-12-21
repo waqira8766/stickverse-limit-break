@@ -1,8 +1,9 @@
 shader_type spatial;
-render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled, billboard;
+render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled;
 // Pooled ink smoke quad (normal blend). Extra helper shader beyond the brief:
 // one procedural value-noise blot with the fighter's energy colour on the rim.
-// Port of src/vfx/shaders.ts INK_FRAGMENT.
+// Port of src/vfx/shaders.ts INK_FRAGMENT. Billboard in vertex (no spatial
+// `billboard` render mode in Godot 4).
 
 uniform float quality_scale : hint_range(0.0, 1.5) = 1.0;
 uniform float brightness : hint_range(0.0, 2.0) = 1.0;
@@ -44,6 +45,11 @@ void vertex() {
 	v_uv = UV;
 	v_color = COLOR;
 	v_seed = fract(dot(MODEL_MATRIX[3].xyz, vec3(12.9898, 78.233, 37.719)));
+	mat4 mv = MODELVIEW_MATRIX;
+	mv[0] = vec4(length(mv[0].xyz), 0.0, 0.0, 0.0);
+	mv[1] = vec4(0.0, length(mv[1].xyz), 0.0, 0.0);
+	mv[2] = vec4(0.0, 0.0, length(mv[2].xyz), 0.0);
+	MODELVIEW_MATRIX = mv;
 }
 
 void fragment() {

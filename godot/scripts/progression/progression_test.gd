@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_test_can_start_match()
 	_test_save_round_trip()
 	_test_corrupt_save()
+	_test_debug_unlock_all()
 	_cleanup()
 	print("RESULT: %d/%d passed" % [_count - _failures, _count])
 	quit(1 if _failures > 0 else 0)
@@ -82,6 +83,9 @@ func _test_xp_curve() -> void:
 	_check("apply_xp leveled flag", bool(applied["leveled_up"]))
 	_check_eq("apply_xp bar", int(applied["xp_into_mastery"]), 0)
 	_check_eq("apply_xp next cost", int(applied["xp_to_next"]), 55)
+	_check_eq("apply_xp alias applied", int(applied["applied"]), 50)
+	_check_eq("apply_xp alias level", int(applied["level"]), 2)
+	_check("apply_xp alias bar", is_equal_approx(float(applied["bar"]), 0.0))
 
 	var capped := ProfileApi.create_fighter_progress("goku")
 	MasteryApi.set_mastery(capped, 99)
@@ -344,6 +348,10 @@ func _test_forms_and_challenges() -> void:
 		"challenge": {"description": "Win 1 match", "metric": "wins", "target": 1, "rewardXp": 150, "rewardCurrency": 100},
 	}
 	RewardsApi.register_fighter_spec(spec)
+	var registered := RewardsApi.get_fighter_spec("goku")
+	var registered_challenge: Dictionary = registered.get("challenge", {})
+	_check_eq("registry normalizes challenge threshold", int(registered_challenge.get("threshold", 0)), 1)
+	_check_eq("registry normalizes challenge currency", int(registered_challenge.get("rewardCurrency", 0)), 100)
 	var profile := ProfileApi.create_default(0)
 	var gated := RewardsApi.can_unlock_form(profile, spec, 0)
 	_check_eq("form gated by mastery", String(gated["reason"]), "mastery")
@@ -473,6 +481,29 @@ func _test_corrupt_save() -> void:
 	_check("legacy schema migrates", bool(version["ok"]) and int(version["data"]["schemaVersion"]) == 1)
 	var future := SaveStoreApi.migrate_document({"schemaVersion": 99})
 	_check("future schema rejected", not bool(future["ok"]))
+
+
+func _test_debug_unlock_all() -> void:
+	print("- debug unlock all")
+	var profile := ProfileApi.create_default(0)
+	RewardsApi.unlock_all_for_debug(profile, 1234)
+	_check("debug flag set", bool(profile.flags["debug_unlock_all"]))
+	_check_eq("all fighters unlocked", RewardsApi.get_unlocked_fighters(profile).size(), 25)
+	_check_eq("goku mastery maxed", int(profile.fighters["goku"].mastery), 100)
+	var effects := UpgradesApi.get_upgrade_effects(profile, "goku")
+	_check_eq("all upgrade ranks maxed", int(effects["total_ranks"]), 30)
+	_check("debug currency buffer", profile.currency >= 1000000)
+	var states := RewardsApi.get_achievement_states(profile)
+	var all_unlocked := true
+	for state: Dictionary in states:
+		if not bool(state["unlocked"]):
+			all_unlocked = false
+	_check("debug unlocks achievements", all_unlocked)
+	var form_spec := {
+		"id": "goku",
+		"forms": [{"name": "Super Saiyan", "shortName": "SSJ", "unlockMastery": 8, "cost": 350}],
+	}
+	_check("debug forms treated as unlocked", RewardsApi.is_form_unlocked(profile, form_spec, 0))
 
 
 func _cleanup() -> void:

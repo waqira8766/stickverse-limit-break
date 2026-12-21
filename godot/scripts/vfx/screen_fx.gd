@@ -152,6 +152,8 @@ func bind_bus(bus: Variant) -> void:
 
 
 func _resolve_bus() -> Node:
+	if not is_inside_tree():
+		return null
 	var tree := get_tree()
 	if tree == null:
 		return null

@@ -8,7 +8,7 @@ set -u
 GODOT=${GODOT:-/tmp/opencode/godot-dl/Godot_v4.8-stable_linux.x86_64}
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT_DIR="${1:-$REPO_DIR/godot/docs/baselines}"
-FRAME_INDEX=${FRAME_INDEX:-60}
+FRAME_INDEX=${FRAME_INDEX:-57}  # 0-based; last frame of a 58-frame --quit-after capture (~1s)
 WIDTH=${WIDTH:-1280}
 HEIGHT=${HEIGHT:-720}
 mkdir -p "$OUT_DIR"
@@ -34,9 +34,13 @@ render_one() {
     echo "  WARN: $name produced no AVI (see /tmp/opencode/vr_${name}.log)" >&2
     return 1
   fi
-  ffmpeg -y -loglevel error -i "$avi" \
-    -vf "select='eq(n\\,${FRAME_INDEX})',scale=${WIDTH}:${HEIGHT}" \
-    -frames:v 1 "$OUT_DIR/${name}.png" || return 1
+  ffmpeg -y -loglevel error -sseof -0.2 -i "$avi" \
+    -vf "select='eq(n\\,0)',scale=${WIDTH}:${HEIGHT}" \
+    -update 1 -frames:v 1 "$OUT_DIR/${name}.png" || return 1
+  if [ ! -s "$OUT_DIR/${name}.png" ]; then
+    echo "  ERROR: $name: ffmpeg produced no PNG (frame $FRAME_INDEX)" >&2
+    return 1
+  fi
   echo "  captured $name -> $OUT_DIR/${name}.png"
 }
 

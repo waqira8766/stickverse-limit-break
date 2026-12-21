@@ -1,229 +1,296 @@
 extends UiScreen
-## Results — winner banner, reward breakdown, rematch / title.
+## Results — the match-settle screen.
 ##
-## `UiService.show_results(winner, reward)` pushes this screen with two plain
-## Dictionaries. The screen reads TS- and Godot-shaped keys so the host can pass
-## either the ported `MatchReward` object or a hand-built summary:
-##
-## winner = { "name": "GOKU", "slot": 0, "title": "...", "quote": "...",
-##            "rounds": [2, 0], "p1_name": ..., "p2_name": ..., "mode": "cpu",
-##            "stats": { "best_combo": 6, "vitality": 0.42, "ki": 71 } }
-## reward = { "xpTotal": 140, "currencyTotal": 90, "masteryBefore": 2,
-##            "masteryAfter": 3, "levelsGained": 1, "formsReady": [...],
-##            "challengeCompleted": false, "achievementsUnlocked": [...],
-##            "xp": { "outcome": 60, ... }, "currency": { "outcome": 40, ... } }
-##
-## Missing keys render an explicit "NO REWARD DATA" state instead of failing.
+## Pushed by UiService.show_results(winner, reward). The reward Dictionary is
+## flattened locally (camelCase and snake_case keys both tolerated) and the
+## XP / currency / mastery rows render from it, degrading to placeholders when
+## the payload is empty. REMATCH calls `ui.rematch_now()`, TITLE calls
+## `ui.leave_match()`; ESC behaves like TITLE so the flow never dead-ends.
 
 var _winner: Dictionary = {}
-var _reward: Dictionary = {}
-var _body: VBoxContainer = null
+var _reward_summary: Dictionary = {}
+var _outcome_kicker: Label = null
+var _winner_label: Label = null
+var _match_info: Label = null
+var _badges: HFlowContainer = null
+var _reward_box: VBoxContainer = null
+
+
+func custom_frame() -> bool:
+	return false
+
+
+func backdrop_color() -> Color:
+	# Transparent: `_draw()` paints the ink backdrop + slash itself.
+	return Color(0, 0, 0, 0)
 
 
 func build() -> void:
-	set_heading("MATCH COMPLETE", "RESULTS")
-	_body = UiKit.vbox(14)
-	content.add_child(_body)
-	set_footer_note("ENTER RUNS IT BACK · ESC RETURNS TO TITLE")
-	add_footer_button("TITLE", false, _on_title)
-	add_footer_button("RUN IT BACK", true, _on_rematch)
+	var frame := MarginContainer.new()
+	frame.name = "Frame"
+	UiKit.full_rect(frame)
+	add_child(frame)
+	_frame = frame
+
+	body = UiKit.vbox(12)
+	body.name = "Body"
+	frame.add_child(body)
+
+	var top := UiKit.hbox(12)
+	top.add_child(UiKit.kicker("MATCH COMPLETE"))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(spacer)
+	_match_info = UiKit.mono("", 9, UiKit.MUTED)
+	top.add_child(_match_info)
+	body.add_child(top)
+
+	var center := VBoxContainer.new()
+	center.alignment = BoxContainer.ALIGNMENT_CENTER
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	center.add_theme_constant_override("separation", 8)
+	body.add_child(center)
+
+	_outcome_kicker = UiKit.kicker("VICTORY")
+	_outcome_kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	center.add_child(_outcome_kicker)
+	_winner_label = UiKit.stroked("K.O.", 88, UiKit.CREAM)
+	_winner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	center.add_child(_winner_label)
+
+	_badges = HFlowContainer.new()
+	_badges.alignment = FlowContainer.ALIGNMENT_CENTER
+	center.add_child(UiKit.gap(2))
+	center.add_child(_badges)
+
+	center.add_child(UiKit.gap(10))
+	var reward_panel := UiKit.panel(18, UiKit.GOLD)
+	reward_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_reward_box = UiKit.vbox(8)
+	reward_panel.add_child(_reward_box)
+	center.add_child(reward_panel)
+
+	var footer := UiKit.hbox(10)
+	var note := UiKit.mono("REMATCH RUNS THE SAME FIGHTERS AND STAGE.", 9, UiKit.MUTED)
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	footer.add_child(note)
+	var rematch_button := UiKit.button("REMATCH", true)
+	rematch_button.custom_minimum_size = Vector2(180, 46)
+	rematch_button.pressed.connect(_on_rematch)
+	footer.add_child(rematch_button)
+	var title_button := UiKit.button("TO TITLE")
+	title_button.custom_minimum_size = Vector2(150, 46)
+	title_button.pressed.connect(_on_to_title)
+	footer.add_child(title_button)
+	body.add_child(UiKit.hsep())
+	body.add_child(footer)
 
 
 func on_enter(enter_params: Dictionary) -> void:
+	_winner = {}
 	var winner_value: Variant = enter_params.get("winner", {})
-	var reward_value: Variant = enter_params.get("reward", {})
 	if winner_value is Dictionary:
 		_winner = winner_value
-	elif winner_value is int:
-		_winner = { "slot": int(winner_value), "name": "PLAYER %d" % (int(winner_value) + 1) }
-	else:
-		_winner = {}
+	var reward: Dictionary = {}
+	var reward_value: Variant = enter_params.get("reward", {})
 	if reward_value is Dictionary:
-		_reward = reward_value
-	else:
-		_reward = {}
+		reward = reward_value
+	_reward_summary = _flatten_reward(reward)
 	_render()
+	queue_redraw()
 
 
-func request_back() -> void:
-	_on_title()
+func on_screen_resized() -> void:
+	# Long winner names (SUPREME KAMEHAMEHA, YAMAMOTO) must fit 390-wide.
+	if _winner_label != null:
+		var narrow := size.x < 780.0
+		_winner_label.add_theme_font_size_override("font_size", 54 if narrow else 88)
+		_winner_label.add_theme_constant_override("outline_size", 2 if narrow else 3)
+	queue_redraw()
 
 
-func _on_title() -> void:
-	if ui != null:
-		ui.leave_match()
-	else:
-		back_requested.emit()
-
-
-func _on_rematch() -> void:
-	if ui != null:
-		ui.rematch_now()
-	else:
-		navigate_requested.emit("start_match", {})
-
+# --- rendering --------------------------------------------------------------
 
 func _render() -> void:
-	if _body == null:
-		return
-	UiKit.clear(_body)
-	var slot := int(_winner.get("slot", -1))
-	var mode := str(_winner.get("mode", "cpu"))
-	var drawn := slot < 0 and _winner.is_empty()
-	var winner_name := str(_winner.get("name", "NO VICTOR"))
-	var eyebrow := "THE SKY HOLDS ITS BREATH"
-	if not drawn:
-		if slot == 0:
-			eyebrow = "PLAYER ONE VICTORY"
-		elif mode == "cpu":
-			eyebrow = "CPU VICTORY"
-		elif slot == 1:
-			eyebrow = "PLAYER TWO VICTORY"
-		else:
-			eyebrow = "VICTORY"
-	var accent := UiKit.GOLD
-	if _winner.has("color"):
-		accent = UiKit.hex(str(_winner.get("color", "#ffcf5c")), UiKit.GOLD)
+	_winner_label.text = _winner_name()
+	_outcome_kicker.text = _outcome_text()
+	_match_info.text = _match_info_text()
+	_render_badges()
+	_render_rewards()
 
-	var banner := UiKit.panel(20, accent, UiKit.INK_RAISED)
-	var banner_row := UiKit.hbox(18)
-	var sigil := UiKit.panel(0, accent, Color(accent, 0.12))
-	sigil.custom_minimum_size = Vector2(96, 96)
-	var initial := UiKit.display(winner_name.left(1), 48, accent)
-	initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	sigil.add_child(initial)
-	banner_row.add_child(sigil)
 
-	var copy := UiKit.vbox(4)
-	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	copy.add_child(UiKit.kicker(eyebrow, accent))
-	copy.add_child(UiKit.display(winner_name if not drawn else "DRAW", 48, UiKit.CREAM))
-	var subtitle := str(_winner.get("title", _winner.get("epithet", "THE SKY REMEMBERS EVERY ROUND")))
-	copy.add_child(UiKit.mono(subtitle.to_upper(), 9, UiKit.alpha(accent, 0.9)))
-	var quote := str(_winner.get("quote", ""))
-	if quote != "":
-		copy.add_child(UiKit.body(quote, 11, UiKit.alpha(UiKit.CREAM, 0.6)))
-	banner_row.add_child(copy)
+func _winner_name() -> String:
+	var name_value := str(_winner.get("display_name", _winner.get("name", _winner.get("id", ""))))
+	if name_value.length() == 0:
+		return "DRAW"
+	return name_value.to_upper()
 
-	var score_column := UiKit.vbox(2)
-	score_column.custom_minimum_size = Vector2(150, 0)
-	var rounds: Array = _winner.get("rounds", [])
-	var score_text := "—"
-	if rounds.size() >= 2:
-		score_text = "%d — %d" % [int(rounds[0]), int(rounds[1])]
-	score_column.add_child(UiKit.kicker("ROUNDS", UiKit.MUTED))
-	var score_label := UiKit.display(score_text, 28, UiKit.GOLD)
-	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	score_column.add_child(score_label)
-	var names := "%s / %s" % [str(_winner.get("p1_name", "P1")), str(_winner.get("p2_name", "P2"))]
-	var names_label := UiKit.mono(names, 8, UiKit.MUTED)
-	names_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	score_column.add_child(names_label)
-	banner_row.add_child(score_column)
-	banner.add_child(banner_row)
-	_body.add_child(banner)
 
-	var reward_panel := UiKit.panel(16, UiKit.LINE_STRONG)
-	var reward_column := UiKit.vbox(8)
-	reward_column.add_child(UiKit.kicker("REWARD SUMMARY", UiKit.GOLD))
-	if _reward.is_empty():
-		reward_column.add_child(UiKit.body("NO REWARD DATA — the progression provider is not wired yet.", 11, UiKit.MUTED))
-	else:
-		var xp_total := int(_pick(_reward, ["xpTotal", "xp_total", "xp"], 0))
-		var currency_total := int(_pick(_reward, ["currencyTotal", "currency_total", "currency"], 0))
-		var mastery_before := int(_pick(_reward, ["masteryBefore", "mastery_before"], 0))
-		var mastery_after := int(_pick(_reward, ["masteryAfter", "mastery_after"], 0))
-		var levels := int(_pick(_reward, ["levelsGained", "levels_gained"], mastery_after - mastery_before))
-		reward_column.add_child(_reward_row("XP", "+%d" % xp_total, UiKit.GOLD, _breakdown_text(_reward.get("xp", {}), ["outcome", "performance", "combo", "firstWin", "challenge", "achievement"])))
-		reward_column.add_child(_reward_row("CURRENCY", "+%d CR" % currency_total, UiKit.GOLD, _breakdown_text(_reward.get("currency", {}), ["outcome", "performance", "firstWin", "challenge", "achievement"])))
-		var mastery_text := "%d → %d" % [mastery_before, mastery_after]
+func _outcome_text() -> String:
+	var player_value: Variant = _winner.get("player_index", _winner.get("player", 0))
+	var player_index := int(player_value)
+	if player_index == 1:
+		return "PLAYER 1 TAKES THE MATCH"
+	if player_index == 2:
+		return "PLAYER 2 TAKES THE MATCH"
+	if str(_winner.get("id", "")).length() == 0:
+		return "NO CONTEST"
+	return "VICTORY"
+
+
+func _match_info_text() -> String:
+	var config := match_config()
+	var stage_meta: Dictionary = UiKit.stage(str(config.get("stage", "celestial-torii")))
+	return "%s · %s" % [str(config.get("mode", "cpu")).to_upper(), str(stage_meta.get("label", ""))]
+
+
+func _render_badges() -> void:
+	UiKit.clear(_badges)
+	if bool(_reward_summary.get("first_win", false)):
+		_badges.add_child(UiKit.badge("FIRST WIN", UiKit.EMBER))
+	if bool(_reward_summary.get("challenge_complete", false)):
+		_badges.add_child(UiKit.badge("CHALLENGE COMPLETE", UiKit.GOLD))
+	var achievements: Array = _reward_summary.get("achievements", [])
+	for achievement in achievements:
+		_badges.add_child(UiKit.badge("ACHIEVEMENT — %s" % str(achievement), UiKit.LAVENDER))
+	var forms_ready: Array = _reward_summary.get("forms_ready", [])
+	for form in forms_ready:
+		_badges.add_child(UiKit.badge("FORM READY — %s" % str(form).replace("_", " ").to_upper(), UiKit.GOLD))
+
+
+func _render_rewards() -> void:
+	UiKit.clear(_reward_box)
+	_reward_box.add_child(UiKit.kicker("REWARDS"))
+	var xp_total := int(_reward_summary.get("xp_total", 0))
+	var currency_total := int(_reward_summary.get("currency_total", 0))
+	_reward_box.add_child(_reward_row("XP EARNED", "+%s" % _format(xp_total), UiKit.GOLD))
+	_reward_box.add_child(_reward_row("CREDITS EARNED", "+%s CR" % _format(currency_total), UiKit.GOLD))
+	var before := int(_reward_summary.get("mastery_before", 0))
+	var after := int(_reward_summary.get("mastery_after", 0))
+	if after > 0 or before > 0:
+		var mastery_text := "LV %d → LV %d" % [before, after]
+		var levels := int(_reward_summary.get("levels_gained", 0))
 		if levels > 0:
-			mastery_text += "  (+%d)" % levels
-		reward_column.add_child(_reward_row("MASTERY", mastery_text, UiKit.CREAM, ""))
-
-		var forms_ready := _pick(_reward, ["formsReady", "forms_ready"], [])
-		if forms_ready is Array and not (forms_ready as Array).is_empty():
-			var form_names: Array = []
-			for form in forms_ready:
-				form_names.append(str(form).to_upper())
-			reward_column.add_child(_reward_row("FORMS READY", " · ".join(form_names), UiKit.EMBER, "Purchase them in PROGRESSION"))
-		if bool(_pick(_reward, ["challengeCompleted", "challenge_completed"], false)):
-			reward_column.add_child(_reward_row("CHALLENGE", "COMPLETE", UiKit.GOLD, "Claim the bonus in PROGRESSION"))
-		var achievements := _pick(_reward, ["achievementsUnlocked", "achievements_unlocked"], [])
-		if achievements is Array and not (achievements as Array).is_empty():
-			var achievement_names: Array = []
-			for achievement in achievements:
-				achievement_names.append(str(achievement).to_upper())
-			reward_column.add_child(_reward_row("ACHIEVEMENTS", " · ".join(achievement_names), UiKit.LAVENDER, ""))
-	reward_panel.add_child(reward_column)
-	_body.add_child(reward_panel)
-
-	var stats: Dictionary = {}
-	var stats_value: Variant = _winner.get("stats", {})
-	if stats_value is Dictionary:
-		stats = stats_value
-	if not stats.is_empty():
-		var stats_row := HFlowContainer.new()
-		stats_row.add_theme_constant_override("h_separation", 10)
-		stats_row.add_theme_constant_override("v_separation", 6)
-		if stats.has("best_combo"):
-			stats_row.add_child(_stat_card("BEST COMBO", str(int(stats["best_combo"]))))
-		if stats.has("vitality"):
-			stats_row.add_child(_stat_card("VITALITY", "%d%%" % int(round(float(stats["vitality"]) * 100.0))))
-		if stats.has("ki"):
-			stats_row.add_child(_stat_card("KI LEFT", str(int(stats["ki"]))))
-		if stats.has("damage"):
-			stats_row.add_child(_stat_card("DAMAGE", str(int(stats["damage"]))))
-		if stats_row.get_child_count() > 0:
-			_body.add_child(stats_row)
-
-	var hint := UiKit.mono("RUN IT BACK KEEPS YOUR PICKS · TITLE RETURNS TO THE MAIN MENU", 9, UiKit.MUTED)
-	_body.add_child(hint)
-	UiKit.fade_in(banner, 0.0, 0.24)
+			mastery_text = "%s · +%d LEVEL" % [mastery_text, levels] if levels == 1 else "%s · +%d LEVELS" % [mastery_text, levels]
+		_reward_box.add_child(_reward_row("MASTERY", mastery_text, UiKit.LAVENDER))
+	if xp_total == 0 and currency_total == 0 and after == 0 and before == 0:
+		_reward_box.add_child(UiKit.mono("NO REWARD DATA — PROGRESSION FEED PENDING.", 9, UiKit.MUTED))
 
 
-func _reward_row(label: String, value: String, color: Color, detail: String) -> VBoxContainer:
-	var column := UiKit.vbox(1)
-	var top := UiKit.hbox(10)
-	var label_node := UiKit.mono(label, 9, UiKit.MUTED)
-	label_node.custom_minimum_size = Vector2(120, 0)
-	label_node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	top.add_child(label_node)
-	var value_node := UiKit.display(value, 18, color)
-	value_node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(value_node)
-	column.add_child(top)
-	if detail != "":
-		var detail_node := UiKit.mono(detail, 8, UiKit.alpha(UiKit.MUTED, 0.85))
-		detail_node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		column.add_child(detail_node)
-	return column
+func _reward_row(label_text: String, value_text: String, color: Color) -> Control:
+	var row := UiKit.hbox(16)
+	var name_label := UiKit.mono(label_text, 10, UiKit.MUTED)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_label)
+	var value_label := UiKit.mono(value_text, 11, color)
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(value_label)
+	return row
 
 
-func _stat_card(label: String, value: String) -> PanelContainer:
-	var node := UiKit.panel(10, UiKit.LINE, UiKit.INK_SOFT)
-	node.custom_minimum_size = Vector2(126, 0)
-	var column := UiKit.vbox(1)
-	column.add_child(UiKit.mono(label, 8, UiKit.MUTED))
-	column.add_child(UiKit.display(value, 20))
-	node.add_child(column)
-	return node
+# --- tolerant reward flattening ---------------------------------------------
+
+func _flatten_reward(reward: Dictionary) -> Dictionary:
+	return {
+		"xp_total": _reward_int(reward, ["xp_total", "xpTotal"], _block_total(reward.get("xp", null))),
+		"currency_total": _reward_int(reward, ["currency_total", "currencyTotal"], _block_total(reward.get("currency", null))),
+		"mastery_before": _reward_int(reward, ["mastery_before", "masteryBefore"], 0),
+		"mastery_after": _reward_int(reward, ["mastery_after", "masteryAfter"], 0),
+		"levels_gained": _reward_int(reward, ["levels_gained", "levelsGained"], 0),
+		"first_win": bool(reward.get("first_win_with_fighter", reward.get("firstWinWithFighter", false))),
+		"challenge_complete": bool(reward.get("challenge_completed", reward.get("challengeCompleted", false))),
+		"achievements": _as_str_array(reward.get("achievements_unlocked", reward.get("achievementsUnlocked", []))),
+		"forms_ready": _as_str_array(reward.get("forms_ready", reward.get("formsReady", []))),
+		"outcome": str(reward.get("outcome", "")),
+	}
 
 
-func _breakdown_text(source: Variant, keys: Array) -> String:
-	if not (source is Dictionary):
-		return ""
-	var dict: Dictionary = source
-	var parts: Array = []
+func _block_total(value: Variant) -> int:
+	if value is Dictionary:
+		var block: Dictionary = value
+		return int(block.get("total", 0))
+	if value is int or value is float:
+		return int(value)
+	return 0
+
+
+func _reward_int(reward: Dictionary, keys: Array, fallback: int) -> int:
 	for key in keys:
-		if dict.has(key) and int(dict[key]) != 0:
-			parts.append("%s %d" % [str(key).to_upper(), int(dict[key])])
-	return " · ".join(parts)
-
-
-func _pick(source: Dictionary, keys: Array, fallback: Variant) -> Variant:
-	for key in keys:
-		if source.has(key):
-			return source[key]
+		var value: Variant = reward.get(key, null)
+		if value is int or value is float:
+			return int(value)
 	return fallback
+
+
+func _as_str_array(value: Variant) -> Array:
+	var out: Array = []
+	if value is Array:
+		for entry in value:
+			out.append(str(entry))
+	return out
+
+
+func _format(value: int) -> String:
+	var digits := str(absi(value))
+	var out := ""
+	for index in range(digits.length() - 1, -1, -1):
+		out = digits[index] + out
+		var from_right := digits.length() - index
+		if from_right % 3 == 0 and index > 0:
+			out = "," + out
+	return out
+
+
+# --- actions ----------------------------------------------------------------
+
+func _on_rematch() -> void:
+	if ui == null:
+		toast("UI SERVICE UNAVAILABLE")
+		return
+	ui.rematch_now()
+
+
+func _on_to_title() -> void:
+	if ui == null:
+		toast("UI SERVICE UNAVAILABLE")
+		return
+	ui.leave_match()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if event.is_action_pressed("ui_cancel"):
+		# Popping results would strand an empty stack; ESC returns to title.
+		get_viewport().set_input_as_handled()
+		_on_to_title()
+
+
+# --- procedural backdrop ----------------------------------------------------
+
+func _draw() -> void:
+	var width := size.x
+	var height := size.y
+	draw_rect(Rect2(Vector2.ZERO, size), UiKit.INK, true)
+	# Ember slash band across the middle — the title motif, settled.
+	var slash_height := clampf(height * 0.10, 30.0, 88.0)
+	var y := height * 0.40
+	var points := PackedVector2Array([
+		Vector2(0.0, y - slash_height * 0.4),
+		Vector2(width, y - slash_height * 0.9),
+		Vector2(width, y - slash_height * 0.9 + slash_height),
+		Vector2(0.0, y - slash_height * 0.4 + slash_height * 0.8),
+	])
+	draw_colored_polygon(points, UiKit.INK_RAISED)
+	draw_line(points[0], points[1], Color(UiKit.EMBER, 0.55), 2.0, true)
+	draw_line(points[3], points[2], Color(UiKit.GOLD, 0.25), 1.0, true)
+	var dot_color := Color(UiKit.GOLD, 0.10)
+	var step := 18.0
+	for col in range(12):
+		for row_index in range(8):
+			var point := Vector2(width - 210.0 + col * step, height - 150.0 + row_index * step)
+			if point.x < width - 20.0 and point.y < height - 20.0:
+				draw_circle(point, 1.2, dot_color)
+	draw_line(Vector2(0, 3.0), Vector2(width, 3.0), UiKit.EMBER, 2.0, true)

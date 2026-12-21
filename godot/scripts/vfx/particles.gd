@@ -143,8 +143,6 @@ func _make_slot(kind: int, index: int) -> Dictionary:
 	node.draw_pass_1 = _meshes[kind]
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.extra_cull_margin = 64.0
-	if kind == KIND_SPARK:
-		node.particle_flag_align_y = true
 	add_child(node)
 	return {"node": node, "pm": pm, "busy": 0.0, "ratio": 0.0}
 
@@ -166,6 +164,13 @@ func set_quality(density: float, tier: String) -> void:
 	for kind in [KIND_SPARK, KIND_EMBER, KIND_INK]:
 		_max_slots[kind] = int(slots[kind])
 		_budget[kind] = int(budgets[kind])
+		var pool: Array = _slots.get(kind, [])
+		for index in range(_max_slots[kind], pool.size()):
+			var slot: Dictionary = pool[index]
+			var emitter: GPUParticles3D = slot["node"]
+			emitter.emitting = false
+			slot["busy"] = 0.0
+			slot["ratio"] = 0.0
 		var mesh: QuadMesh = _meshes.get(kind)
 		if mesh != null and mesh.material is ShaderMaterial:
 			(mesh.material as ShaderMaterial).set_shader_parameter("quality_scale", clampf(_density, 0.35, 1.2))
@@ -191,8 +196,11 @@ func ink_burst(pos: Vector3, color: Color, power: float, rng: Rng) -> void:
 func _fire(kind: int, pos: Vector3, color: Color, power: float,
 		direction: Vector3, spread: float, rng: Rng) -> void:
 	ensure_setup()
-	if _estimated(kind) >= float(_budget[kind]):
+	var ratio := clampf(power, 0.1, 1.0)
+	var budget_left := float(_budget[kind]) - _estimated(kind)
+	if budget_left < float(AMOUNT[kind]) * 0.05:
 		return
+	ratio = minf(ratio, budget_left / float(AMOUNT[kind]))
 	var limit := int(_max_slots[kind])
 	var pick := -1
 	var best := 1.0e30
@@ -210,12 +218,14 @@ func _fire(kind: int, pos: Vector3, color: Color, power: float,
 	var slot: Dictionary = _slots[kind][pick]
 	var node: GPUParticles3D = slot["node"]
 	var pm: ParticleProcessMaterial = slot["pm"]
-	node.global_position = pos
+	if node.is_inside_tree():
+		node.global_position = pos
+	else:
+		node.position = pos
 	if direction.length_squared() > 0.0001:
 		pm.direction = direction.normalized()
 	pm.spread = spread
 	pm.color = color
-	var ratio := clampf(power, 0.1, 1.0)
 	node.amount_ratio = clampf(ratio, 0.05, 1.0)
 	node.seed = int(rng.next_uint())
 	node.restart()

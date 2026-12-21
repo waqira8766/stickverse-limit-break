@@ -11,7 +11,8 @@ extends Node3D
 ## VISIBILITY CONTRACT (the KO invisibility lesson):
 ##   * Every accessory is BUILT VISIBLE. Nothing is ever constructed hidden.
 ##   * Accessories are hidden ONLY by an explicit pass that runs when the
-##     form/tag is absent: apply_form(), restore_base(), set_visible(false).
+##     form/tag is absent: apply_form(), restore_base(),
+##     set_accessories_visible(false).
 ##     attach() itself leaves every family visible; the caller settles them
 ##     right after with restore_base() (untransformed) or apply_form(form).
 ##   * This layer NEVER hides the rig. restore_base() and apply_form(null)
@@ -170,10 +171,10 @@ func _init() -> void:
 
 ## rig contract (RigBuilder): { "root": Node3D, "skeleton": Skeleton3D,
 ## "bones": {name -> Node3D}, "meshes": [MeshInstance3D], plus optional
-## "hair_type", "stand_style", "has_stand", "fx_seed", "anchors" (see
-## docs/FORMS_GODOT.md). Parents this layer under rig.root, builds every
-## accessory family VISIBLE, and leaves them that way — settle with
-## restore_base()/apply_form().
+## "hair_type", "stand_style", "has_stand", "fighter_id", "palette",
+## "quality", "fx_seed", "anchors" (see docs/FORMS_GODOT.md). Parents this
+## layer under rig.root, builds every accessory family VISIBLE, and leaves
+## them that way — settle with restore_base()/apply_form().
 func attach(rig: Dictionary) -> void:
 	if not (rig.get("root") is Node3D):
 		push_warning("FormLayer.attach: rig.root missing or not a Node3D — layer stays inert")
@@ -250,6 +251,8 @@ func restore_base() -> void:
 		_aura_light.light_energy = 0.0
 	_pulse = 0.0
 	_punch = 0.0
+	if _stand_rig != null and _stand_rig.has_method("fade"):
+		_stand_rig.call("fade", 0.0) # the StandRig way to dismiss the body
 	if _stand_rig != null and _stand_rig.has_method("restore_base"):
 		_stand_rig.call("restore_base")
 
@@ -257,7 +260,13 @@ func restore_base() -> void:
 ## Hides (or re-shows) the accessories ONLY. Never touches the rig — not its
 ## nodes, not their visibility. Use for KO/ragdoll hand-offs where the view
 ## owns what the fighter looks like.
-func set_visible(accessories: bool) -> void:
+##
+## RENAMED (Godot 4.8 correction): this used to be `set_visible`, banking on
+## the claim that script methods shadow native property setters for explicit
+## calls. They do not — native methods win every call site (verified: the
+## call silently set this node's own `visible` instead). The accessory kill
+## switch needs its own name to be reachable at all.
+func set_accessories_visible(accessories: bool) -> void:
 	_accessories_on = accessories
 	_sync_visibility()
 
@@ -274,20 +283,22 @@ func set_energy(e: float) -> void:
 
 
 ## Stand tracking sample (TS setPose): where the spectral stand should glide.
+## Delegates to a real StandRig as set_owner_transform (y pinned to the ground;
+## the view can drive the stand directly for airborne owners).
 func set_pose(x: float, z: float, facing: float, walk_phase: float, walking: bool) -> void:
 	_stand_x = x + facing * 0.6
 	_stand_z = z - 0.34
 	_stand_reach = 0.08 + ((1.0 - cos(walk_phase)) * 0.05 if walking else 0.0)
 	_walking = walking
-	if _stand_rig != null and _stand_rig.has_method("set_pose"):
-		_stand_rig.call("set_pose", x, z, facing, walk_phase, walking)
+	if _stand_rig != null and _stand_rig.has_method("set_owner_transform"):
+		_stand_rig.call("set_owner_transform", x, 0.0, z, facing)
 
 
 ## Counter-swing when the fighter commits to an attack (TS punchNow).
 func punch_now() -> void:
 	_punch = 1.0
-	if _stand_rig != null and _stand_rig.has_method("punch_now"):
-		_stand_rig.call("punch_now")
+	if _stand_rig != null and _stand_rig.has_method("punch"):
+		_stand_rig.call("punch", 1.0)
 
 
 ## Presentation frame tick. dt: frame delta (render-side only). elapsed:
@@ -299,13 +310,13 @@ func update(dt: float, elapsed: float, attacking: bool) -> void:
 	_time = elapsed
 	var target := clampf(_aura_target, 0.0, 1.0)
 	if _fade < target:
-		.fade = minf(target, _fade + dt * FADE_IN)
+		_fade = minf(target, _fade + dt * FADE_IN)
 	else:
-		.fade = maxf(target, _fade - dt * FADE_OUT)
+		_fade = maxf(target, _fade - dt * FADE_OUT)
 	if attacking:
-		.pulse = minf(1.0, _pulse + dt * PULSE_UP)
+		_pulse = minf(1.0, _pulse + dt * PULSE_UP)
 	else:
-		.pulse = maxf(0.0, _pulse - dt * PULSE_DOWN)
+		_pulse = maxf(0.0, _pulse - dt * PULSE_DOWN)
 	_punch = maxf(0.0, _punch - dt * PUNCH_DECAY)
 	if not _form_active:
 		_aura_light.light_energy = 0.0
@@ -328,7 +339,7 @@ func update(dt: float, elapsed: float, attacking: bool) -> void:
 	if bool(_family_on.get("hair", false)):
 		_update_long_hair(presence)
 	if bool(_family_on.get("stand", false)):
-		_update_stand(presence)
+		_update_stand(presence, dt)
 	# TS keeps the form light on for any active form, not just aura tags.
 	_aura_light.light_color = _aura_color
 	_aura_light.light_energy = presence * (0.9 + energy01 * 1.1 + _pulse * 0.5)
@@ -410,7 +421,12 @@ func _part(parent: Node3D, mesh: Mesh, mat: Material, part_name: String, priorit
 	mi.name = part_name
 	mi.mesh = mesh
 	mi.material_override = mat
-	mi.render_priority = priority
+	# Godot 4.8 removed GeometryInstance3D.render_priority (the node write was a
+	# runtime error that aborted _part BEFORE add_child, leaving every family
+	# group empty). Render order lives on the material now — one material per
+	# family, uniform priority per material, so this is equivalent.
+	if mat is BaseMaterial3D:
+		(mat as BaseMaterial3D).render_priority = priority
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Built visible — the KO lesson: hiding is always an explicit later act.
 	parent.add_child(mi)
@@ -489,6 +505,7 @@ func _build_crackle() -> void:
 	for i in ARC_COUNT:
 		var arc := _part(g, arc_mesh, _crackle_mat, "form_arc_%d" % i, 3)
 		arc.position = _anchor_pos("chest")
+		arc.scale = Vector3(1.0, 1.0, 0.02) # stub until the first seeded re-pick
 		_arcs.append(arc)
 
 
@@ -585,6 +602,428 @@ func _build_chakra() -> void:
 		var arm := _part(g, _sphere(0.16), _chakra_mat, "form_chakra_arm_%d" % i, 3)
 		arm.scale = Vector3(0.9, 2.4, 0.9)
 		arm.position = Vector3(sx * 0.66, 0.02, 0.14)
-	_shell_arms.append(arm) if false # placeholder no-op (kept for symmetry)
+
+
+func _build_long_hair() -> void:
+	var g := _make_group("hair")
+	# TS hangs the sheets on the hairBack bone so animator sway carries them;
+	# the Godot rig names that bone hair_1 (pose-library mapping).
+	var anchor := _hair_anchor()
+	var fallback := _anchor_pos("head") + Vector3(0.0, 0.1, 0.0)
+	var offsets := [Vector3(0.0, -0.44, -0.1), Vector3(0.0, -0.26, -0.16)]
+	var scales := [Vector3(0.78, 2.3, 0.34), Vector3(0.86, 1.6, 0.4)]
+	var radii := [0.3, 0.24]
+	for i in 2:
+		var parent: Node3D = g
+		if anchor != null:
+			parent = anchor
+		var sheet := _part(parent, _sphere(float(radii[i])), _hair_sheet_mat, "form_long_hair_%d" % i, -2)
+		sheet.scale = scales[i] as Vector3
+		if anchor != null:
+			sheet.position = offsets[i] as Vector3
+			_external_parts.append(sheet) # lives under a rig bone: free by hand
+		else:
+			sheet.position = fallback + (offsets[i] as Vector3)
+		_hair_sheets.append(sheet)
+
+
+func _build_stand() -> void:
+	var g := _make_group("stand")
+	if _has_stand and ClassDB.class_exists("StandRig"):
+		# Real StandRig (W32) present: delegate the stand. It stays unbuilt
+		# (a cheap empty node) unless the rig names a fighter with a stand.
+		var inst: Variant = ClassDB.instantiate("StandRig")
+		if inst is Node:
+			_stand_rig = inst
+			g.add_child(inst)
+			var fighter_id := String(_rig.get("fighter_id", ""))
+			if fighter_id != "" and _stand_rig.has_method("stand_id_for_owner"):
+				var stand_id := String(_stand_rig.call("stand_id_for_owner", fighter_id))
+				if stand_id != "" and _stand_rig.has_method("build"):
+					_stand_rig.call("build", stand_id, _rig.get("palette", {}), int(_rig.get("quality", 1)))
+			return
+	# TS fallback stand (FormLayer.ts buildStand): blobby low-poly segments —
+	# Godot has no horn-torus primitive, unit spheres with the TS scale
+	# triples give the same silhouette at the same offsets.
+	var body := Node3D.new()
+	body.name = "form_stand_body"
+	g.add_child(body)
+	var segs := [
+		[Vector3(0.3, 0.23, 0.23), Vector3(0.0, 1.18, 0.0), 0.0],
+		[Vector3(0.2, 0.21, 0.13), Vector3(0.0, 0.7, 0.0), 0.0],
+		[Vector3(0.21, 0.1, 0.15), Vector3(0.15, 1.4, 0.0), 0.6],
+		[Vector3(0.21, 0.1, 0.15), Vector3(-0.15, 1.4, 0.0), -0.6],
+		[Vector3(0.09, 0.25, 0.065), Vector3(0.17, 0.25, 0.0), 0.0],
+		[Vector3(0.09, 0.25, 0.065), Vector3(-0.17, 0.25, 0.0), 0.0],
+	]
+	var seg_mesh := _sphere(2.0) # TS TorusGeometry(1, 1) spans ±2 pre-scale
+	for i in segs.size():
+		var spec: Array = segs[i]
+		var seg := _part(body, seg_mesh, _stand_mat, "form_stand_seg_%d" % i, 3)
+		seg.scale = spec[0] as Vector3
+		seg.position = spec[1] as Vector3
+		seg.rotation.z = float(spec[2])
+	var head := _part(body, _sphere(0.15), _stand_mat, "form_stand_head", 3)
+	head.scale = Vector3(0.9, 1.06, 0.9)
+	head.position = Vector3(0.0, 1.62, 0.02)
+	var arms := _part(body, _sphere(0.1), _stand_mat, "form_stand_arms", 3)
+	arms.scale = Vector3(1.5, 0.55, 0.8)
+	arms.position = Vector3(0.06, 1.3, 0.08)
+	var fist := _part(body, _sphere(0.14), _stand_mat, "form_stand_fist", 3)
+	fist.position = Vector3(0.14, 1.34, 0.2)
+	if _stand_style == "giant":
+		body.scale = Vector3(1.35, 1.35, 1.35)
+	_stand_parts = [body, arms, fist, head] # TS standParts order
+
+
+# ------------------------------------------------------------------- updates
+
+func _update_aura(presence: float, breath: float, flicker: float, boost: float) -> void:
+	# TS: rim 0.15*boost*presence*flicker, core 0.26*boost*presence*breath.
+	_aura_rim_mat.albedo_color = Color(_aura_color, 0.15 * boost * presence * flicker)
+	_aura_core_mat.albedo_color = Color(_aura2_color, 0.26 * boost * presence * breath)
+	_aura_planes[0].rotation.y = _time * 0.35 + PI * 0.25
+	_aura_planes[1].rotation.y = -_time * 0.35 - PI * 0.25
+
+
+func _update_crackle(presence: float, dt: float, flicker: float) -> void:
+	var bursts := pow(0.5 + 0.5 * sin(_time * 9.1 + sin(_time * 3.3)), 5.0)
+	_crackle_mat.albedo_color = Color(_aura2_color, 0.3 * presence * (0.55 + 0.45 * bursts) * flicker)
+	_crackle_flares[0].rotation = Vector3(-0.3, _time * 2.1, sin(_time * 5.0) * 0.12)
+	_crackle_flares[1].rotation = Vector3(0.32, -_time * 1.4, 0.0)
+	_arc_timer += dt
+	if _arc_timer >= ARC_RESEED:
+		_arc_timer -= ARC_RESEED
+		_reseed_arcs()
+
+
+## Arcs jump between seeded bone pairs; the presentation Rng stream keeps the
+## crackle deterministic for a given fx_seed (no randi()/randf() anywhere).
+func _reseed_arcs() -> void:
+	if _arc_pairs.is_empty() or _arcs.is_empty():
+		return
+	for arc in _arcs:
+		var pair: Array = _fx_rng.pick(_arc_pairs)
+		var a := _anchor_pos(String(pair[0])) + _jitter()
+		var b := _anchor_pos(String(pair[1])) + _jitter()
+		var mid := (a + b) * 0.5
+		var dir := b - a
+		var arc_len := maxf(dir.length(), 0.02)
+		dir = dir / arc_len
+		var up := Vector3.UP
+		if absf(dir.dot(Vector3.UP)) > 0.99:
+			up = Vector3.BACK
+		arc.transform = Transform3D(Basis.looking_at(dir, up), mid)
+		arc.scale = Vector3(1.0, 1.0, arc_len)
+		arc.visible = _fx_rng.chance(0.75)
+
+
+func _jitter() -> Vector3:
+	return Vector3(_fx_rng.range(-0.07, 0.07), _fx_rng.range(-0.07, 0.07), _fx_rng.range(-0.07, 0.07))
+
+
+func _update_wings(presence: float) -> void:
+	_wing_mat.albedo_color = Color(_aura_color.lerp(_aura2_color, 0.4), 0.34 * presence)
+	var flap := sin(_time * 2.6) * 0.2
+	var anchor := _anchor_pos("back")
+	_wings[0].position = anchor + Vector3(0.07, 0.14, -0.16)
+	_wings[1].position = anchor + Vector3(-0.07, 0.14, -0.16)
+	_wings[0].rotation.z = flap
+	_wings[1].rotation.z = -flap
+
+
+func _update_orbs(presence: float, breath: float, dt: float) -> void:
+	_orb_mat.albedo_color = Color(_aura2_color.lerp(Color.BLACK, 0.5), 0.6 * presence * (0.85 + 0.15 * breath))
+	var center := _anchor_pos("chest") + Vector3(0.0, -0.06, 0.0)
+	var k := clampf(dt * 12.0, 0.0, 1.0)
+	for i in _orbs.size():
+		# TS phase offset is the "lag"; the positional damp trails fast moves.
+		var angle := _time * 0.9 + float(i) / float(_orbs.size()) * TAU
+		var target := center + Vector3(
+			cos(angle) * ORB_RADIUS,
+			sin(_time * 1.3 + float(i) * 1.7) * 0.08,
+			sin(angle) * ORB_RADIUS)
+		_orbs[i].position = _orbs[i].position.lerp(target, k)
+		_orbs[i].rotation.y = _time * 1.6 + float(i)
+
+
+func _update_shells(presence: float, breath: float) -> void:
+	# Susanoo is a dense armour giant; biju/chakra shells read lighter (TS).
+	var heavy := bool(_family_on.get("susanoo", false))
+	_avatar_mat.albedo_color = Color(_aura_color.lerp(Color.BLACK, 0.48 if heavy else 0.26), (0.22 + 0.06 * breath + _pulse * 0.12) * presence)
+	_chakra_mat.albedo_color = Color(_aura2_color, (0.3 + 0.1 * breath + _pulse * 0.12) * presence)
+	var chest := _anchor_pos("chest")
+	var pulse_scale := 1.0 + _pulse * 0.04
+	_susanoo_group.scale = Vector3(pulse_scale, pulse_scale, pulse_scale)
+	_susanoo_group.rotation.y = sin(_time * 0.9) * 0.05
+	_susanoo_group.position = chest
+	_shell_skull.position = (_anchor_pos("head") - chest) + Vector3(0.0, 0.55, 0.04)
+	for i in _shell_arms.size():
+		var bone_name := "upperarm_r" if i == 0 else "upperarm_l"
+		_shell_arms[i].position = (_anchor_pos(bone_name) - chest) + _shell_arm_offsets[i]
+	_chakra_group.position = chest + Vector3(0.0, -0.2, 0.0)
+	_chakra_shell.scale = CHAKRA_SCALE * (1.0 + _pulse * 0.05)
+
+
+func _update_long_hair(presence: float) -> void:
+	_hair_sheet_mat.albedo_color = Color(_aura_color, 0.15 * presence)
+	_hair_sheets[0].rotation.x = sin(_time * 2.2) * 0.07
+	_hair_sheets[1].rotation.x = sin(_time * 2.2 + 0.8) * 0.05
+
+
+func _update_stand(presence: float, dt: float) -> void:
+	if _stand_rig != null:
+		# Real StandRig seam: update(dt, elapsed) + fade(presence) as the
+		# form-intensity mapping (unknown methods are skipped by design).
+		if _stand_rig.has_method("update"):
+			_stand_rig.call("update", dt, _time)
+		if _stand_rig.has_method("fade"):
+			_stand_rig.call("fade", clampf(presence, 0.0, 1.0))
+		return
+	var amount := maxf(presence, (1.0 - presence) * IDLE_STAND)
+	var on := amount > 0.004
+	for p in _stand_parts:
+		p.visible = on
+	if not on:
+		return
+	_stand_mat.albedo_color = Color(_stand_tint, (0.4 if _stand_tagged else 0.32) * amount)
+	var body := _stand_parts[0]
+	body.position.x += (_stand_x - body.position.x) * 0.32
+	body.position.z += (_stand_z - body.position.z) * 0.32
+	body.position.y = absf(sin(_time * 6.5)) * 0.02 if _walking else 0.0
+	body.rotation.y = sin(_time * 0.7) * 0.05
+	var swing := maxf(_punch, _pulse * 0.35)
+	_stand_parts[1].rotation.x = -0.15 - swing * 1.15
+	var fist := _stand_parts[2]
+	fist.position = Vector3(0.14 + _stand_reach * 0.3, 1.34 + swing * 0.06, 0.2 + _stand_reach + swing * 0.4)
+	fist.scale = Vector3.ONE * (0.9 + swing * 0.45)
+
+
+# -------------------------------------------------------------------- tints
+
+func _apply_tints(appearance: Dictionary) -> void:
+	_clear_overlays()
+	var hair_color := _opt_color(appearance, "hairColor")
+	var eye_color := _opt_color(appearance, "eyeColor")
+	var accent := _aura_color # TS tints the outfit toward the aura colour...
+	if appearance.has("accent"):
+		accent = Color.from_string(String(appearance["accent"]), _aura_color) # ...unless accent says otherwise
+	for mi in _tint_meshes:
+		var kind := String(_mesh_kinds.get(mi, "body"))
+		var target: Color
+		var strength := OUTFIT_TINT
+		if kind == "hair" and hair_color != null:
+			target = hair_color
+			strength = HAIR_TINT
+		elif kind == "eye" and eye_color != null:
+			target = eye_color
+			strength = EYE_TINT
+		else:
+			target = accent
+		var overlay := _tint_overlay(mi, target, strength)
+		mi.material_overlay = overlay
+		_overlays.append({"mesh": mi, "mat": overlay})
+
+
+func _opt_color(data: Dictionary, key: String) -> Variant:
+	if not data.has(key):
+		return null
+	return Color.from_string(String(data[key]), Color.WHITE)
+
+
+## Duplicates the mesh's active material and lerps its albedo toward the form
+## colour. The base material is never modified — restore just drops overlays.
+func _tint_overlay(mi: MeshInstance3D, target: Color, strength: float) -> Material:
+	var base: Material = null
+	# get_surface_count() is a Mesh method — calling it on the MeshInstance3D
+	# was a runtime error that aborted _apply_tints (no overlay ever applied).
+	if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+		base = mi.get_active_material(0)
+	if base is BaseMaterial3D:
+		var bm := (base.duplicate() as BaseMaterial3D)
+		bm.albedo_color = bm.albedo_color.lerp(target, strength)
+		return bm
+	if base is ShaderMaterial:
+		var sm := (base.duplicate() as ShaderMaterial)
+		var cur: Variant = sm.get_shader_parameter("albedo")
+		if cur is Color:
+			sm.set_shader_parameter("albedo", (cur as Color).lerp(target, strength))
+		else:
+			# Unknown toon shader: pass the target through the two conventional
+			# uniform names; the rig's shader decides which it honours.
+			sm.set_shader_parameter("albedo", target)
+			sm.set_shader_parameter("tint", target)
+		return sm
+	var std := StandardMaterial3D.new()
+	std.albedo_color = target
+	return std
+
+
+func _clear_overlays() -> void:
+	for entry in _overlays:
+		var mi: MeshInstance3D = entry["mesh"]
+		if is_instance_valid(mi):
+			mi.material_overlay = null # overlay resources are refcounted away
+	_overlays.clear()
+
+
+## longHair family: grow the rig's own hair meshes (recorded base scale).
+func _apply_hair_swap(on: bool) -> void:
+	for mi in _hair_meshes:
+		var base: Vector3 = _hair_base_scale[mi]
+		if on:
+			mi.scale = base * HAIR_GROW
+		else:
+			mi.scale = base
+
+
+# -------------------------------------------------------------------- utils
+
+func _collect_meshes(meshes_in: Array) -> void:
+	_tint_meshes = []
+	_mesh_kinds = {}
+	_hair_meshes = []
+	_hair_base_scale = {}
+	var found: Array = meshes_in
+	if found.is_empty() and _rig_root != null:
+		found = _rig_root.find_children("*", "MeshInstance3D", true, false)
+	for m in found:
+		var mi := m as MeshInstance3D
+		if mi == null:
+			continue
+		_tint_meshes.append(mi)
+		var lower := mi.name.to_lower()
+		var kind := "body"
+		if lower.contains("hair"):
+			kind = "hair"
+		elif lower.contains("eye"):
+			kind = "eye"
+		_mesh_kinds[mi] = kind
+		if kind == "hair":
+			_hair_meshes.append(mi)
+			_hair_base_scale[mi] = mi.scale
+
+
+func _build_pairs() -> void:
+	_arc_pairs = []
+	for i in ARC_BONES.size():
+		for j in range(i + 1, ARC_BONES.size()):
+			_arc_pairs.append([ARC_BONES[i], ARC_BONES[j]])
+
+
+func _sync_visibility() -> void:
+	for fam in _family_groups:
+		var g := _family_groups[fam] as Node3D
+		if g != null:
+			g.visible = _accessories_on and bool(_family_on.get(fam, false))
+	# Long-hair sheets hang on the rig's hair bone (TS sway), so the family
+	# switch must reach outside this node's subtree explicitly.
+	var hair_on := _accessories_on and bool(_family_on.get("hair", false))
+	for sheet in _external_parts:
+		if is_instance_valid(sheet):
+			sheet.visible = hair_on
+	if _aura_light != null:
+		_aura_light.visible = _accessories_on and _form_active
+
+
+func _is_spiky() -> bool:
+	return SPIKY_HAIR.has(_hair_type.to_lower())
+
+
+func _has_norm_tag(norm_tag: String) -> bool:
+	for raw in _tags:
+		if _norm(raw) == norm_tag:
+			return true
+	return false
+
+
+func _anchor(name: String) -> Node3D:
+	var anchors: Dictionary = _rig.get("anchors", {})
+	if anchors.get(name) is Node3D:
+		var a: Node3D = anchors[name]
+		return a
+	if _bones.get(name) is Node3D:
+		var b: Node3D = _bones[name]
+		return b
+	return null
+
+
+## rig-local position of an anchor bone, with bind-pose fallback. The "back"
+## anchor falls back to the chest bone (wings sit behind the chest).
+func _anchor_pos(name: String) -> Vector3:
+	var node := _anchor(name)
+	if node == null and name == "back":
+		node = _anchor("chest")
+	if node != null:
+		return to_local(node.get_global_position())
+	return _fallback_pos(name)
+
+
+func _fallback_pos(name: String) -> Vector3:
+	if BONE_FALLBACK.has(name):
+		var v: Vector3 = BONE_FALLBACK[name]
+		return v
+	var c: Vector3 = BONE_FALLBACK["chest"]
+	return c
+
+
+## hair_1..hair_4 (pose library maps hairBack -> hair_1), then the head.
+func _hair_anchor() -> Node3D:
+	var anchors: Dictionary = _rig.get("anchors", {})
+	if anchors.get("hair") is Node3D:
+		var h: Node3D = anchors["hair"]
+		return h
+	for b in ["hair_1", "hair_2", "hair_3", "hair_4"]:
+		if _bones.get(b) is Node3D:
+			var node: Node3D = _bones[b]
+			return node
+	if _bones.get("head") is Node3D:
+		var head: Node3D = _bones["head"]
+		return head
+	return null
+
+
+# ------------------------------------------------------------------ teardown
+
+func _teardown() -> void:
+	for sheet in _external_parts:
+		if is_instance_valid(sheet):
+			sheet.free() # parented under rig bones — not swept with the groups
+	_external_parts = []
+	for fam in _family_groups:
+		var g := _family_groups[fam] as Node3D
+		if g != null and is_instance_valid(g):
+			g.free()
+	_family_groups = {}
+	_stand_rig = null
+	_aura_planes = []
+	_crackle_flares = []
+	_arcs = []
+	_wings = []
+	_orbs = []
+	_susanoo_ribs = []
+	_shell_arms = []
+	_shell_arm_offsets = []
+	_hair_sheets = []
+	_stand_parts = []
+	_shell_skull = null
+	_chakra_shell = null
+	_susanoo_group = null
+	_chakra_group = null
+	_arc_pairs = []
+	_family_on = {}
+
+
+## TS dispose(): clears overlays/scales, frees accessories, unparents the
+## layer. The rig is untouched; the caller may free() the node afterwards.
+func detach() -> void:
+	_clear_overlays()
+	_apply_hair_swap(false)
+	_teardown()
+	_attached = false
+	_form_active = false
+	if get_parent() != null:
+		get_parent().remove_child(self)
+
 
 

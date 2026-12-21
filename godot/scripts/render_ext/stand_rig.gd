@@ -12,7 +12,7 @@ extends Node3D
 ## silhouettes with strong shape language, not realistic bodies.
 ##
 ## KO/visibility policy (the corrected TS lesson): a built rig is VISIBLE by
-## default and hides ONLY through this API (fade(0) or set_visible(false)).
+## default and hides ONLY through this API (fade(0) or visible = false).
 ## Nothing inside this rig auto-hides on ko/round events; the battle view
 ## decides, exactly like the fighter rig (hide only when a ragdoll actually
 ## takes over).
@@ -142,7 +142,7 @@ static func stand_id_for_owner(fighter_id: String) -> String:
 ##   - the richer roster palette { aura, aura2, eye, energy, accent } — those
 ##     keys override the canon stand colors.
 ## `quality`: 0 low / 1 medium / 2 high — radial/cap counts only, never motion.
-## The built rig is VISIBLE by default; hiding happens only via fade()/set_visible().
+## The built rig is VISIBLE by default; hiding happens only via fade() or visible = false.
 func build(stand_id: String, palette: Dictionary, quality: int) -> StandRig:
 	if _built:
 		return self
@@ -253,13 +253,13 @@ func build(stand_id: String, palette: Dictionary, quality: int) -> StandRig:
 	# per-stand signature silhouettes
 	match _stand_id:
 		"star_platinum":
-			_build_star_platinum(s, rf, sh, radial)
+			_build_star_platinum(s, sh)
 		"the_world":
 			_build_the_world(s, rf, radial)
 		"gold_experience":
 			_build_gold_experience(s, rf, head_r, radial)
 		"crazy_diamond":
-			_build_crazy_diamond(s, rf, sh, head_r, radial)
+			_build_crazy_diamond(s, rf, sh, head_r)
 		"king_crimson":
 			_build_king_crimson(s, rf, radial)
 
@@ -314,9 +314,11 @@ func fade(alpha: float) -> void:
 
 ## Explicit visibility switch. Distinct from fade(): this hard-hides the
 ## node (intro/round logic, ragdoll takeover), while fade only dissolves the
-## spectral body. The rig itself never calls this — the battle view decides.
-func set_visible(is_shown: bool) -> void:
-	visible = is_shown
+## spectral body. REMOVED as a script method (Godot 4.8): redeclaring the
+## native `set_visible` never executes — native methods win every call site —
+## so it was dead code that also tripped the project's warning-as-error
+## native_method_override diagnostic. Callers get the identical behaviour from
+## the native property: `stand.visible = on` (or Node3D.set_visible(on)).
 
 
 ## Per-render-frame presentation update. `dt` drives lag/envelope easing,
@@ -467,7 +469,7 @@ static func _punch_envelope(t: float) -> float:
 # -- per-stand silhouettes ---------------------------------------------------
 
 
-func _build_star_platinum(s: float, rf: float, sh: float, radial: int) -> void:
+func _build_star_platinum(s: float, sh: float) -> void:
 	# Broad shoulder slabs + the warrior head crest (gold accents).
 	var st := _st()
 	_slab(st, Vector3(-sh, 0.21 * s, 0.0), Vector3(0.17 * s, 0.1 * s, 0.14 * s), 0.78)
@@ -500,7 +502,7 @@ func _build_gold_experience(s: float, rf: float, head_r: float, radial: int) -> 
 	_attach_mesh("head", sth.commit(), _mat_accent)
 
 
-func _build_crazy_diamond(s: float, rf: float, sh: float, head_r: float, radial: int) -> void:
+func _build_crazy_diamond(s: float, rf: float, sh: float, head_r: float) -> void:
 	# Angular beveled plates + diamond motifs on chest, head and forearms.
 	var st := _st()
 	_slab(st, Vector3(-sh, 0.21 * s, 0.0), Vector3(0.15 * s, 0.09 * s, 0.13 * s), 0.8)
@@ -686,17 +688,17 @@ static func _sph(center: Vector3, r: float, phi: float, theta: float, squash: Ve
 ## fins, eyes). Faces the -z/+z axis; `basis`/`origin` place and orient it.
 static func _plate(st: SurfaceTool, outline: PackedVector2Array, thickness: float, basis: Basis, origin: Vector3) -> void:
 	var centroid := Vector2.ZERO
-	for pt in outline:
-		centroid += pt
-	centroid /= float(outline.size())
 	var n := outline.size()
 	for i in n:
-		_extruded_quad(st, outline[i], outline[(i + 1) % n], centroid, thickness, basis, origin)
+		centroid += outline[i]
+	centroid /= float(n)
+	for i in n:
+		_extruded_tri(st, outline[i], outline[(i + 1) % n], centroid, thickness, basis, origin)
 
 
-## One extruded quad (front/back faces + rim) — also used directly for
-## chevron bands, which are two quads (non-convex, unsafe for a fan).
-static func _extruded_quad(st: SurfaceTool, a: Vector2, b: Vector2, c: Vector2, thickness: float, basis: Basis, origin: Vector3) -> void:
+## Extruded triangle: front/back faces + rim on edge a-b (fan unit for plates;
+## centroid edges are interior and need no rim).
+static func _extruded_tri(st: SurfaceTool, a: Vector2, b: Vector2, c: Vector2, thickness: float, basis: Basis, origin: Vector3) -> void:
 	var half := thickness * 0.5
 	var wa := origin + basis * Vector3(a.x, a.y, half)
 	var wb := origin + basis * Vector3(b.x, b.y, half)
@@ -710,6 +712,45 @@ static func _extruded_quad(st: SurfaceTool, a: Vector2, b: Vector2, c: Vector2, 
 	st.add_vertex(wa2)
 	st.add_vertex(wc2)
 	st.add_vertex(wb2)
+	_edge_rim(st, a, b, half, basis, origin)
+
+
+## Extruded quad (front/back faces + rim on all four boundary edges) —
+## chevron bands, which are two quads (non-convex, unsafe for a centroid fan).
+static func _extruded_quad(st: SurfaceTool, a: Vector2, b: Vector2, c: Vector2, d: Vector2, thickness: float, basis: Basis, origin: Vector3) -> void:
+	var half := thickness * 0.5
+	var wa := origin + basis * Vector3(a.x, a.y, half)
+	var wb := origin + basis * Vector3(b.x, b.y, half)
+	var wc := origin + basis * Vector3(c.x, c.y, half)
+	var wd := origin + basis * Vector3(d.x, d.y, half)
+	var wa2 := origin + basis * Vector3(a.x, a.y, -half)
+	var wb2 := origin + basis * Vector3(b.x, b.y, -half)
+	var wc2 := origin + basis * Vector3(c.x, c.y, -half)
+	var wd2 := origin + basis * Vector3(d.x, d.y, -half)
+	st.add_vertex(wa)
+	st.add_vertex(wb)
+	st.add_vertex(wc)
+	st.add_vertex(wa)
+	st.add_vertex(wc)
+	st.add_vertex(wd)
+	st.add_vertex(wa2)
+	st.add_vertex(wd2)
+	st.add_vertex(wc2)
+	st.add_vertex(wa2)
+	st.add_vertex(wc2)
+	st.add_vertex(wb2)
+	_edge_rim(st, a, b, half, basis, origin)
+	_edge_rim(st, b, c, half, basis, origin)
+	_edge_rim(st, c, d, half, basis, origin)
+	_edge_rim(st, d, a, half, basis, origin)
+
+
+## Rim strip (two triangles) for one 2D outline edge, extruded to ±half.
+static func _edge_rim(st: SurfaceTool, pa: Vector2, pb: Vector2, half: float, basis: Basis, origin: Vector3) -> void:
+	var wa := origin + basis * Vector3(pa.x, pa.y, half)
+	var wb := origin + basis * Vector3(pb.x, pb.y, half)
+	var wa2 := origin + basis * Vector3(pa.x, pa.y, -half)
+	var wb2 := origin + basis * Vector3(pb.x, pb.y, -half)
 	st.add_vertex(wa)
 	st.add_vertex(wa2)
 	st.add_vertex(wb2)

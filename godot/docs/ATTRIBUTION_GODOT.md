@@ -8,27 +8,98 @@ artwork, models, textures, music, logos, fonts (non-licensed), or dialogue
 from any franchise is used or permitted. Everything shipped under `godot/`
 is either:
 
-- **generated procedurally** by scripts in `godot/tools_asset/` (original
+- **generated procedurally** by named scripts in this repository (original
   work of this project), or
-- **permissively licensed** third-party content listed in the table below
-  (accepted licenses: MIT, Apache-2.0, CC0, CC-BY, OFL; **no GPL** in
-  shipped code/assets).
+- **permissively licensed** third-party content listed below (accepted
+  licenses: MIT, Apache-2.0, CC0, CC-BY, OFL; **no GPL** in shipped
+  code/assets).
 
 **This build is not licensed for commercial publication.** Before any
 public commercial release, an original-name rebrand and a full asset audit
 are required.
 
+Completeness is machine-checked: `tools_asset/audit_attribution.sh`
+verifies every file under `assets/` matches a pattern documented in this
+file and exits nonzero on any unaccounted file. Current inventory:
+**401 files** (202 content files + 199 `.import` sidecars), all accounted
+for. See `docs/LICENSE_AUDIT.md` for the licence posture summary.
+
+## Inventory (authoritative counts)
+
+| Directory | Content files | Sidecars | Total | Provenance |
+| --- | --- | --- | --- | --- |
+| `assets/portraits/` | 100 PNG | 100 `.import` | 200 | Generated — `portrait_gen.gd` |
+| `assets/icons/` | 64 icon PNG + 1 atlas PNG + 1 `atlas.json` | 65 `.import` | 131 | Generated — `icons_gen.gd` |
+| `assets/textures/` | 5 PNG | 5 `.import` | 10 | Generated — `gen_textures.py` / `gen_textures.gd` |
+| `assets/audio/sfx/` | 29 OGG | 29 `.import` | 58 | Third-party CC0 (see `docs/AUDIO_ASSETS.md`) |
+| `assets/fonts/` | 2 OFL license texts | — | 2 | Third-party OFL |
+| **Total** | **202** | **199** | **401** | |
+
+`assets/audio/ambience/` exists and is intentionally empty (no ambience beds
+shipped; the score is synthesized in-engine — see `docs/AUDIO_ASSETS.md`).
+
+`.import` sidecars are Godot-generated metadata for their sibling files and
+inherit that file's provenance; they are not separate assets.
+
+## Generated assets (original work — no third-party rights)
+
+Each category below is a deterministic, reproducible output of a committed
+generator script. These are original works of this project; no third-party
+rights attach to them.
+
+### Portraits — 100 PNG (`assets/portraits/`)
+
+- **Generator:** `scripts/render_ext/portrait_gen.gd` (`PortraitGen`,
+  SceneTree script; rigs via `scripts/render/rig_builder.gd` with a
+  deterministic procedural-silhouette fallback; never fails to emit a file).
+- **Reproduce:**
+  `xvfb-run -a godot --path godot --script res://scripts/render_ext/portrait_gen.gd -- --fighters=<ids>`
+- **Output:** per fighter, 3 select-card angles (256×256) + 1 hero shot
+  (512×512), transparent background — 25 fighters × 4 = 100 PNG.
+- **Status:** original work, no third-party rights.
+
+### Icons — 64 icon PNGs + atlas + frame map (`assets/icons/`)
+
+- **Generator:** `scripts/ui_ext/icons_gen.gd` (`IconsGen`, pure `Image`
+  drawing, no viewport, no external inputs).
+- **Reproduce:**
+  `godot --headless --path godot -s scripts/ui_ext/icons_gen.gd`
+- **Output:** 32 HUD icons × 2 sizes (64/128 px) = 64 PNG, plus
+  `atlas.png` (1024², 128 px cells) and `atlas.json` frame map.
+- **Status:** original work, no third-party rights.
+
+### Textures — 5 PNG (`assets/textures/`)
+
+- **Generator:** `tools_asset/gen_textures.py` (Python/Pillow reference) and
+  `tools_asset/gen_textures.gd` (Godot-native equivalent).
+- **Reproduce:** `python3 godot/tools_asset/gen_textures.py` (writes
+  `assets/textures/`), or `godot --headless --path godot -s tools_asset/gen_textures.gd`
+- **Files:** `ink_paper_grain.png`, `halftone_dots.png`,
+  `cloud_gradient.png`, `radial_glow.png`, `ground_crack.png` (all 256²,
+  ~62 KB total).
+- **Status:** original work, no third-party rights.
+
+### Model intake gate
+
+`tools_asset/import_model.sh` + `tools_asset/validate_model.gd` reject any
+externally sourced model that lacks a row in this document — the same gate
+`audit_attribution.sh` applies to every asset category.
+
 ## Third-party assets
 
 Every external asset gets exactly one row here, naming the files it covers
-in `godot/assets/`. Rows are the gate enforced by
-`tools_asset/import_model.sh` and `tools_asset/validate_model.gd`: an
-unlisted file is rejected at intake.
+in `godot/assets/`.
 
 | Name | Version | Author | License | URL | Files | Modifications |
 | --- | --- | --- | --- | --- | --- | --- |
 | Bebas Neue | — | Dharma Type (© 2010) | SIL OFL 1.1 | https://fonts.google.com/specimen/Bebas+Neue | `assets/fonts/OFL-BebasNeue.txt` (license copy; woff2 lives in browser build `assets/fonts/BebasNeue-Regular.woff2`) | None (license text copied verbatim) |
 | Chakra Petch | — | The Chakra Petch Project Authors (© 2018) | SIL OFL 1.1 | https://github.com/m4rc1e/Chakra-Petch | `assets/fonts/OFL-ChakraPetch.txt` (license copy; woff2 lives in browser build `assets/fonts/ChakraPetch-*.woff2`) | None (license text copied verbatim) |
+| SFX pack (29 files) | — | Kenney (www.kenney.nl), artisticdude | CC0 1.0 | https://kenney.nl/assets/ (impact-sounds, sci-fi-sounds, interface-sounds, rpg-audio); https://opengameart.org/content/swishes-sound-pack | every `assets/audio/sfx/*.ogg` (per-file source mapping in `docs/AUDIO_ASSETS.md`) | silence-trimmed, loudness-normalized to −16 LUFS, re-encoded 44.1 kHz OGG Vorbis q5 |
+
+Audio attribution is maintained per file in `docs/AUDIO_ASSETS.md`, which is
+the row-level source of truth for `assets/audio/`; the row above covers the
+set. No ambience beds are shipped. Music is **not downloaded** — it is
+synthesized in-engine (original work, see `src/audio/README.md`).
 
 ### Font pipeline status
 
@@ -45,18 +116,27 @@ through a system font stack). When TTFs are needed:
    them, and add one row per font file to this table.
 3. Do **not** commit converted TTFs without the corresponding OFL row.
 
-## Project-generated assets (no third-party rights; provenance recorded)
+## File manifest (machine-readable)
 
-These are original procedural outputs of this repository. Listed here for
-provenance, not licensing obligations.
+`audit_attribution.sh` reads the patterns between the MANIFEST markers and
+checks every file under `godot/assets/` against them (sidecar categories
+are listed explicitly). It also verifies the expected counts and fails on
+any unaccounted file or count drift. If you add an asset, extend the
+matching pattern line here (or add a third-party row above); the audit
+fails otherwise.
 
-| Name | Version | Author | License | URL | Files | Modifications |
-| --- | --- | --- | --- | --- | --- | --- |
-| Ink paper grain texture | 1 | Stickverse contributors (procedural) | Original work — fan prototype | `godot/tools_asset/gen_textures.py` / `gen_textures.gd` | `godot/assets/textures/ink_paper_grain.png` | None (generated artifact) |
-| Halftone dot screen texture | 1 | Stickverse contributors (procedural) | Original work — fan prototype | `godot/tools_asset/gen_textures.py` / `gen_textures.gd` | `godot/assets/textures/halftone_dots.png` | None (generated artifact) |
-| Cloud gradient texture | 1 | Stickverse contributors (procedural) | Original work — fan prototype | `godot/tools_asset/gen_textures.py` / `gen_textures.gd` | `godot/assets/textures/cloud_gradient.png` | None (generated artifact) |
-| Radial glow texture | 1 | Stickverse contributors (procedural) | Original work — fan prototype | `godot/tools_asset/gen_textures.py` / `gen_textures.gd` | `godot/assets/textures/radial_glow.png` | None (generated artifact) |
-| Ground crack decal texture | 1 | Stickverse contributors (procedural) | Original work — fan prototype | `godot/tools_asset/gen_textures.py` / `gen_textures.gd` | `godot/assets/textures/ground_crack.png` | None (generated artifact) |
+<!-- MANIFEST:BEGIN -->
+- portraits: pattern `^portraits/[a-z0-9]+_(front34|hero|lowhero|profile)\.png$` expected 100 (generated, portrait_gen.gd)
+- portraits-import: pattern `^portraits/[a-z0-9]+_(front34|hero|lowhero|profile)\.png\.import$` expected 100 (sidecar)
+- icons: pattern `^icons/[a-z0-9_]+_(64|128)\.png$` expected 64 (generated, icons_gen.gd)
+- icons-atlas: pattern `^icons/atlas\.(png|json)$` expected 2 (generated, icons_gen.gd)
+- icons-import: pattern `^icons/.*\.png\.import$` expected 65 (sidecar)
+- textures: pattern `^textures/(cloud_gradient|ground_crack|halftone_dots|ink_paper_grain|radial_glow)\.png$` expected 5 (generated, gen_textures.py/.gd)
+- textures-import: pattern `^textures/.*\.png\.import$` expected 5 (sidecar)
+- fonts: pattern `^fonts/OFL-[A-Za-z]+\.txt$` expected 2 (third-party OFL license copies)
+- audio-sfx: pattern `^audio/sfx/[a-z_0-9]+\.ogg$` expected 29 (third-party CC0; per-file source in AUDIO_ASSETS.md)
+- audio-import: pattern `^audio/sfx/.*\.ogg\.import$` expected 29 (sidecar)
+<!-- MANIFEST:END -->
 
 ## Prohibited sources (documented, by design)
 

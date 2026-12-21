@@ -9,25 +9,45 @@ extends SceneTree
 
 var _failures: int = 0
 var _count: int = 0
+var _skipped: int = 0
+## Cleared before each section. A GDScript runtime error aborts the section
+## before it can flip this back to true, so a section that died on a script
+## error (e.g. a production class that failed to compile) is surfaced as a
+## FAIL instead of silently reporting a partial run as green.
+var _section_done: bool = false
 
 
 func _initialize() -> void:
 	print("=== stickverse combat data tests ===")
-	_test_sphere_capsule()
-	_test_facing_mirror()
-	_test_hurtbox_stacks()
-	_test_guard_rules()
-	_test_height_levels()
-	_test_scaling()
-	_test_push_out()
-	_test_move_def_parse()
-	_test_hitbox_window()
-	_test_move_validation()
-	_test_loader_missing_data()
-	_test_loader_envelope()
-	_test_real_roster_data()
-	print("RESULT: %d/%d passed" % [_count - _failures, _count])
+	_section("sphere capsule", _test_sphere_capsule)
+	_section("facing mirror", _test_facing_mirror)
+	_section("hurtbox stacks", _test_hurtbox_stacks)
+	_section("guard rules", _test_guard_rules)
+	_section("height levels", _test_height_levels)
+	_section("scaling", _test_scaling)
+	_section("push out", _test_push_out)
+	_section("move def parse", _test_move_def_parse)
+	_section("hitbox window", _test_hitbox_window)
+	_section("multi hit windows", _test_multi_hit_and_windows)
+	_section("move validation", _test_move_validation)
+	_section("loader missing data", _test_loader_missing_data)
+	_section("loader envelope", _test_loader_envelope)
+	_section("real roster data", _test_real_roster_data)
+	print("RESULT: %d/%d passed (%d skipped)" % [
+		_count - _failures - _skipped, _count, _skipped,
+	])
 	quit(1 if _failures > 0 else 0)
+
+
+## Runs one test section and verifies it ran to completion. GDScript aborts
+## only the current function on a runtime error, so without this guard a
+## section that dies mid-way leaves its checks uncounted and the suite can
+## report "all passed" while testing nothing.
+func _section(name: String, fn: Callable) -> void:
+	_section_done = false
+	fn.call()
+	if not _section_done:
+		_check("%s section ran to completion" % name, false)
 
 
 func _check(label: String, condition: bool) -> void:
@@ -37,6 +57,14 @@ func _check(label: String, condition: bool) -> void:
 	else:
 		_failures += 1
 		print("FAIL  ", label)
+
+
+## An assertion whose target behavior does not exist yet (skip_reason); it is
+## counted as SKIPPED, never passed, so the totals stay honest.
+func _skip(label: String, skip_reason: String) -> void:
+	_count += 1
+	_skipped += 1
+	print("SKIP  ", label, "— ", skip_reason)
 
 
 func _check_near(label: String, actual: float, expected: float, tolerance: float = 0.0001) -> void:
@@ -52,6 +80,7 @@ func _test_sphere_capsule() -> void:
 	_check("capsule above cap", not CombatGeometry.sphere_capsule_hit(0, 2, 0, 0.25, 0, 0.5, 0, 0.2, 0.2))
 	# Boundary: radius sum exactly equals distance -> inclusive hit (<=).
 	_check("capsule touching counts", CombatGeometry.sphere_capsule_hit(0.5, 1, 0, 0.2, 0, 1, 0, 0.3, 0.3))
+	_section_done = true
 
 
 func _defender(x: float = 4.6) -> Dictionary:
@@ -72,6 +101,7 @@ func _test_facing_mirror() -> void:
 		# 0.6r back from the sphere centre: y = 1.4 - 0.3 * 0.6.
 		_check_near("impact x at mirror centre", float(hit["x"]), 4.6)
 		_check_near("impact y pulled back", float(hit["y"]), 1.22)
+	_section_done = true
 
 
 func _test_hurtbox_stacks() -> void:
@@ -83,6 +113,7 @@ func _test_hurtbox_stacks() -> void:
 	_check_near("crouch top capsule y", float(crouching[0]["y"]), 1.12)
 	var downed := CombatGeometry.hurtboxes_for({"knockdown": true})
 	_check("knockdown stack has 2 capsules", downed.size() == 2)
+	_section_done = true
 
 
 func _test_guard_rules() -> void:
@@ -93,6 +124,7 @@ func _test_guard_rules() -> void:
 	_check("crouch guard loses to overhead", not CombatGeometry.is_blocked(&"overhead", true))
 	_check("unblockable always lands", not CombatGeometry.is_blocked(&"unblockable", true))
 	_check("mid blockable either way", CombatGeometry.is_blocked(&"mid", false) and CombatGeometry.is_blocked(&"mid", true))
+	_section_done = true
 
 
 func _test_height_levels() -> void:
@@ -104,6 +136,7 @@ func _test_height_levels() -> void:
 	_check("mid reaches everything", CombatGeometry.level_reaches(&"mid", true, true, false))
 	_check("unblockable reaches everything", CombatGeometry.level_reaches(&"unblockable", false, true, true))
 	_check("low whiffs on knockdown", not CombatGeometry.level_reaches(&"low", false, false, true))
+	_section_done = true
 
 
 func _test_scaling() -> void:
@@ -113,7 +146,8 @@ func _test_scaling() -> void:
 	_check("scaling fifth hit", CombatGeometry.scaled_damage(100, 5, table) == 72)
 	_check("scaling floors at 0.3", CombatGeometry.scaled_damage(100, 999, table) == 30)
 	_check("scaling damage floor 1", CombatGeometry.scaled_damage(10, 999, table) == 3)
-	_check("empty table falls back", CombatGeometry.scaled_damage(10, 3, []) == 10)
+	_check("empty table uses TS 0.3 fallback", CombatGeometry.scaled_damage(10, 3, []) == 3)
+	_section_done = true
 
 
 func _test_push_out() -> void:
@@ -124,6 +158,7 @@ func _test_push_out() -> void:
 	_check("separated bodies untouched", float(separated["bx"]) == 3.0 and float(separated["ax"]) == 0.0)
 	var stacked := CombatGeometry.push_out(0.0, 0.0, 0.0, 0.0, 1.0)
 	_check("exact stack stays put", float(stacked["bx"]) == 0.0)
+	_section_done = true
 
 
 # --- frame data ------------------------------------------------------------
@@ -192,6 +227,7 @@ func _test_move_def_parse() -> void:
 	var chain: Dictionary = move.get_chains()[0]
 	_check("chain forward flag", bool(chain["requires_forward"]) and not bool(chain["requires_down"]))
 	_check("chain gated on forward", move.can_chain_into(&"goku_n1", true, false))
+	_check("chain accepts String target", move.can_chain_into("goku_n1", true, false))
 	_check("chain blocked without forward", not move.can_chain_into(&"goku_n1", false, false))
 	_check("chain unknown target", not move.can_chain_into(&"goku_n9", true, false))
 	_check("phase startup", move.state_at(0) == MoveDef.MoveState.STARTUP and move.state_at(4) == MoveDef.MoveState.STARTUP)
@@ -202,12 +238,29 @@ func _test_move_def_parse() -> void:
 	_check("active_range inclusive", move.active_range() == Vector2i(5, 8))
 	_check("valid move has no errors", move.validate().is_empty())
 
+	# Duck-typed bridge used by Arbiter._field via Object.get().
+	_check("_get bridge damage", is_equal_approx(float(move.get("damage")), 30.0))
+	_check("_get bridge kind", str(move.get("kind")) == "normal")
+	_check("_get bridge hit level", str(move.get("hitLevel")) == "mid")
+	_check("_get bridge hits array", typeof(move.get("hits")) == TYPE_ARRAY)
+
+	# Single-window moves synthesize one hit window from the flat fields.
+	var synthesized := move.get_hits()
+	_check("synthetic hit count", synthesized.size() == 1)
+	var first_hit: Dictionary = synthesized[0]
+	_check("synthetic hit id", String(first_hit["id"]) == "goku_n0_h0")
+	_check("synthetic hit ticks", int(first_hit["start"]) == 5 and int(first_hit["end"]) == 8)
+	var first_offset: Vector3 = first_hit["offset"]
+	_check("synthetic hit offset", first_offset.is_equal_approx(Vector3(0.8, 1.1, 0.0)))
+	_check("synthetic total hits", move.get_total_hits() == 1)
+
 	var derived := MoveDef.from_dict({
 		"id": "derived", "startup": 3, "active": 2, "recovery": 10,
 		"damage": 5, "hitRadius": 0.2, "hitstun": 4,
 	})
 	_check("duration derived from phases", derived.get_duration() == 15 and derived.get_recovery() == 10)
 	_check("missing tier defaults to mid", derived.get_hit_level() == &"mid")
+	_section_done = true
 
 
 func _test_hitbox_window() -> void:
@@ -223,6 +276,50 @@ func _test_hitbox_window() -> void:
 	var sphere := hitbox.sphere(3.6, 0.0, 0.0, -1)
 	_check_near("hitbox sphere x", float(sphere["x"]), 2.8)
 	_check_near("hitbox sphere radius", float(sphere["radius"]), 0.42)
+	_section_done = true
+
+
+func _test_multi_hit_and_windows() -> void:
+	var data := _move_dict("goku_multi", "special")
+	data["hits"] = [
+		{
+			"start": 5, "end": 6, "offsetX": 0.8, "offsetY": 1.1, "radius": 0.42,
+			"damage": 20, "hitLevel": "mid", "hitstun": 12, "blockstun": 8,
+			"hitstop": 4, "knockback": {"x": 1.0, "y": 0.0}, "launch": false,
+			"knockdown": false, "guardDamage": 6, "impact": "energy",
+		},
+		{
+			"start": 9, "end": 10, "offsetX": 0.9, "offsetY": 1.2, "radius": 0.48,
+			"damage": 25, "hitLevel": "overhead", "hitstun": 16, "blockstun": 10,
+			"hitstop": 6, "knockback": {"x": 2.0, "y": 0.4}, "launch": true,
+			"knockdown": false, "guardDamage": 8, "impact": "energy",
+		},
+	]
+	data["totalHits"] = 2
+	data["invuln"] = [3, 8]
+	data["counterWindow"] = [4, 12]
+	data["chainWindow"] = [4, 25]
+	data["lunge"] = {"tick": 4, "speed": 3.0, "ticks": 8}
+	var move := MoveDef.from_dict(data)
+	var hits := move.get_hits()
+	_check("multi-hit count", hits.size() == 2 and move.has_multi_hits())
+	var second: Dictionary = hits[1]
+	_check("second hit ticks", int(second["start"]) == 9 and int(second["end"]) == 10)
+	_check("second hit damage", is_equal_approx(float(second["damage"]), 25.0))
+	_check("second hit level", second["hit_level"] == &"overhead")
+	_check("second hit id stable", String(second["id"]) == "goku_multi_h1")
+	_check("second hit launch flag", bool(second["launch"]))
+	var second_offset: Vector3 = second["offset"]
+	_check("second hit offset", second_offset.is_equal_approx(Vector3(0.9, 1.2, 0.0)))
+	_check("total hits from window count", move.get_total_hits() == 2)
+	_check("invuln window parsed", move.get_invuln() == [3, 8])
+	_check("invuln tick check", move.is_invulnerable_at(3) and move.is_invulnerable_at(8) and not move.is_invulnerable_at(2))
+	_check("counter window parsed", move.in_counter_window(12) and not move.in_counter_window(13))
+	_check("chain window parsed", move.in_chain_window(4) and not move.in_chain_window(3))
+	_check("lunge parsed", int(move.get_lunge().get("tick", 0)) == 4 and int(move.get_lunge().get("ticks", 0)) == 8)
+	_check("_get bridge exposes hits", typeof(move.get("hits")) == TYPE_ARRAY)
+	_check("multi-hit validates", move.validate().is_empty())
+	_section_done = true
 
 
 func _test_move_validation() -> void:
@@ -239,6 +336,7 @@ func _test_move_validation() -> void:
 	_check("validate flags zero damage", _contains(errors, "damage must be"))
 	_check("validate flags zero hitstun", _contains(errors, "hitstun"))
 	_check("validate flags unusable move", _contains(errors, "neither air nor ground"))
+	_section_done = true
 
 
 func _contains(errors: PackedStringArray, fragment: String) -> bool:
@@ -258,9 +356,11 @@ func _test_loader_missing_data() -> void:
 	_check("missing fighter has no file", not MoveLoader.has_fighter(&"__w2_missing_fighter__"))
 	_check("missing re-load stays empty", MoveLoader.load_fighter(&"__w2_missing_fighter__").is_empty())
 	_check("empty id rejected", MoveLoader.load_fighter(&"").is_empty())
+	_check("string fighter id accepted", MoveLoader.load_fighter("__w2_missing_fighter__").is_empty())
 	_check("id-less dictionary rejected", MoveLoader.from_dictionary({}).is_empty())
 	var listed := MoveLoader.list_fighter_ids()
 	_check("roster listing is an array", listed is Array)
+	_section_done = true
 
 
 func _fighter_dict() -> Dictionary:
@@ -316,6 +416,7 @@ func _test_loader_envelope() -> void:
 	_check("ultimate id", definition["ultimate"] == &"test_ult")
 	var normal_move := MoveLoader.get_move(definition, &"test_n0")
 	_check("get_move returns MoveDef", normal_move != null and normal_move.get_kind() == MoveDef.MoveKind.NORMAL)
+	_check("get_move accepts String id", MoveLoader.get_move(definition, "test_n0") != null)
 	_check("get_move unknown is null", MoveLoader.get_move(definition, &"nope") == null)
 	var special_move := MoveLoader.get_move(definition, &"test_s0")
 	_check("special kind", special_move != null and special_move.get_kind() == MoveDef.MoveKind.SPECIAL)
@@ -342,6 +443,7 @@ func _test_loader_envelope() -> void:
 	broken["moves"] = broken_moves.slice(0, 5)
 	var broken_errors := MoveLoader.validate_fighter(MoveLoader.from_dictionary(broken))
 	_check("short roster reports errors", broken_errors.size() > 0)
+	_section_done = true
 
 
 ## End-to-end check against W5's exported roster, skipped while data is absent
@@ -349,10 +451,17 @@ func _test_loader_envelope() -> void:
 func _test_real_roster_data() -> void:
 	var ids := MoveLoader.list_fighter_ids()
 	if ids.is_empty():
-		print("  --  roster JSON not present; real-data checks skipped")
+		# skip_reason: the W5 roster export is absent in this checkout; the
+		# loader sections above still cover the envelope pipeline end to end.
+		_skip("every roster fighter loads and validates", "roster JSON not exported yet")
+		_skip("roster exposes 25 fighters", "roster JSON not exported yet")
+		_skip("multi-hit windows survive the loader", "roster JSON not exported yet")
+		_skip("loaded fighter is cached", "roster JSON not exported yet")
+		_section_done = true
 		return
 	var failures := PackedStringArray()
 	var loaded := 0
+	var multi_hits := 0
 	for fighter_id in ids:
 		var definition := MoveLoader.load_fighter(fighter_id)
 		if definition.is_empty():
@@ -368,9 +477,19 @@ func _test_real_roster_data() -> void:
 		var raw := MoveLoader.load_fighter_json(fighter_id)
 		if raw.is_empty() or not (raw.get("moves", null) is Array):
 			failures.append("%s raw JSON has no moves[]" % fighter_id)
+		for move_id in moves.keys():
+			var move: MoveDef = moves[move_id]
+			if move.get_hits().size() != move.get_total_hits():
+				failures.append("%s/%s windows %d != totalHits %d" % [
+					fighter_id, move_id, move.get_hits().size(), move.get_total_hits(),
+				])
+			if move.has_multi_hits():
+				multi_hits += 1
 	for failure in failures:
 		print("    ", failure)
 	_check("every roster fighter loads and validates", failures.is_empty())
 	_check("roster exposes 25 fighters", ids.size() == 25 and loaded == 25)
+	_check("multi-hit windows survive the loader", multi_hits > 0)
 	if loaded > 0:
 		_check("loaded fighter is cached", MoveLoader.is_loaded(ids[0]))
+	_section_done = true

@@ -88,10 +88,19 @@ static func _field(source: Variant, names: Array, fallback: Variant = null) -> V
 				return dict[name]
 		return fallback
 	if source is Object:
+		# W2's MoveDef exposes get_* accessors instead of public properties, so
+		# the object path checks properties and then getter methods.
+		var obj: Object = source
 		for name in names:
-			var value: Variant = (source as Object).get(str(name))
+			var key := str(name)
+			var value: Variant = obj.get(key)
 			if value != null:
 				return value
+			var getter := "get_" + key
+			if obj.has_method(getter):
+				var via_getter: Variant = obj.call(getter)
+				if via_getter != null:
+					return via_getter
 	return fallback
 
 
@@ -138,6 +147,11 @@ static func move_id(move: Variant) -> String:
 
 
 static func move_kind(move: Variant) -> String:
+	# MoveDef exposes get_kind() (enum) + get_kind_name() (StringName).
+	if move is Object and (move as Object).has_method("get_kind_name"):
+		var named: Variant = (move as Object).call("get_kind_name")
+		if str(named) != "":
+			return str(named)
 	return _str_value(move, ["kind", "move_kind"], "normal")
 
 
@@ -147,9 +161,9 @@ static func move_duration(move: Variant) -> int:
 
 
 static func hit_id(hit: Variant) -> String:
-	var explicit := _str_value(hit, ["id", "hit_id"], "")
-	if explicit != "":
-		return explicit
+	var explicit_value := _str_value(hit, ["id", "hit_id"], "")
+	if explicit_value != "":
+		return explicit_value
 	return "%s:%d" % [move_id(hit), _int_value(hit, ["start"], 0)]
 
 
@@ -415,7 +429,9 @@ static func normalize_melee(hit: Variant, kind: String) -> Dictionary:
 		"hitstop": _int_value(hit, ["hitstop"], 0),
 		"knockback": vec3_of(hit, ["knockback"], Vector3.ZERO),
 		"launch": _bool_value(hit, ["launch"], false),
-		"knockdown": _bool_value(hit, ["knockdown"], false),
+		# W4 normalizes authored knockdown data onto `ground_bounce`; honour both
+		# spellings in a single key (a duplicate literal key is a parse error).
+		"knockdown": _bool_value(hit, ["knockdown", "ground_bounce"], false),
 		"hit_level": hit_level(hit),
 		"impact": _str_value(hit, ["impact"], "fist"),
 		"guard_damage": _num(hit, ["guard_damage", "guardDamage"], 8.0),

@@ -168,6 +168,27 @@ static func clear_pose(skeleton: Skeleton3D) -> void:
 	skeleton.reset_bone_poses()
 
 
+## Skeleton-space pose transform computed from rest + pose rotations. Engine
+## global poses only refresh on the skeleton's own update pass, which makes
+## them unreliable inside one synchronous test/build step; this helper is exact
+## for the rotations the animation layer and the rig test use (pose position is
+## always zero here).
+static func global_pose(skeleton: Skeleton3D, idx: int) -> Transform3D:
+	if idx < 0 or idx >= skeleton.get_bone_count():
+		return Transform3D.IDENTITY
+	var chain: Array[int] = []
+	var cursor := idx
+	while cursor >= 0:
+		chain.push_front(cursor)
+		cursor = skeleton.get_bone_parent(cursor)
+	var out := Transform3D.IDENTITY
+	for bone_idx in chain:
+		var rest := skeleton.get_bone_rest(bone_idx)
+		var spin := Basis(skeleton.get_bone_pose_rotation(bone_idx))
+		out = out * Transform3D(rest.basis * spin, rest.origin)
+	return out
+
+
 ## Neutral guard stance. Rest is the bind pose (straight mannequin); every rig
 ## ships in this stance so nothing stands in a T-pose, and the elbow/knee
 ## flexion directions are visibly anatomical.

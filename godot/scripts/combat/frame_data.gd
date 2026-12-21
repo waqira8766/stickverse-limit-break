@@ -13,6 +13,11 @@ extends RefCounted
 ## Instances are built by MoveDef.from_dict() or MoveLoader and treated as
 ## immutable after construction. Getter-only surface keeps the sim deterministic
 ## (no system mutates frame data mid-match).
+##
+## Optional exported extras are preserved for presentation and combat consumers:
+## hits[] windows (barrages keep every hit), invuln/counterWindow/chainWindow
+## tick pairs and the lunge impulse. A variant of an `Object._get` bridge exposes
+## these under the JSON field names for duck-typed readers (Arbiter._field).
 
 enum MoveState { INACTIVE, STARTUP, ACTIVE, RECOVERY }
 enum MoveKind { NORMAL, SPECIAL, ULTIMATE }
@@ -94,6 +99,14 @@ var _animation: StringName = &""
 var _button: StringName = &""
 var _input_text: String = ""
 var _total_hits: int = 1
+## Raw exported hit array (multiple windows for barrages). Empty means the move
+## is single-window and get_hits() synthesizes from the flattened fields.
+var _hits: Array[Dictionary] = []
+var _synthetic_hits: Array[Dictionary] = []
+var _chain_window: Array = []
+var _invuln: Array = []
+var _counter_window: Array = []
+var _lunge: Dictionary = {}
 var _hitbox: HitboxWindow = null
 
 
@@ -109,6 +122,10 @@ static func from_dict(data: Dictionary, fallback_id: StringName = &"") -> MoveDe
 	move._kind = _kind_from_text(_as_text(data, "kind", "normal"))
 
 	# Timing: derive whichever of duration/recovery is absent, then clamp.
+	# CONTRACTS recovery = duration - startup - active (ticks after the last
+	# active frame). The TS moveRecovery() helper subtracts the inclusive end
+	# tick instead, one higher; the exporter always emits recovery, so this
+	# fallback follows the schema.
 	var startup := _as_int(data, "startup", 0)
 	var active := _as_int(data, "active", 0)
 	var recovery := _as_int(data, "recovery", -1)
@@ -147,6 +164,11 @@ static func from_dict(data: Dictionary, fallback_id: StringName = &"") -> MoveDe
 	move._button = _as_string_name(data, "button", &"")
 	move._input_text = _as_text(data, "input", "")
 	move._total_hits = maxi(1, _as_int(data, "totalHits", 1))
+	move._hits = _read_hits(data, String(move._id))
+	move._chain_window = _read_int_pair(data.get("chainWindow", null))
+	move._invuln = _read_int_pair(data.get("invuln", null))
+	move._counter_window = _read_int_pair(data.get("counterWindow", null))
+	move._lunge = _read_lunge(data.get("lunge", null))
 
 	var ability_value: Variant = data.get("ability", null)
 	if ability_value is Dictionary:
@@ -223,10 +245,91 @@ static func _read_knockback(data: Dictionary) -> Vector2:
 	return Vector2.ZERO
 
 
+## Optional multi-window attack array (barrages). Entries are normalized to the
+## shape Arbiter.hits_of() consumes (offset as Vector3, knockback as Vector2) so
+## exposing `hits` through _get preserves every window instead of collapsing the
+## move into its first flat window.
+static func _read_hits(data: Dictionary, id_text: String) -> Array[Dictionary]:
+	var hits: Array[Dictionary] = []
+	var raw: Variant = data.get("hits", null)
+	if not raw is Array:
+		return hits
+	var entries: Array = raw
+	for entry in entries:
+		if not entry is Dictionary:
+			continue
+		var hit: Dictionary = entry
+		var start := _int_of(hit.get("start", null), 0)
+		var end := _int_of(hit.get("end", null), start)
+		hits.append({
+			"id": "%s_h%d" % [id_text, hits.size()],
+			"start": start,
+			"end": end,
+			"offset": _read_hit_offset(hit),
+			"radius": maxf(0.0, _float_of(hit.get("radius", null), 0.3)),
+			"damage": _float_of(hit.get("damage", null), 0.0),
+			"hit_level": _string_name_of(hit.get("hitLevel", null), &"mid"),
+			"hitstun": _int_of(hit.get("hitstun", null), 0),
+			"blockstun": _int_of(hit.get("blockstun", null), 0),
+			"hitstop": _int_of(hit.get("hitstop", null), 0),
+			"knockback": _read_knockback(hit),
+			"launch": _bool_of(hit.get("launch", null), false),
+			"knockdown": _bool_of(hit.get("knockdown", null), false),
+			"guard_damage": _int_of(hit.get("guardDamage", null), 0),
+			"impact": _string_name_of(hit.get("impact", null), &"fist"),
+		})
+	return hits
+
+
+## Per-hit offset: exported hits use offsetX/Y/Z; a TS-shaped [x, y, z] or
+## Vector3 under `offset` is also accepted.
+static func _read_hit_offset(hit: Dictionary) -> Vector3:
+	var raw: Variant = hit.get("offset", null)
+	if raw is Vector3:
+		return raw
+	var offset := Vector3(
+		_float_of(hit.get("offsetX", null), 0.0),
+		_float_of(hit.get("offsetY", null), 0.0),
+		_float_of(hit.get("offsetZ", null), 0.0)
+	)
+	if raw is Array:
+		var values: Array = raw
+		if values.size() >= 2:
+			offset = Vector3(
+				float(values[0]),
+				float(values[1]),
+				float(values[2]) if values.size() >= 3 else 0.0
+			)
+	return offset
+
+
+## [start, end] tick pair; empty when absent or malformed.
+static func _read_int_pair(raw: Variant) -> Array:
+	if raw is Array:
+		var values: Array = raw
+		if values.size() >= 2:
+			return [_int_of(values[0], 0), _int_of(values[1], 0)]
+	return []
+
+
+## Lunge impulse block, normalized to snake-case keys. Empty when absent.
+static func _read_lunge(raw: Variant) -> Dictionary:
+	if not raw is Dictionary:
+		return {}
+	var source: Dictionary = raw
+	var lunge := {
+		"tick": _int_of(source.get("tick", null), 1),
+		"speed": _float_of(source.get("speed", null), 0.0),
+		"ticks": _int_of(source.get("ticks", null), 0),
+	}
+	if source.has("vertical"):
+		lunge["vertical"] = _float_of(source.get("vertical", null), 0.0)
+	return lunge
+
+
 # --- config readers (JSON numbers arrive as floats; coerce once here) -------
 
-static func _as_float(data: Dictionary, key: String, fallback: float) -> float:
-	var value: Variant = data.get(key, null)
+static func _float_of(value: Variant, fallback: float) -> float:
 	match typeof(value):
 		TYPE_FLOAT:
 			return float(value)
@@ -238,8 +341,7 @@ static func _as_float(data: Dictionary, key: String, fallback: float) -> float:
 			return fallback
 
 
-static func _as_int(data: Dictionary, key: String, fallback: int) -> int:
-	var value: Variant = data.get(key, null)
+static func _int_of(value: Variant, fallback: int) -> int:
 	match typeof(value):
 		TYPE_FLOAT:
 			return roundi(float(value))
@@ -253,8 +355,7 @@ static func _as_int(data: Dictionary, key: String, fallback: int) -> int:
 			return fallback
 
 
-static func _as_bool(data: Dictionary, key: String, fallback: bool) -> bool:
-	var value: Variant = data.get(key, null)
+static func _bool_of(value: Variant, fallback: bool) -> bool:
 	if value is bool:
 		return bool(value)
 	if value is int or value is float:
@@ -264,18 +365,36 @@ static func _as_bool(data: Dictionary, key: String, fallback: bool) -> bool:
 	return fallback
 
 
-static func _as_text(data: Dictionary, key: String, fallback: String) -> String:
-	var value: Variant = data.get(key, null)
+static func _text_of(value: Variant, fallback: String) -> String:
 	if value is String or value is StringName:
 		return String(value)
 	return fallback
 
 
-static func _as_string_name(data: Dictionary, key: String, fallback: StringName) -> StringName:
-	var value: Variant = data.get(key, null)
+static func _string_name_of(value: Variant, fallback: StringName) -> StringName:
 	if value is String or value is StringName:
 		return StringName(String(value).strip_edges())
 	return fallback
+
+
+static func _as_float(data: Dictionary, key: String, fallback: float) -> float:
+	return _float_of(data.get(key, null), fallback)
+
+
+static func _as_int(data: Dictionary, key: String, fallback: int) -> int:
+	return _int_of(data.get(key, null), fallback)
+
+
+static func _as_bool(data: Dictionary, key: String, fallback: bool) -> bool:
+	return _bool_of(data.get(key, null), fallback)
+
+
+static func _as_text(data: Dictionary, key: String, fallback: String) -> String:
+	return _text_of(data.get(key, null), fallback)
+
+
+static func _as_string_name(data: Dictionary, key: String, fallback: StringName) -> StringName:
+	return _string_name_of(data.get(key, null), fallback)
 
 
 static func _kind_from_text(text: String) -> int:
@@ -434,9 +553,10 @@ func get_chain_targets() -> Array[StringName]:
 	return _chain_targets
 
 
-func can_chain_into(target: StringName, forward_held: bool, down_held: bool) -> bool:
+func can_chain_into(target: Variant, forward_held: bool, down_held: bool) -> bool:
+	var wanted := StringName(String(target))
 	for chain in _chains:
-		if StringName(chain["target"]) != target:
+		if StringName(chain["target"]) != wanted:
 			continue
 		if bool(chain["requires_forward"]) and not forward_held:
 			continue
@@ -490,7 +610,74 @@ func get_input_text() -> String:
 
 
 func get_total_hits() -> int:
-	return _total_hits
+	return maxi(_total_hits, _hits.size())
+
+
+## Attack windows in tick order. Always at least one entry: moves exported
+## without a hits[] array synthesize a single window from the flat fields.
+## Shared array — treat as read-only.
+func get_hits() -> Array[Dictionary]:
+	if not _hits.is_empty():
+		return _hits
+	if _synthetic_hits.is_empty():
+		_synthetic_hits.append({
+			"id": "%s_h0" % String(_id),
+			"start": _startup,
+			"end": _startup + _active - 1,
+			"offset": _hit_offset,
+			"radius": _hit_radius,
+			"damage": _damage,
+			"hit_level": _hit_level,
+			"hitstun": _hitstun,
+			"blockstun": _blockstun,
+			"hitstop": _hitstop,
+			"knockback": _knockback,
+			"launch": _launch,
+			"knockdown": _knockdown,
+			"guard_damage": _guard_damage,
+			"impact": _impact,
+		})
+	return _synthetic_hits
+
+
+func has_multi_hits() -> bool:
+	return _hits.size() > 1
+
+
+## [start, end] tick window or [] when the exporter omitted it.
+func get_chain_window() -> Array:
+	return _chain_window
+
+
+## Invulnerability tick window ([start, end]) or [].
+func get_invuln() -> Array:
+	return _invuln
+
+
+## Counter/reflect tick window ([start, end]) or [].
+func get_counter_window() -> Array:
+	return _counter_window
+
+
+## Empty Dictionary when the move has no lunge impulse.
+func get_lunge() -> Dictionary:
+	return _lunge
+
+
+func is_invulnerable_at(tick: int) -> bool:
+	return _in_window(_invuln, tick)
+
+
+func in_counter_window(tick: int) -> bool:
+	return _in_window(_counter_window, tick)
+
+
+func in_chain_window(tick: int) -> bool:
+	return _in_window(_chain_window, tick)
+
+
+static func _in_window(window: Array, tick: int) -> bool:
+	return window.size() >= 2 and tick >= int(window[0]) and tick <= int(window[1])
 
 
 ## Property bridge for duck-typed consumers: Arbiter/Battle read moves through
@@ -568,7 +755,17 @@ func _get(property: StringName) -> Variant:
 		&"input":
 			return _input_text
 		&"totalHits", &"total_hits":
-			return _total_hits
+			return get_total_hits()
+		&"hits", &"windows":
+			return get_hits()
+		&"chainWindow", &"chain_window":
+			return _chain_window
+		&"invuln", &"invuln_window":
+			return _invuln
+		&"counterWindow", &"counter_window":
+			return _counter_window
+		&"lunge":
+			return _lunge
 		_:
 			return null
 
@@ -587,12 +784,33 @@ func validate() -> PackedStringArray:
 		errors.append("%s: hit window %d-%d exceeds duration %d" % [
 			id_text, _startup, _startup + _active - 1, _duration,
 		])
-	if _hit_radius <= 0.0:
-		errors.append("%s: hit radius must be > 0" % id_text)
-	if _damage <= 0.0:
-		errors.append("%s: damage must be > 0" % id_text)
-	if _hitstun <= 0:
-		errors.append("%s: hitstun must be > 0" % id_text)
+	if _hits.is_empty():
+		if _hit_radius <= 0.0:
+			errors.append("%s: hit radius must be > 0" % id_text)
+		if _damage <= 0.0:
+			errors.append("%s: damage must be > 0" % id_text)
+		if _hitstun <= 0:
+			errors.append("%s: hitstun must be > 0" % id_text)
+	else:
+		for hit in _hits:
+			var label := "%s/%s" % [id_text, hit["id"]]
+			var hit_start := int(hit["start"])
+			var hit_end := int(hit["end"])
+			if hit_start < 0 or hit_end < hit_start or hit_end >= _duration:
+				errors.append("%s: invalid hit window %d-%d for duration %d" % [
+					label, hit_start, hit_end, _duration,
+				])
+			if float(hit["radius"]) <= 0.0:
+				errors.append("%s: hit radius must be > 0" % label)
+			if float(hit["damage"]) <= 0.0:
+				errors.append("%s: damage must be > 0" % label)
+			if int(hit["hitstun"]) <= 0:
+				errors.append("%s: hitstun must be > 0" % label)
+	if not _chain_window.is_empty():
+		var chain_start := int(_chain_window[0])
+		var chain_end := int(_chain_window[1])
+		if chain_start < 0 or chain_end < chain_start or chain_end > _duration:
+			errors.append("%s: invalid chain window %d-%d" % [id_text, chain_start, chain_end])
 	if _energy_cost < 0 or _cooldown_ticks < 0:
 		errors.append("%s: negative energy cost or cooldown" % id_text)
 	if not _air_ok and not _ground_ok:

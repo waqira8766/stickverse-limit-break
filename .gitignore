@@ -23,4 +23,3 @@ artifacts/
 godot/.godot/
 godot/builds/
 godot/**/*.import
-godot/export_presets.cfg

@@ -682,7 +682,6 @@ func _leg_geo(acc: MeshAcc, def: Dictionary, length: float, radius: float) -> vo
 		acc.add(_prim_sphere(radius * 1.05), _xf(Vector3(0.0, length * 0.5, 0.0)), _style_color("primary"), 0.84, 1.04)
 
 func _head_geo(acc: MeshAcc, radius: float) -> void:
-	var s := _style_scale()
 	var rng := _rng
 	var skin := _style_color("skin")
 	acc.add(_prim_sphere(radius), _xf(Vector3.ZERO, Vector3(0.94, 1.06, 0.92)), skin, 0.76, 1.02)

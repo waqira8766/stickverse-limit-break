@@ -53,7 +53,7 @@ func clear_sources() -> void:
 ## detection against this source's previous held mask, then digital direction
 ## bits add onto the analog dir values.
 func make_frame(p_source, raw: Dictionary) -> Dictionary:
-	var id := p_source.get_instance_id()
+	var id: int = int(p_source.get_instance_id())
 	var prior := int(_prev_held.get(id, 0))
 	var held := int(raw.get("held", 0))
 	var pressed := (held & ~prior) | int(raw.get("latch", 0))

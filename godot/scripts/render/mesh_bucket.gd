@@ -10,6 +10,7 @@ extends RefCounted
 var _tools: Dictionary = {}   # StringName -> SurfaceTool
 var _order: Array = []        # StringName, insertion order == surface order
 var _vertices: Dictionary = {}  # StringName -> int
+var _bound: Dictionary = {}   # StringName -> bone index currently bound
 
 
 func tool(slot: StringName) -> SurfaceTool:
@@ -21,6 +22,17 @@ func tool(slot: StringName) -> SurfaceTool:
 		_vertices[slot] = 0
 		_order.append(slot)
 	return st
+
+
+## Rigid skin binding: only re-emit bones/weights when a piece changes bone.
+## SurfaceTool state is sticky, so this keeps the attribute writes proportional
+## to primitive count instead of vertex count (big build-time win).
+func bind_bone(st: SurfaceTool, slot: StringName, bone: int) -> void:
+	if int(_bound.get(slot, -100000)) == bone:
+		return
+	_bound[slot] = bone
+	st.set_bones(PackedInt32Array([bone, 0, 0, 0]))
+	st.set_weights(PackedFloat32Array([1.0, 0.0, 0.0, 0.0]))
 
 
 func mark_vertex(slot: StringName, count: int = 1) -> void:

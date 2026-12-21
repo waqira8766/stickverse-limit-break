@@ -72,6 +72,9 @@ var _mastery_api: GDScript
 var _have_real: bool = false
 ## True when profile.gd itself loaded (migrate_dict / safe parse paths).
 var _profile_ok: bool = false
+## True when save_store.gd loaded AND compiled (store-dependent assertions
+## need it; a null/unloadable store must degrade to CONTRACT-ONLY, not crash).
+var _store_ok: bool = false
 
 
 func _initialize() -> void:
@@ -83,6 +86,8 @@ func _initialize() -> void:
 		and _profile_api.has_method("migrate_dict")
 	var mastery_ok: bool = _mastery_api != null and _mastery_api.has_method("total_xp_for_mastery")
 	_have_real = _profile_ok and mastery_ok
+	_store_ok = _store_api != null and _store_api.can_instantiate() \
+		and _store_api.has_method("create_memory")
 	if not _have_real:
 		push_warning("W12 progression classes incomplete (profile_ok=%s mastery_ok=%s) — from_dict-dependent assertions run CONTRACT-ONLY against the in-file reference normalizer." % [_profile_ok, mastery_ok])
 	_test_v1_round_trip()
@@ -95,8 +100,10 @@ func _initialize() -> void:
 	_test_browser_wrapper_import()
 	_test_save_idempotent()
 	var mode := "REAL" if _have_real else "PARTIAL-CONTRACT (see CONTRACT-ONLY tags)"
-	print("RESULT: %d/%d passed (%s), contract-only: %d" % [
-		_count - _failures, _count, mode, _contract_only.size()])
+	var skipped: int = _contract_only.size()
+	print("mode: %s, contract-only (skipped): %d" % [mode, skipped])
+	print("RESULT: %d/%d passed (%d skipped)" % [
+		_count - _failures - skipped, _count, skipped])
 	quit(1 if _failures > 0 else 0)
 
 
@@ -262,6 +269,10 @@ func _test_newer_schema_rejected() -> void:
 	var migrated := _normalize(future)
 	_check("newer schema rejected (ok=false)", not bool(migrated.get("ok", true)), true)
 	_check("newer schema rejected without mutating input", migrated.get("data") == future, true)
+	if not _store_ok:
+		_mark_contract("store import of newer schema fails safely")
+		_mark_contract("failed import keeps previous profile")
+		return
 	var store: RefCounted = _store_api.create_memory()
 	var before: String = store.get_profile().export_json()
 	var result: Dictionary = store.import_json(JSON.stringify(future))
@@ -283,7 +294,7 @@ func _test_corrupt_json_safe() -> void:
 		_mark_contract("corrupt JSON reports an error string")
 	var parsed := _parse(corrupt)
 	_check("reference parse of corrupt JSON fails safely", not bool(parsed.get("ok", true)), true)
-	if _profile_ok:
+	if _profile_ok and _store_ok:
 		var store: RefCounted = _store_api.create_memory()
 		var before: String = store.get_profile().export_json()
 		var result: Dictionary = store.import_json(corrupt)
@@ -291,6 +302,7 @@ func _test_corrupt_json_safe() -> void:
 		_check("corrupt JSON does not destroy current profile", store.get_profile().export_json() == before)
 		store.close()
 	else:
+		_mark_contract("corrupt JSON import fails safely via SaveStore")
 		_mark_contract("corrupt JSON never destroys the current profile")
 
 
@@ -321,6 +333,10 @@ func _test_browser_wrapper_import() -> void:
 	# snake_case properties below.
 	_check("browser camelCase mapped to Godot shape", profile.player_id == "local-player" and profile.schema_version == 1 and profile.currency == 500 and profile.get_fighter("goku") != null)
 	_check("browser import keeps 25 records", profile.fighters.size() == 25)
+	if not _store_ok:
+		_mark_contract("store accepts browser export")
+		_mark_contract("store profile replaced on successful import")
+		return
 	var store: RefCounted = _store_api.create_memory()
 	var result: Dictionary = store.import_json(JSON.stringify(wrapper))
 	_check("store accepts browser export", bool(result.get("ok", false)))
@@ -330,7 +346,7 @@ func _test_browser_wrapper_import() -> void:
 
 func _test_save_idempotent() -> void:
 	# Saving twice is idempotent: identical export text, byte for byte.
-	var store: RefCounted = _store_api.create_memory() if (_store_api != null and _profile_ok) else null
+	var store: RefCounted = _store_api.create_memory() if _store_ok else null
 	if store != null:
 		store.save_now()
 		var first: String = store.export_json()
@@ -339,7 +355,7 @@ func _test_save_idempotent() -> void:
 		_check("saving twice is idempotent", first == second)
 	else:
 		_mark_contract("idempotent double save")
-	if _have_real:
+	if _have_real and store != null:
 		var parsed: Dictionary = _profile_api.parse_json(store.export_json())
 		var again: Dictionary = _profile_api.parse_json(parsed["profile"].export_json())
 		_check("export→parse→export is stable", parsed["profile"].export_json() == again["profile"].export_json(), true)

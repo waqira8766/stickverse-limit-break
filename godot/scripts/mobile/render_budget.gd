@@ -5,9 +5,10 @@ class_name RenderBudget
 
 const PRESETS := {
 	0: {"render_scale": 0.75, "msaa": 0, "shadows": false, "max_fps": 60},
-	1: {"render_scale": 0.85, "msaa": 2, "shadows": true, "max_fps": 60},
-	2: {"render_scale": 1.0, "msaa": 4, "shadows": true, "max_fps": 0},
+	1: {"render_scale": 0.85, "msaa": 1, "shadows": true, "max_fps": 60},
+	2: {"render_scale": 1.0, "msaa": 2, "shadows": true, "max_fps": 0},
 }
+## Viewport.MSAA enum values: 0 = disabled, 1 = 2x, 2 = 4x.
 
 
 static func clamp_render_scale(value: float) -> float:
@@ -31,5 +32,8 @@ func apply_preset(level: int, target: Viewport = null) -> void:
 	viewport.scaling_3d_scale = clamp_render_scale(float(preset["render_scale"]))
 	viewport.msaa_3d = int(preset["msaa"])
 	viewport.msaa_2d = int(preset["msaa"]) if level >= 2 else 0
-	viewport.shadow_atlas_size = 4096 if bool(preset["shadows"]) else 0
+	# Root window refuses a direct shadow_atlas_size write; route through the
+	# rendering server so the preset works from the tree root too.
+	var atlas := 4096 if bool(preset["shadows"]) else 0
+	RenderingServer.viewport_set_positional_shadow_atlas_size(viewport.get_viewport_rid(), atlas)
 	Engine.max_fps = int(preset["max_fps"])

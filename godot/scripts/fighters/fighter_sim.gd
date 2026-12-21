@@ -32,12 +32,12 @@ const METER_ON_TAKE_HIT := 3.0
 const METER_ON_PARRY := 16.0
 const CHARGE_PER_TICK := 0.34
 
-const TRANSFORM_METER_COST := 50.0
+const TRANSFORM_METER_COST := SimConst.Fight.TRANSFORM_METER_COST
 ## Uniform transform wind-up shared by the whole roster.
 const TRANSFORM_TICKS := 64
 
-const ULTIMATE_COST := 100.0
-const ULTIMATE_COOLDOWN := 1500
+const ULTIMATE_COST := SimConst.Fight.ULTIMATE_COST
+const ULTIMATE_COOLDOWN := SimConst.Fight.ULTIMATE_COOLDOWN
 
 const GRAVITY := -34.0
 const DEFAULT_JUMP_VELOCITY := 11.2
@@ -644,7 +644,11 @@ static func _normalize_move(raw: Dictionary, id_hint: String) -> Dictionary:
 			"ticks": int(lunge_in.get("ticks", 0)),
 		}
 		if lunge_in.has("vertical"):
-			lunge_out["vertical"] = float(lunge_in["vertical"])
+			# `vertical` may be authored as a scalar or as a nested descriptor;
+			# only forward it when it is genuinely numeric.
+			var vertical_raw: Variant = lunge_in["vertical"]
+			if vertical_raw is float or vertical_raw is int:
+				lunge_out["vertical"] = float(vertical_raw)
 		move["lunge"] = lunge_out
 
 	if move.get("invuln") is Array:
@@ -662,7 +666,8 @@ static func _normalize_move(raw: Dictionary, id_hint: String) -> Dictionary:
 	# key there plus an `abilityData` object. Preserve the descriptor for W16.
 	var ability_value: Variant = move.get("ability", null)
 	if ability_value is Dictionary:
-		move["ability_data"] = (ability_value as Dictionary).duplicate(true)
+		if not move.has("ability_data"):
+			move["ability_data"] = (ability_value as Dictionary).duplicate(true)
 		move["ability"] = str((ability_value as Dictionary).get("kind", ""))
 	else:
 		move["ability"] = str(ability_value) if ability_value != null else ""

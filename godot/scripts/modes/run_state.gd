@@ -50,6 +50,19 @@ static func _load_manifest() -> Dictionary:
 	return {}
 
 
+## Map the float difficulty ramp onto the four AiProfiles tier names
+## (scripts/ai/profiles.gd). Controller feeds ai_difficulty as a String tier;
+## an unknown string would silently degrade to "standard".
+static func ai_tier_for(difficulty: float) -> String:
+	if difficulty < 0.45:
+		return "rookie"
+	if difficulty < 0.85:
+		return "standard"
+	if difficulty < 1.15:
+		return "ace"
+	return "limit"
+
+
 func fight_config(p_index: int = -1) -> Dictionary:
 	var i := index if p_index < 0 else p_index
 	var opponent := ladder.next_opponent(i)
@@ -57,9 +70,19 @@ func fight_config(p_index: int = -1) -> Dictionary:
 		return {}
 	var difficulty := ladder.difficulty_for(i, cfg)
 	var boss := ladder.is_boss(i, str(opponent.get("id", "")))
+	# Emitted in BOTH shapes: the documented mode-layer seam (p1/p2/difficulty/
+	# modifiers) AND the keys MatchController.start_match actually reads
+	# (p1_id/p2_id/ai_difficulty/seed). The host may pass this Dictionary
+	# straight to FightScene.start_match(); see godot/docs/MODES_WIRING.md.
 	return {
 		"p1": {"id": player_id, "health_pct": health_pct, "meter": meter},
 		"p2": str(opponent.get("id", "")),
+		# --- keys read by match_controller.gd start_match() ---
+		"p1_id": player_id,
+		"p2_id": str(opponent.get("id", "")),
+		"ai_difficulty": ai_tier_for(difficulty),
+		"seed": seed_value + i,
+		"cpu": true,
 		"difficulty": difficulty,
 		"stage": ladder.stage_for(str(opponent.get("universe", ""))),
 		"mode": cfg.mode_id,

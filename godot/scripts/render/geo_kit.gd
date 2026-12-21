@@ -5,22 +5,24 @@ extends RefCounted
 ## Every vertex is written in BONE-LOCAL space (rest space) with weight 1 on the
 ## owning bone, so the matching Skin can use identity bind poses. Triangle
 ## winding is auto-oriented from the supplied vertex normals, which removes a
-## whole class of inside-out bugs; `FLIP_WINDING` only encodes Godot's global
-## front-face convention and is verified by the render probe.
+## whole class of inside-out bugs; `FLIP_WINDING` encodes Godot's global
+## front-face convention (clockwise front faces) and is verified by the render
+## probe: with the flip off, the inverted-hull outline covers the body.
 ##
 ## Style: everything is stylised anime-stickman volume — tapered limbs, soft
 ## joint spheres, flat-shaded cloth. Nothing here is a generic realistic human.
 
-const FLIP_WINDING := false
+const FLIP_WINDING := true
 
 
 static func _emit(bucket: MeshBucket, slot: StringName, bone: int, color: Color, p: Vector3, n: Vector3) -> void:
 	var st := bucket.tool(slot)
+	# Vertex colours are authored to land on screen exactly as the palette hex
+	# (verified by the render probe); do not gamma-convert them here.
 	st.set_color(color)
 	st.set_normal(n)
 	st.set_uv(Vector2.ZERO)
-	st.set_bones(PackedInt32Array([bone, 0, 0, 0]))
-	st.set_weights(PackedFloat32Array([1.0, 0.0, 0.0, 0.0]))
+	bucket.bind_bone(st, slot, bone)
 	st.add_vertex(p)
 	bucket.mark_vertex(slot, 1)
 

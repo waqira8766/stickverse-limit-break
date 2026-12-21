@@ -2,6 +2,72 @@
 
 > Running engineering memory. Newest entries at the top of the log.
 
+## Snapshot (2026-12-21, Godot 4.8 rebuild in progress)
+
+- **Two builds now exist.** `src/` (TypeScript/Three.js) is the **frozen, verified browser version**. `godot/` is the **Godot 4.8 rebuild** — the active development target.
+- **Engine:** `4.8.stable.official.6b1d9928d`, renderer GL Compatibility, 36 export templates installed (Linux/Web/Android/iOS).
+- **KO invisibility defect: FIXED in the browser build** (commit `a38bff4`), and the invariant is carried into Godot via `CONTRACTS.md`.
+- **Roster data is real, not stubbed:** 25 fighters / 325 moves / 74 forms / 420 hit windows / 5 universes / 5 starters, exported deterministically from the TS specs by `tools/export_roster_godot.mjs` (identical md5 across runs, 0 errors).
+- **Scale:** 155 GDScript files, 17 scenes, 24 shaders, 53 data files, 34 docs.
+
+## KO invisibility — root cause (browser) and permanent invariant
+
+Two coupled defects, both fixed at the root rather than masked:
+
+1. `FighterView` hid `rig.root` unconditionally on KO and delegated the visual entirely to the ragdoll callback. `Game.spawnRagdoll` had two silent failure paths — physics not ready (a write-only dummy handle was pushed and discarded) and `spawnRagdoll()` returning `null` — leaving the rig hidden with nothing replacing it.
+2. Round resets reuse the same `FighterSim` objects (`resetForRound`), so `bind()`'s `rig.root.visible = true` restore never ran between rounds. The defeated fighter stayed invisible through rounds 2–3; only a full rematch (new sims) restored it.
+
+**Invariant carried into Godot (`godot/CONTRACTS.md`):** *a defeated fighter is always visually represented by exactly one of — its own rig, or a spawned ragdoll.* A ragdoll spawner that cannot produce a ragdoll must return `null`/false, and the caller must keep the rig visible. Leaving the `ko` state must restore visibility on the same instance.
+
+## Godot verification gates (real runs, not projections)
+
+| Gate | Result |
+| --- | --- |
+| `--headless --import` | **0 parse errors** across 155 scripts |
+| `tests/run_tests.gd` | **5/5** (RNG determinism, hash, FIXED_HZ, BTN bit parity) |
+| `scripts/core/core_test.gd` | **71/72** |
+| `scripts/fighters/fighter_test.gd` | **50/50** |
+| `scripts/progression/progression_test.gd` | **216/216** |
+| `scripts/core/replay_test.gd` | **21/23** |
+| `tests/roster_data_test.gd` | **all pass** — 325 moves, 74 forms, 420 hit windows, deterministic double-load |
+| `tests/save_migration_test.gd` | **41/41** (incl. browser→Godot field mapping) |
+| `scripts/ui/hud/hud_test.gd` | **48/48** |
+| Linux export | **boots, exit 0**, 74 MiB |
+| Web export | **HTTP 200**, 36.2 MB → **9.65 MB brotli wire** (21% of wasm) |
+| Headless capture | real 1280×720 PNG + 5.0 s H.264 mp4 (1280×720@60, CRF 18) |
+| Data validator | 53 files, 0 failures, cross-refs resolve |
+| Perf soak (5 s) | draw calls p95 **24**, object growth **0.00/s**, node delta **0** — fps 13 is a llvmpipe artifact, not a game defect |
+| Boot | `[ui] screen -> title`, real rendered frame (284 KB vs 37 KB placeholder) |
+
+**7 test suites still need harness repairs** (Godot treats `INFERENCE_ON_VARIANT` as an error; a few inner-class/scoping bugs). Assigned: battle/combat-data, save/input, ai/animation/camera. These are test-harness defects, not gameplay defects.
+
+## Godot integration defects found and fixed by the orchestrator
+
+- `roster_repository.gd:195,241` — `:=` inferred from a Variant, which is error-by-default in Godot 4. Gave both explicit `: Variant` types. This single defect had blocked the **entire menu stack** from compiling.
+- `UiService._instantiate` — a missing `.tscn` hard-errored and killed boot. Now falls back to the screen script, then to a labelled placeholder, so a missing screen can never take boot down.
+- `UiService.push` — called `enter()` unguarded on plain Controls. Now guarded with `has_method`.
+- `main.gd` — rewritten as an orchestrator integration root that attaches LightingRig and UiService behind availability checks and reports a real boot summary.
+
+## Godot correct-by-construction notes
+
+- `training_dummy.gd` briefly passed a `String` to `Rng.derive(int)`; self-corrected to `Rng.hash_text(...)` before landing.
+- Universe style modules (DB/OP/Naruto/JoJo/Bleach) each avoided a hard dependency on `universe_style.gd` while it was authored in parallel — guarded `load()` with local palette fallbacks.
+
+## Remaining Godot work (ordered, honest)
+
+1. **Fight scene assembly** (W45) — connect Battle + FighterSim + rigs + camera + VFX + HUD into the playable loop; verify KO visibility, round reset, rematch.
+2. **UI screens** (W10b) — 7 of 8 screens were never delivered; being rebuilt now (`mode`, `select`, `stage`, `settings`, `pause`, `results`, `progression`).
+3. **RigBuilder integration** — portraits (100 PNGs) and cinematics currently use the deterministic placeholder silhouette because no `rig_builder.gd` is registered yet. Both pipelines auto-upgrade.
+4. **7 test harness repairs** in flight.
+5. **Android export** blocked by missing SDK/JDK (documented, non-blocking).
+6. Test-file cleanup: `combat_data_test` calls `clear_cache`/`from_dictionary` that do not exist; `camera_test` scoping bug; `ai_test` `_mk_move` arity.
+
+## Swarm execution log (2026-12-21)
+
+- **28 workers launched simultaneously**, then six pulled off Mistral Studio models and relaunched on Vibe-only models for subscription compliance; a further wave brought the roster to 60+ assignments across waves.
+- **Model rejections actually hit:** `mistral/zai-glm-5-4` → `not available for API key with scope APIKeyScope.vibe`; `mistral/mistral-medium-latest` → not available. `mistral/mistral-large-4` worked. Practical flagship ceiling on this key is **GLM-5.3 Main (#max)**.
+- **Honest concurrency ceiling:** 4 vCPU, single filesystem, one container. Pushing past the mid-40s of live agents slowed imports and made review meaningless — reporting "128 running" would have been fabrication.
+- Work was organized by **disjoint file ownership** with a shared `CONTRACTS.md`, which is why 155 files landed without merge collisions.
 ## Doc sync (2026-12-21)
 
 - All root and module markdown was audited against the merged code and corrected for stale claims (pre-mount UI, unwired stage themes, open foundation defects).

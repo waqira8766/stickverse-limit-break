@@ -85,6 +85,31 @@ const CLOTH_FLOW := {
 }
 
 
+## Precomputed FNV hashes for the per-bone jitter salts. A pose touches 28
+## bones x 3 axes; hashing the salt text once at startup keeps the 775-clip
+## build out of the per-frame string-formatting path.
+static var _salt_x: Array[int] = []
+static var _salt_y: Array[int] = []
+static var _salt_z: Array[int] = []
+## Memoised stances: identical (id, variant, tone) always jitters to the same
+## pose, and a frame track asks for the same stance five times.
+static var _stance_cache: Dictionary = {}
+static var _air_cache: Dictionary = {}
+
+
+static func _ensure_salts() -> void:
+	if not _salt_x.is_empty():
+		return
+	_salt_x.resize(BONE_NAMES.size())
+	_salt_y.resize(BONE_NAMES.size())
+	_salt_z.resize(BONE_NAMES.size())
+	for i in BONE_NAMES.size():
+		var bone: String = BONE_NAMES[i]
+		_salt_x[i] = AnimHash.fnv1a("%s:x" % bone)
+		_salt_y[i] = AnimHash.fnv1a("%s:y" % bone)
+		_salt_z[i] = AnimHash.fnv1a("%s:z" % bone)
+
+
 # ---------------------------------------------------------------------------
 # Profile derivation
 # ---------------------------------------------------------------------------
@@ -152,15 +177,18 @@ static func _r(seed_text: String, salt: Variant, amount: float) -> float:
 
 ## Only the bones actually authored in the pose get jitter, matching TS.
 static func apply_jitter(pose: Dictionary, seed: String, amount: float = 1.1) -> Dictionary:
+	_ensure_salts()
+	var base := AnimHash.fnv1a(seed)
 	var out := {}
-	for bone in BONE_NAMES:
+	for i in BONE_NAMES.size():
+		var bone: String = BONE_NAMES[i]
 		if not pose.has(bone):
 			continue
 		var v: Vector3 = pose[bone]
 		out[bone] = Vector3(
-			AnimHash.rounded(v.x + AnimHash.jitter(seed, "%s:x" % bone, amount), 2),
-			AnimHash.rounded(v.y + AnimHash.jitter(seed, "%s:y" % bone, amount * 0.75), 2),
-			AnimHash.rounded(v.z + AnimHash.jitter(seed, "%s:z" % bone, amount * 0.75), 2)
+			AnimHash.rounded(v.x + AnimHash.jitter_from_base(base, _salt_x[i], amount), 2),
+			AnimHash.rounded(v.y + AnimHash.jitter_from_base(base, _salt_y[i], amount * 0.75), 2),
+			AnimHash.rounded(v.z + AnimHash.jitter_from_base(base, _salt_z[i], amount * 0.75), 2)
 		)
 	return out
 
@@ -275,6 +303,18 @@ static func motion_for_special(kind: String) -> String:
 ## Neutral fighting stance. `variant` widens the base and shifts weight, which
 ## is what lets 25 fighters share one stance builder without reading alike.
 static func stance_for(profile: Dictionary, variant: int = 0, tone: String = "neutral") -> Dictionary:
+	var key := "%s|%d|%s" % [profile["id"], variant, tone]
+	var cached: Variant = _stance_cache.get(key)
+	if cached is Dictionary:
+		return cached
+	var pose := _stance_uncached(profile, variant, tone)
+	if _stance_cache.size() > 1024:
+		_stance_cache.clear()
+	_stance_cache[key] = pose
+	return pose
+
+
+static func _stance_uncached(profile: Dictionary, variant: int, tone: String) -> Dictionary:
 	var lean: float = profile["lean"]
 	var head_carry: float = profile["head_carry"]
 	var aggression: float = profile["aggression"]
@@ -434,6 +474,18 @@ static func stance_for(profile: Dictionary, variant: int = 0, tone: String = "ne
 
 ## Airborne silhouette: knees tucked, cloth and hair streaming up.
 static func air_stance(profile: Dictionary, tone: String = "air") -> Dictionary:
+	var key := "%s|%s" % [profile["id"], tone]
+	var cached: Variant = _air_cache.get(key)
+	if cached is Dictionary:
+		return cached
+	var pose := _air_stance_uncached(profile, tone)
+	if _air_cache.size() > 512:
+		_air_cache.clear()
+	_air_cache[key] = pose
+	return pose
+
+
+static func _air_stance_uncached(profile: Dictionary, tone: String) -> Dictionary:
 	var lean: float = profile["lean"]
 	var head_carry: float = profile["head_carry"]
 	var aggression: float = profile["aggression"]

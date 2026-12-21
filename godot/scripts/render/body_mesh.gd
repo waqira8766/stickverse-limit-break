@@ -95,22 +95,27 @@ func _torso() -> void:
 		0.146 * bw, 0.100 * bw, torso, _sides, Vector2(1.0, 0.74), true)
 	for side in SIDES:
 		var sx := _side_sign(side)
-		GeoKit.sphere(_b, SLOT_OUTFIT, hip, Vector3(sx * 0.096 * bw, -0.042, 0.0),
-			Vector3(0.070, 0.086, 0.076) * lw, torso, 5, _sides)
+		# Socket cap lives on the pelvis so a high kick pivots inside cloth
+		# instead of opening a hole between pelvis and thigh.
+		GeoKit.sphere(_b, SLOT_OUTFIT, hip, Vector3(sx * 0.090 * bw, -0.040, 0.0),
+			Vector3(0.084, 0.092, 0.082) * lw, torso, 5, _sides)
 
 	# Waist: the narrowest point of the silhouette, then the ribcage flare.
 	GeoKit.tube(_b, SLOT_OUTFIT, spine, Vector3(0.0, -0.030, 0.0), Vector3(0.0, 0.170, 0.0),
 		0.122 * bw, 0.146 * bw, torso, _sides, Vector2(1.0, 0.78), true)
-	GeoKit.tube(_b, SLOT_OUTFIT, chest, Vector3(0.0, -0.018, 0.0), Vector3(0.0, 0.115, 0.006),
-		0.148 * bw, 0.194 * bw, torso, _sides, Vector2(1.0, 0.80), true)
+	GeoKit.tube(_b, SLOT_OUTFIT, chest, Vector3(0.0, -0.052, 0.0), Vector3(0.0, 0.115, 0.006),
+		0.140 * bw, 0.194 * bw, torso, _sides, Vector2(1.0, 0.80), true)
 	GeoKit.tube(_b, SLOT_OUTFIT, chest, Vector3(0.0, 0.115, 0.006), Vector3(0.0, 0.268, -0.004),
 		0.194 * bw, 0.120 * bw, torso, _sides, Vector2(1.0, 0.80), true)
 
 	# Neck + trapezius wedge so the head never floats off the collar.
 	GeoKit.tube(_b, SLOT_SKIN, neck, Vector3(0.0, -0.012, 0.0), Vector3(0.0, 0.100, 0.002),
 		0.056, 0.049, _skin, _sides, Vector2(1.0, 0.98), true)
-	GeoKit.sphere(_b, SLOT_OUTFIT, chest, Vector3(0.0, 0.246, -0.012),
-		Vector3(0.128 * bw, 0.052, 0.100 * bw), torso, 4, _sides)
+	GeoKit.sphere(_b, SLOT_OUTFIT, chest, Vector3(0.0, 0.238, -0.012),
+		Vector3(0.140 * bw, 0.062, 0.108 * bw), torso, 4, _sides)
+	# Collar ring at the neck base: no bare "floating head" seam in any outfit.
+	GeoKit.tube(_b, SLOT_OUTFIT, chest, Vector3(0.0, 0.258, -0.004), Vector3(0.0, 0.300, -0.004),
+		0.078, 0.068, torso, _sides, Vector2(1.0, 0.94), false)
 
 	# Belt: a solid band plus a knot, the anchor every outfit reads from.
 	var belt := _s.belt_color()
@@ -126,51 +131,49 @@ func _head() -> void:
 	var hw := 1.0 + (_s.bulk - 1.0) * 0.14
 	var glow := Color(1.0, 1.0, 1.0)
 
-	# Skull: cranium ellipsoid + tapered jaw + chin. Head reads round from the
-	# side and angular from the front, which is what sells the anime profile.
-	GeoKit.sphere(_b, SLOT_SKIN, head, Vector3(0.0, 0.110, 0.0),
-		Vector3(0.112, 0.126, 0.118) * hw, _skin, 9, _sides + 2)
-	GeoKit.tube(_b, SLOT_SKIN, head, Vector3(0.0, 0.058, 0.004), Vector3(0.0, -0.062, 0.030),
-		0.098 * hw, 0.055 * hw, _skin, _sides, Vector2(1.0, 0.92), true)
-	GeoKit.sphere(_b, SLOT_SKIN, head, Vector3(0.0, -0.066, 0.030),
-		Vector3(0.046, 0.032, 0.042) * hw, _skin, 4, _sides)
+	# Cranium, tapered jaw, small chin: round skull with an angular front plane.
+	GeoKit.sphere(_b, SLOT_SKIN, head, Vector3(0.0, 0.108, 0.0),
+		Vector3(0.112, 0.124, 0.116) * hw, _skin, 9, _sides + 2)
+	GeoKit.tube(_b, SLOT_SKIN, head, Vector3(0.0, 0.042, 0.008), Vector3(0.0, -0.040, 0.024),
+		0.090 * hw, 0.050 * hw, _skin, _sides, Vector2(1.0, 0.92), true)
+	GeoKit.sphere(_b, SLOT_SKIN, head, Vector3(0.0, -0.040, 0.026),
+		Vector3(0.036, 0.022, 0.028) * hw, _skin, 4, _sides)
 
-	# Nose bridge and ears: small, always present, never realistic.
-	GeoKit.box(_b, SLOT_SKIN, head, Vector3(0.0, 0.030, 0.108),
-		Vector3(0.026, 0.052, 0.036), _skin, Basis(Vector3.RIGHT, deg_to_rad(-10.0)))
+	# Small nose wedge; ears tucked under the hair cap.
+	GeoKit.box(_b, SLOT_SKIN, head, Vector3(0.0, 0.030, 0.094),
+		Vector3(0.018, 0.026, 0.020), _skin, Basis(Vector3.RIGHT, deg_to_rad(-12.0)))
 	for side in SIDES:
 		var sx := _side_sign(side)
-		GeoKit.sphere(_b, SLOT_SKIN, head, Vector3(sx * 0.110 * hw, 0.076, -0.004),
-			Vector3(0.016, 0.034, 0.021) * hw, _skin, 4, 6)
+		GeoKit.sphere(_b, SLOT_SKIN, head, Vector3(sx * 0.110 * hw, 0.070, -0.008),
+			Vector3(0.013, 0.028, 0.017) * hw, _skin, 4, 6)
 
-	# Eyes: socket recess, unshaded sclera, additive iris (form-tintable) and a
-	# dark pupil. Placed on the front of the cranium, tilted with the brow.
+	# Eyes: recessed socket, unshaded sclera, additive iris (form-tintable),
+	# dark pupil, specular dot, then a lash line and a brow above. Sized for
+	# a 3/4 fight camera, not for a portrait render.
 	for side in SIDES:
 		var sx := _side_sign(side)
-		var ex := 0.049 * sx
-		var centre := Vector3(ex, 0.068, 0.098)
-		GeoKit.lens(_b, SLOT_EYES, head, centre + Vector3(0.0, 0.0, -0.006),
-			Vector3(0.042, 0.031, 0.010), _shadow.darkened(0.35), 8)
+		var ex := 0.043 * sx
+		var centre := Vector3(ex, 0.058, 0.094)
+		GeoKit.lens(_b, SLOT_EYES, head, centre + Vector3(0.0, 0.0, -0.005),
+			Vector3(0.038, 0.027, 0.007), _shadow.darkened(0.45), 8)
 		GeoKit.lens(_b, SLOT_EYES, head, centre,
-			Vector3(0.033, 0.024, 0.014), Color(0.96, 0.93, 0.88), 8)
-		GeoKit.lens(_b, SLOT_GLOW, head, centre + Vector3(0.0, 0.0, 0.008),
-			Vector3(0.018, 0.020, 0.008), glow, 8)
-		GeoKit.lens(_b, SLOT_EYES, head, centre + Vector3(0.0, 0.001, 0.015),
-			Vector3(0.0065, 0.0125, 0.006), Color(0.05, 0.04, 0.07), 6)
-		GeoKit.lens(_b, SLOT_EYES, head, centre + Vector3(0.007 * sx, 0.008, 0.018),
-			Vector3(0.005, 0.005, 0.004), Color(1.0, 1.0, 1.0), 5)
-		GeoKit.box(_b, SLOT_EYES, head, Vector3(ex, 0.098, 0.105),
-			Vector3(0.054, 0.012, 0.014), _hair,
-			Basis(Vector3.BACK, deg_to_rad(-9.0 * sx)))
-		# Cheekbone plane keeps the eye socket from reading as a pasted decal.
-		GeoKit.sphere(_b, SLOT_SKIN, head, Vector3(ex * 0.62, 0.028, 0.098),
-			Vector3(0.030, 0.024, 0.012), _skin, 3, 6)
+			Vector3(0.028, 0.019, 0.010), Color(0.93, 0.91, 0.85), 8)
+		GeoKit.lens(_b, SLOT_GLOW, head, centre + Vector3(0.0, 0.0, 0.006),
+			Vector3(0.0145, 0.0165, 0.006), glow, 8)
+		GeoKit.lens(_b, SLOT_EYES, head, centre + Vector3(0.0, 0.0005, 0.011),
+			Vector3(0.0055, 0.0105, 0.0045), Color(0.05, 0.04, 0.07), 6)
+		GeoKit.lens(_b, SLOT_EYES, head, centre + Vector3(0.0045 * sx, 0.0065, 0.013),
+			Vector3(0.0042, 0.0042, 0.003), Color(1.0, 1.0, 1.0), 5)
+		GeoKit.box(_b, SLOT_EYES, head, Vector3(ex, 0.0775, 0.104),
+			Vector3(0.060, 0.0085, 0.012), _hair,
+			Basis(Vector3.BACK, deg_to_rad(-10.0 * sx)))
+		GeoKit.box(_b, SLOT_EYES, head, Vector3(ex, 0.0925, 0.102),
+			Vector3(0.048, 0.0075, 0.010), _hair,
+			Basis(Vector3.BACK, deg_to_rad(-7.0 * sx)))
 
-	GeoKit.box(_b, SLOT_EYES, head, Vector3(0.0, -0.006, 0.112),
-		Vector3(0.041, 0.007, 0.010), _shadow.darkened(0.30))
-	# Brow ridge: a subtle wedge that catches the toon rim light.
-	GeoKit.box(_b, SLOT_SKIN, head, Vector3(0.0, 0.104, 0.102),
-		Vector3(0.118, 0.022, 0.020), _skin)
+	# Mouth line sits on the jaw surface, not in front of it.
+	GeoKit.box(_b, SLOT_EYES, head, Vector3(0.0, -0.002, 0.081),
+		Vector3(0.030, 0.0055, 0.008), _shadow.darkened(0.25))
 
 	if _s.has_trait("beard"):
 		# Beard: wedge under the chin in the hair colour.
@@ -275,13 +278,15 @@ func _leg(side: String) -> void:
 		0.045 * lw, 0.042 * lw, boots, _sides, Vector2(1.0, 0.98), true)
 
 	# Boot: sole slab + toe cap + heel. Built forward of the ankle joint.
-	GeoKit.box(_b, SLOT_TRIM, foot, Vector3(0.0, -0.028, 0.058), Vector3(0.094, 0.050, 0.232) * lw,
+	# Boot sits on y=0 in the guard stance: heel is the contact point, toe is
+	# 7 mm proud so the sole never sinks through the arena floor.
+	GeoKit.box(_b, SLOT_TRIM, foot, Vector3(0.0, -0.018, 0.058), Vector3(0.094, 0.050, 0.232) * lw,
 		boots, Basis(Vector3.RIGHT, deg_to_rad(-2.0)))
-	GeoKit.sphere(_b, SLOT_TRIM, foot, Vector3(0.0, -0.024, 0.165),
+	GeoKit.sphere(_b, SLOT_TRIM, foot, Vector3(0.0, -0.014, 0.165),
 		Vector3(0.047, 0.034, 0.052) * lw, boots, 4, _sides)
-	GeoKit.sphere(_b, SLOT_TRIM, foot, Vector3(0.0, -0.026, -0.052),
+	GeoKit.sphere(_b, SLOT_TRIM, foot, Vector3(0.0, -0.016, -0.052),
 		Vector3(0.044, 0.038, 0.048) * lw, boots, 4, _sides)
-	GeoKit.box(_b, SLOT_TRIM, foot, Vector3(0.0, -0.050, 0.060), Vector3(0.100, 0.014, 0.244) * lw,
+	GeoKit.box(_b, SLOT_TRIM, foot, Vector3(0.0, -0.040, 0.060), Vector3(0.100, 0.014, 0.244) * lw,
 		_col(&"trim").darkened(0.35))
 
 
@@ -383,18 +388,19 @@ func _outfit_torso() -> void:
 			GeoKit.box(_b, SLOT_OUTFIT, hip, Vector3(0.0, -0.030, 0.0),
 				Vector3(0.300, 0.060, 0.228) * bw, _col(&"boots"))
 		_:
-			# Gi: V lapels, skin chest, back emblem, gi hem panels.
+			# Gi: crossed V lapels with a skin chest, back emblem, belt knot.
 			for side in SIDES:
 				var sx := _side_sign(side)
-				GeoKit.box(_b, SLOT_OUTFIT, chest, Vector3(sx * 0.054, 0.168, 0.142),
-					Vector3(0.052, 0.270, 0.026) * bw, secondary,
-					Basis(Vector3.BACK, deg_to_rad(-sx * 24.0)))
-			GeoKit.box(_b, SLOT_SKIN, chest, Vector3(0.0, 0.214, 0.140),
-				Vector3(0.078, 0.130, 0.024) * bw, _skin)
+				GeoKit.box(_b, SLOT_OUTFIT, chest, Vector3(sx * 0.060, 0.164, 0.140),
+					Vector3(0.044, 0.252, 0.026) * bw, secondary,
+					Basis(Vector3.BACK, deg_to_rad(-sx * 26.0)))
+				GeoKit.box(_b, SLOT_TRIM, chest, Vector3(sx * 0.080, 0.164, 0.150),
+					Vector3(0.010, 0.240, 0.016) * bw, trim,
+					Basis(Vector3.BACK, deg_to_rad(-sx * 26.0)))
+			GeoKit.box(_b, SLOT_SKIN, chest, Vector3(0.0, 0.196, 0.136),
+				Vector3(0.086, 0.120, 0.022) * bw, _skin)
 			GeoKit.torus(_b, SLOT_TRIM, chest, Vector3(0.0, 0.176, -0.150), 0.052,
 				0.010, accent, 14, 4, Vector3.BACK)
-			GeoKit.box(_b, SLOT_TRIM, chest, Vector3(0.0, 0.150, 0.150),
-				Vector3(0.014, 0.250, 0.016) * bw, trim)
 			GeoKit.box(_b, SLOT_TRIM, hip, Vector3(0.0, -0.004, 0.126),
 				Vector3(0.096, 0.052, 0.032) * bw, secondary)
 
@@ -552,8 +558,8 @@ func _cloth() -> void:
 	if _s.outfit_family == "gi" or _s.outfit_family == "robe":
 		for side in SIDES:
 			var sx := _side_sign(side)
-			GeoKit.ribbon(_b, SLOT_TRIM, sash1, Vector3(sx * 0.030, 0.010, 0.118),
-				Vector3(sx * 0.052, -0.210, 0.126), 0.052, 0.014, accent, 0.66,
+			GeoKit.ribbon(_b, SLOT_TRIM, sash1, Vector3(sx * 0.078, 0.010, 0.066),
+				Vector3(sx * 0.104, -0.210, 0.052), 0.052, 0.014, accent, 0.66,
 				deg_to_rad(sx * 6.0))
 
 
@@ -569,12 +575,13 @@ func _traits() -> void:
 	var shadow := _col(&"hair_shadow")
 
 	if _s.has_trait("headband") or _s.outfit == "gi":
-		GeoKit.tube(_b, SLOT_TRIM, head, Vector3(0.0, 0.150, 0.0), Vector3(0.0, 0.186, 0.0),
-			0.126, 0.124, accent, _sides + 2, Vector2(1.0, 1.0), false)
-		# Tail strips hang off the head so they read as bandage cloth.
+		# Sits ON the hair cap (tapered to the cap radius) rather than floating
+		# as a ring above it.
+		GeoKit.tube(_b, SLOT_TRIM, head, Vector3(0.0, 0.144, 0.0), Vector3(0.0, 0.172, 0.0),
+			0.121, 0.112, accent, _sides + 2, Vector2(1.0, 1.0), false)
 		for i in range(2):
-			GeoKit.ribbon(_b, SLOT_TRIM, head, Vector3(0.0, 0.168, -0.118),
-				Vector3(0.030 + float(i) * 0.014, 0.020, -0.190), 0.032, 0.010,
+			GeoKit.ribbon(_b, SLOT_TRIM, head, Vector3(0.0, 0.164, -0.116),
+				Vector3(0.026 + float(i) * 0.016, 0.020, -0.186), 0.030, 0.009,
 				accent if i == 0 else shadow, 0.7, deg_to_rad(12.0 * float(i) - 6.0))
 	if _s.has_trait("glasses"):
 		for side in SIDES:

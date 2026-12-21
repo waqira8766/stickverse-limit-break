@@ -133,6 +133,16 @@ func save() -> void:
 	config.save(CONFIG_PATH)
 
 
+## Mirror the W44 RemapPanel binding document into settings.cfg. The panel owns
+## `user://input_remap.cfg`; this keeps the profile-style config complete so a
+## single file can restore settings + navigation bindings for the menu layer.
+func save_remap_snapshot(snapshot: Dictionary) -> void:
+	var config := ConfigFile.new()
+	config.load(CONFIG_PATH)
+	config.set_value("remap", "bindings", snapshot)
+	config.save(CONFIG_PATH)
+
+
 func get_value(key: String, fallback: Variant = null) -> Variant:
 	return values.get(key, fallback if fallback != null else DEFAULT_VALUES.get(key))
 

@@ -22,7 +22,7 @@ var _form := false
 
 var _hair := Color.BLACK
 var _shadow := Color.BLACK
-var _bucket: MeshBucket
+var _b: MeshBucket
 
 var _head := 0
 var _hair1 := 0
@@ -104,17 +104,17 @@ func _shard(bone: int, base: Vector3, dir: Vector3, length: float, radius: float
 
 
 func _fringe(amount: float = 1.0) -> void:
-	var y := 0.118
+	var y := 0.126
 	for i in range(3):
-		var sx := -0.075 + float(i) * 0.075
-		var length := (0.085 + 0.020 * float(i % 2)) * amount
-		_shard(_head, Vector3(sx, y, 0.100), Vector3(0.18 * float(i) - 0.18, -0.86, 0.20),
-			length, 0.030, _hair, Vector3(0.0, -0.012, 0.014), 4)
-	# Sideburn slabs frame the jaw without covering the eyes.
+		var sx := -0.070 + float(i) * 0.070
+		var length := (0.058 + 0.014 * float(i % 2)) * amount
+		_shard(_head, Vector3(sx, y, 0.098), Vector3(0.18 * float(i) - 0.18, -0.90, 0.16),
+			length, 0.028, _hair, Vector3(0.0, -0.008, 0.012), 4)
+	# Slim side locks frame the jaw without reading as a helmet visor.
 	for side in [-1.0, 1.0]:
-		GeoKit.box(_b, SLOT, _head, Vector3(side * 0.098, 0.082, 0.062),
-			Vector3(0.026, 0.092, 0.056), _shadow,
-			Basis(Vector3.BACK, deg_to_rad(side * 6.0)))
+		GeoKit.box(_b, SLOT, _head, Vector3(side * 0.100, 0.068, 0.036),
+			Vector3(0.016, 0.076, 0.040), _shadow,
+			Basis(Vector3.BACK, deg_to_rad(side * 5.0)))
 
 
 func _back_sheet(bone: int, length: float, width: float, colour: Color = Color.TRANSPARENT) -> void:
@@ -124,10 +124,6 @@ func _back_sheet(bone: int, length: float, width: float, colour: Color = Color.T
 	GeoKit.ribbon(_b, SLOT, bone, Vector3(-width * 0.24, 0.004, 0.010),
 		Vector3(-width * 0.20, -length * 0.88, 0.002), width * 0.34, 0.024,
 		_shadow, 0.7, deg_to_rad(-5.0))
-
-
-func _metal_colors() -> Array:
-	return [_s.color_of(&"metal"), _s.color_of(&"trim")]
 
 
 # styles -------------------------------------------------------------------
@@ -158,8 +154,8 @@ func _spiky() -> void:
 			Vector3(side * 0.30, 0.42, -0.86), 0.26 + 0.03 * float(i), 0.046)
 	_shard(_hair2, Vector3(0.0, 0.0, 0.0), Vector3(0.0, -0.28, -0.96), 0.20, 0.040)
 	for side in [-1.0, 1.0]:
-		_shard(_hair3 if side > 0.0 else _hair4, Vector3.ZERO,
-			Vector3(side * 0.86, 0.62, -0.30), 0.24, 0.040)
+		_shard(_hair3 if side > 0.0 else _hair4, Vector3(0.0, 0.045, -0.030),
+			Vector3(side * 0.40, 0.86, -0.32), 0.22, 0.036)
 	_fringe()
 	if _form:
 		# Super-Saiyan length: the transformed silhouette grows upward.
@@ -367,9 +363,9 @@ func _pompadour() -> void:
 	GeoKit.sphere(_b, SLOT, _head, Vector3(0.0, 0.212, 0.088),
 		Vector3(0.076, 0.040, 0.052), _shadow, 4, _segs)
 	GeoKit.shard(_b, SLOT, _head, Vector3(0.080, 0.196, 0.030), Vector3(0.86, 0.24, 0.44),
-		0.16, 0.036)
+		0.16, 0.036, _hair)
 	GeoKit.shard(_b, SLOT, _head, Vector3(-0.080, 0.196, 0.030), Vector3(-0.86, 0.24, 0.44),
-		0.16, 0.036)
+		0.16, 0.036, _shadow)
 	GeoKit.box(_b, SLOT, _head, Vector3(0.030, 0.238, 0.058), Vector3(0.014, 0.110, 0.030),
 		_shadow, Basis(Vector3.BACK, deg_to_rad(10.0)))
 	_fringe(0.4)

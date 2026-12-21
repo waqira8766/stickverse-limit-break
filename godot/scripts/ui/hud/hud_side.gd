@@ -96,6 +96,9 @@ func _build() -> void:
 func configure_side(index: int) -> void:
 	side_index = index
 	mirror = index == 1
+	# Side-default accents so P2 reads as its own colour before any
+	# state-provided theme/accent override lands (apply_state may re-tint).
+	accent = Style.P2_TONE if index == 1 else Style.P1_TONE
 	tag_text = "P%d · CHALLENGER" % (index + 1)
 	if _built:
 		for i in 6:

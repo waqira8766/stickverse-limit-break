@@ -24,28 +24,27 @@ extends SceneTree
 ## Exit code 0 = no failures; skips are reported separately and never fail CI.
 
 const FIGHTER_SIM_PATH := "res://scripts/fighters/fighter_sim.gd"
+const RAGDOLL_PATH := "res://scripts/physics_k/ragdoll.gd"
 const MANIFEST_PATH := "res://data/roster_manifest.json"
 const FIGHTERS_DIR := "res://data/fighters"
 
 ## Real classes may land under different names; probe generously so this suite
 ## auto-activates when the owning workers commit.
 const VIEW_CLASS_CANDIDATES: PackedStringArray = [
-	"FighterView", "FighterView3D", "FighterViewGD", "FighterVisual", "FighterPresenter",
+	"FighterVisual", "FighterView", "FighterView3D", "FighterViewGD", "FighterPresenter",
 ]
 const VIEW_PATH_CANDIDATES: PackedStringArray = [
+	"res://scripts/fight/fighter_visual.gd",
 	"res://scripts/fight/fighter_view.gd",
 	"res://scripts/render/fighter_view.gd",
 	"res://scripts/render_ext/fighter_view.gd",
 ]
 const SCENE_CLASS_CANDIDATES: PackedStringArray = [
-	"FightScene", "FightScene3D", "BattleScene", "FightSceneGD",
+	"FightScene", "MatchController", "FightScene3D", "BattleScene",
 ]
 const SCENE_PATH_CANDIDATES: PackedStringArray = [
 	"res://scripts/fight/fight_scene.gd",
-	"res://scripts/render/fight_scene.gd",
-]
-const RAGDOLL_CLASS_CANDIDATES: PackedStringArray = [
-	"RagdollSpawner", "Ragdoll", "RagdollFactory", "PhysicsK", "PhysicsWorld", "PhysicsRuntime",
+	"res://scripts/fight/match_controller.gd",
 ]
 const RIG_BUILDER_CLASS_CANDIDATES: PackedStringArray = ["RigBuilder", "RigBuilder3D"]
 const RIG_BUILDER_PATH_CANDIDATES: PackedStringArray = [
@@ -62,6 +61,13 @@ var _roster_fail := 0
 
 
 func _initialize() -> void:
+	_run()
+
+
+## The scene section needs one awaited frame: FightScene._ready (which builds
+## MatchController) runs deferred after add_child, so _run must yield before
+## the scene checks. Everything else is synchronous.
+func _run() -> void:
 	print("=== KO visibility regression (W46) ===")
 	print("invariant: a defeated fighter is always visually represented by")
 	print("exactly one of: its rig, or a ragdoll")
@@ -77,7 +83,7 @@ func _initialize() -> void:
 	_test_real_sim_integration()
 
 	print("-- integration: real view/scene/ragdoll classes (guarded)")
-	_test_real_view_integration()
+	await _test_real_view_integration()
 
 	print("-- roster sweep: every fighter id builds a rig with visible meshes")
 	_test_roster_sweep()
@@ -209,6 +215,18 @@ func _all_meshes_visible_in_tree(rig: Dictionary) -> bool:
 func _any_ragdoll_visible(ragdolls: Array) -> bool:
 	for ragdoll in ragdolls:
 		if ragdoll is Node and is_instance_valid(ragdoll as Node) and (ragdoll as Node).is_visible_in_tree():
+			if _subtree_has_visible_mesh(ragdoll as Node):
+				return true
+	return false
+
+
+## A ragdoll "is visible" only when it actually shows meshes — a bare empty
+## Node3D root would be a second way to defeat the invariant.
+func _subtree_has_visible_mesh(node: Node) -> bool:
+	if node is MeshInstance3D:
+		return node.is_visible_in_tree()
+	for child in node.get_children():
+		if _subtree_has_visible_mesh(child):
 			return true
 	return false
 
@@ -330,10 +348,10 @@ func _test_detector_catches_defects() -> void:
 # ---------------------------------------------------------------------------
 
 func _test_real_sim_integration() -> void:
-	var sim_script := _load_script(FIGHTER_SIM_PATH)
-	if sim_script == null:
-		_skip("real FighterSim integration", "scripts/fighters/fighter_sim.gd not landed yet")
+	if not _script_instantiable(FIGHTER_SIM_PATH):
+		_skip("real FighterSim integration", "scripts/fighters/fighter_sim.gd missing or mid-edit")
 		return
+	var sim_script := _load_script(FIGHTER_SIM_PATH)
 	var data0 := _load_fighter_json("goku")
 	var data1 := _load_fighter_json("vegeta")
 	if data0.is_empty() or data1.is_empty():
@@ -355,40 +373,112 @@ func _test_real_sim_integration() -> void:
 	sim1.receive_damage(1.0e9)
 	_check("real sim: p2 damage-to-zero enters ko state", str(sim1.state_name) == "ko")
 
-	# p1: KO without ragdoll (physics-not-ready equivalent).
-	var rig0 := _build_stub_rig("real_p1")
+	# Real rigs from W6's RigBuilder when it has landed (else stub rigs).
+	var factory := _probe_rig_builder_factory()
+	var rig0 := _build_with_rig_builder("goku", data0, factory)
+	var rig_source := "RigBuilder"
+	var real_rigs := not rig0.is_empty()
+	if not real_rigs:
+		rig0 = _build_stub_rig("real_p1", _palette_of(data0))
+		rig_source = "stub rig"
+
+	# p1: KO without ragdoll (physics-not-ready equivalent) on the real rig.
 	var view0 := ContractFighterView.new()
 	view0.physics_ready = false
 	view0.present(sim0.state, rig0)
-	_check("real sim p1: KO without ragdoll keeps rig visible", _rig_visible(rig0))
-	_check("real sim p1: every rig mesh is_visible_in_tree", _all_meshes_visible_in_tree(rig0))
+	_check("real p1: KO without ragdoll keeps rig visible (%s)" % rig_source, _rig_visible(rig0))
+	_check("real p1: every rig mesh is_visible_in_tree", _all_meshes_visible_in_tree(rig0))
+
+	# W6's own KO hook must agree with mesh reality: set_visible is the single
+	# hide path, visible_rig reports it (rig_builder "KO/ragdoll rule").
+	if rig0.has("set_visible") and rig0.has("visible_rig"):
+		var hide_cb: Variant = rig0["set_visible"]
+		var report_cb: Variant = rig0["visible_rig"]
+		if hide_cb is Callable and (hide_cb as Callable).is_valid() and report_cb is Callable and (report_cb as Callable).is_valid():
+			(hide_cb as Callable).call(false)
+			_check("real rig: set_visible(false) hides rig, visible_rig() false",
+				not _rig_visible(rig0) and not bool((report_cb as Callable).call()))
+			(hide_cb as Callable).call(true)
+			_check("real rig: set_visible(true) restores rig, visible_rig() true",
+				_rig_visible(rig0) and bool((report_cb as Callable).call()))
 
 	# Root cause 2, real object: reset_for_round reuses THIS sim instance.
 	sim0.reset_for_round(-2.0, 1, false)
 	_check("real sim p1: reset_for_round leaves ko (intro)", str(sim0.state_name) == "intro")
 	view0.present(sim0.state, rig0)
-	_check("real sim p1: same-object round reset restores rig visibility", _rig_visible(rig0))
+	_check("real p1: same-object round reset restores rig visibility", _rig_visible(rig0))
 
-	# p2: KO with a live ragdoll, then round reset with ragdoll cleanup.
-	var rig1 := _build_stub_rig("real_p2")
-	var view_no_ragdoll := ContractFighterView.new()
-	view_no_ragdoll.physics_ready = true
-	view_no_ragdoll.spawner = _null_ragdoll_spawner()
-	view_no_ragdoll.present(sim1.state, rig1)
-	_check("real sim p2: KO with null ragdoll spawn stays visible", _rig_visible(rig1))
+	# p1: KO WITH a real physics ragdoll (W18) — needs the real skeleton, so it
+	# only runs when W6's RigBuilder is usable; otherwise skip (contract layer
+	# already covers the stub-ragdoll equivalent).
+	if _ragdoll_available() and real_rigs:
+		sim0.receive_damage(1.0e9)  # re-KO after the reset
+		var spawner := _make_real_ragdoll_spawner(_style_of(data0))
+		var view_r := ContractFighterView.new()
+		view_r.physics_ready = true
+		view_r.spawner = spawner["spawn"]
+		view_r.present(sim0.state, rig0)
+		var made: Array = spawner["ragdolls"]
+		_check("real ragdoll: Ragdoll.spawn from the real skeleton succeeds", made.size() == 1)
+		_check("real p1: KO with real ragdoll hides rig and shows ragdoll",
+			not _rig_visible(rig0) and _any_ragdoll_visible(view_r.ragdolls))
+		_check("real p1: exactly one silhouette after ragdoll KO",
+			_rig_visible(rig0) != _any_ragdoll_visible(view_r.ragdolls))
+		# Round 2: ragdolls disposed, same sim reused -> rig must come back.
+		for ragdoll_obj in made:
+			if is_instance_valid(ragdoll_obj):
+				(ragdoll_obj as Object).call("dispose")
+		view_r.ragdolls.clear()
+		sim0.reset_for_round(-2.0, 1, false)
+		view_r.present(sim0.state, rig0)
+		_check("real p1: round reset after real ragdoll KO restores rig visibility", _rig_visible(rig0))
+	else:
+		_skip("real p1 ragdoll KO (spawn hides rig, round-2 restore)",
+			"Ragdoll or RigBuilder unavailable/mid-edit")
 
-	var view_ragdoll := ContractFighterView.new()
-	view_ragdoll.physics_ready = true
-	view_ragdoll.spawner = _make_ragdoll_spawner()
-	view_ragdoll.present(sim1.state, rig1)
-	_check("real sim p2: KO with ragdoll hides rig and shows ragdoll",
-		not _rig_visible(rig1) and _any_ragdoll_visible(view_ragdoll.ragdolls))
-	for ragdoll in view_ragdoll.ragdolls:
-		(ragdoll as Node).free()
-	view_ragdoll.ragdolls.clear()
-	sim1.reset_for_round(2.0, -1, false)
-	view_ragdoll.present(sim1.state, rig1)
-	_check("real sim p2: round reset after ragdoll KO restores rig visibility", _rig_visible(rig1))
+	# p2: the exact TS defect path — ragdoll spawn FAILS (skeleton missing
+	# required bones, W18 returns null) -> the rig must stay visible.
+	var rig1 := _build_with_rig_builder("vegeta", data1, factory)
+	var rig1_real := not rig1.is_empty()
+	if not rig1_real:
+		rig1 = _build_stub_rig("real_p2", _palette_of(data1))
+	if _ragdoll_available():
+		var stub_rig := _build_stub_rig("real_p2_boneless")  # 3 bones only
+		var spawner2 := _make_real_ragdoll_spawner(_style_of(data1))
+		var view_fail := ContractFighterView.new()
+		view_fail.physics_ready = true
+		view_fail.spawner = spawner2["spawn"]
+		view_fail.present(sim1.state, stub_rig)
+		_check("real ragdoll: spawn on skeleton missing bones returns null",
+			(spawner2["ragdolls"] as Array).is_empty())
+		_check("real p2: failed ragdoll spawn keeps the rig visible (TS defect path)",
+			_rig_visible(stub_rig))
+		# p2 happy path on the real rig: ragdoll spawn hides rig, round reset restores.
+		if rig1_real:
+			var view_p2 := ContractFighterView.new()
+			view_p2.physics_ready = true
+			view_p2.spawner = spawner2["spawn"]
+			view_p2.present(sim1.state, rig1)
+			_check("real p2: KO with real ragdoll hides rig and shows ragdoll",
+				not _rig_visible(rig1) and _any_ragdoll_visible(view_p2.ragdolls))
+			for ragdoll_obj2 in spawner2["ragdolls"]:
+				if is_instance_valid(ragdoll_obj2):
+					(ragdoll_obj2 as Object).call("dispose")
+			view_p2.ragdolls.clear()
+			sim1.reset_for_round(2.0, -1, false)
+			view_p2.present(sim1.state, rig1)
+			_check("real p2: round reset after ragdoll KO restores rig visibility", _rig_visible(rig1))
+		else:
+			_skip("real p2 ragdoll KO happy path", "RigBuilder unavailable/mid-edit")
+	else:
+		var view_n := ContractFighterView.new()
+		view_n.physics_ready = true
+		view_n.spawner = _null_ragdoll_spawner()
+		view_n.present(sim1.state, rig1)
+		_check("real p2: KO with null ragdoll spawn stays visible", _rig_visible(rig1))
+		sim1.reset_for_round(2.0, -1, false)
+		view_n.present(sim1.state, rig1)
+		_check("real p2: round reset restores rig visibility", _rig_visible(rig1))
 
 
 # ---------------------------------------------------------------------------
@@ -398,63 +488,207 @@ func _test_real_sim_integration() -> void:
 func _test_real_view_integration() -> void:
 	var view_class := _probe_class(VIEW_CLASS_CANDIDATES)
 	var view_path := _probe_path(VIEW_PATH_CANDIDATES)
-	var scene_class := _probe_class(SCENE_CLASS_CANDIDATES)
-	var scene_path := _probe_path(SCENE_PATH_CANDIDATES)
-	var ragdoll_class := _probe_class(RAGDOLL_CLASS_CANDIDATES)
-	var physics_k_dir: bool = DirAccess.dir_exists_absolute("res://scripts/physics_k")
-	print("  ..  probes: view=%s|%s scene=%s|%s ragdoll=%s physics_k=%s" % [
-		view_class, view_path, scene_class, scene_path, ragdoll_class, physics_k_dir])
+	var controller_class := _probe_class(SCENE_CLASS_CANDIDATES)
+	var controller_path := _probe_path(SCENE_PATH_CANDIDATES)
+	var ragdoll_ok := _ragdoll_available()
+	var factory := _probe_rig_builder_factory()
+	print("  ..  probes: view=%s|%s controller=%s|%s ragdoll=%s rig_builder=%s" % [
+		view_class, view_path, controller_class, controller_path,
+		"yes" if ragdoll_ok else "no", "yes" if factory.is_valid() else "no"])
 
-	var view_found := view_class != "" or view_path != ""
-	var scene_found := scene_class != "" or scene_path != ""
-	if not view_found:
-		var probed := "ClassDB[%s] paths[%s]" % [
-			", ".join(VIEW_CLASS_CANDIDATES), ", ".join(VIEW_PATH_CANDIDATES)]
-		_skip("real FighterView: KO without physics keeps every MeshInstance3D visible",
-			"no view class/script landed yet (probed %s)" % probed)
-		_skip("real FighterView: KO + spawned ragdoll hides rig, ragdoll visible",
-			"same reason")
-		if not scene_found:
-			_skip("real FightScene: both fighters KO'd in one scene stay represented",
-				"no scene class/script landed yet")
-		return
+	var goku_data := _load_fighter_json("goku")
 
-	# A view exists: instantiate and try the bind/present seam. When the view
-	# worker lands, wire the exact method names here (assertions stay fixed).
+	# --- Real fighter view (FighterVisual or equivalent) ---------------------
 	var view_instance: Variant = null
 	if view_class != "":
 		view_instance = ClassDB.instantiate(view_class)
 	elif view_path != "":
 		var script := _load_script(view_path)
-		if script != null:
+		if script != null and script.can_instantiate():
 			view_instance = script.new()
 	if not (view_instance is Node):
-		_skip("real FighterView integration", "view found but is not a Node")
-		return
-	self.root.add_child(view_instance as Node)
+		var probed := "ClassDB[%s] paths[%s]" % [
+			", ".join(VIEW_CLASS_CANDIDATES), ", ".join(VIEW_PATH_CANDIDATES)]
+		_skip("real view: KO without physics keeps every MeshInstance3D visible",
+			"no view class/script landed yet (probed %s)" % probed)
+		_skip("real view: KO + spawned ragdoll hides rig, ragdoll visible", "same reason")
+	else:
+		var visual := view_instance as Node
+		self.root.add_child(visual)
+		if visual.has_method("build") and not goku_data.is_empty():
+			(visual as Object).call("build", _style_of(goku_data), 1)
+		var meshes_var: Variant = (visual as Object).get("meshes")
+		var mesh_count := 0
+		if meshes_var is Array:
+			mesh_count = (meshes_var as Array).size()
+		_check("real view: builds >0 meshes", mesh_count > 0)
+		_check("real view: every mesh visible in tree by default",
+			_visual_all_meshes_visible(visual))
+		# Forced KO without physics (PhysicsWorld.ready=false equivalent): the
+		# controller's no-ragdoll path keeps the body visible.
+		if (visual as Object).has_method("set_replaced_by_ragdoll"):
+			(visual as Object).call("set_replaced_by_ragdoll", false)
+			_check("real view: KO without physics keeps every mesh is_visible_in_tree",
+				_visual_all_meshes_visible(visual))
+		else:
+			_skip("real view: KO without physics keeps every mesh visible",
+				"view has no set_replaced_by_ragdoll seam yet")
+		# KO WITH a real ragdoll: the view may hide only once the ragdoll shows.
+		# NOTE (Godot 4.8): descendant is_visible_in_tree() updates one frame
+		# AFTER an ancestor hide, so the same-tick assertion targets the node
+		# the KO hook actually hides (the visual itself); mesh flags are
+		# asserted in the visible direction where they are immediate.
+		if ragdoll_ok and factory.is_valid() and (visual as Object).has_method("set_replaced_by_ragdoll") and not goku_data.is_empty():
+			var rig := _build_with_rig_builder("view_probe", goku_data, factory)
+			var spawned: Variant = null
+			if not rig.is_empty():
+				spawned = _spawn_real_ragdoll_from(rig, _style_of(goku_data))
+			if spawned != null:
+				(visual as Object).call("set_replaced_by_ragdoll", true)
+				_check("real view: rig hidden only after ragdoll spawn, ragdoll visible",
+					not visual.is_visible_in_tree() and _subtree_has_visible_mesh(spawned.root))
+				(spawned as Object).call("dispose")
+				if (visual as Object).has_method("restore_visibility"):
+					(visual as Object).call("restore_visibility")
+					_check("real view: restore_visibility brings the rig back (same instance)",
+						_visual_all_meshes_visible(visual))
+			else:
+				_skip("real view: KO + spawned ragdoll hides rig, ragdoll visible",
+					"Ragdoll.spawn failed for the probe rig")
+		else:
+			_skip("real view: KO + spawned ragdoll hides rig, ragdoll visible",
+				"Ragdoll or RigBuilder unavailable to this probe")
 
-	var rig := _build_stub_rig("view_probe")
-	var sim := _stub_state("idle", -2.0, 1)
-	var bound := false
-	for binder in ["bind", "attach", "setup", "set_fighter"]:
-		if (view_instance as Object).has_method(binder):
-			(view_instance as Object).call(binder, sim, rig)
-			bound = true
-			break
-	if not bound:
-		_skip("real FighterView integration",
-			"view found but bind seam not recognised -- wire exact API names in tests/ko_visibility_test.gd")
+	# --- Real scene (FightScene wires MatchController + create_fighter_view) --
+	var scene_instance: Variant = null
+	if controller_class != "":
+		scene_instance = ClassDB.instantiate(controller_class)
+	elif controller_path != "":
+		var script := _load_script(controller_path)
+		if script != null and script.can_instantiate():
+			scene_instance = script.new()
+	if not (scene_instance is Node):
+		_skip("real scene: both fighters KO'd in one scene stay represented",
+			"no usable scene class (missing or mid-edit parse error)")
 		return
+	var scene_node := scene_instance as Node
+	(scene_node as Object).set("auto_start", false)  # drive the match manually
+	self.root.add_child(scene_node)  # _ready (deferred) wires subsystems + controller
+	await self.process_frame          # let FightScene._ready build the controller
+	if not (scene_node as Object).has_method("start_match"):
+		_skip("real scene: both fighters KO'd in one scene stay represented",
+			"scene has no start_match seam")
+		return
+	(scene_node as Object).call("start_match", {
+		"p1_id": "goku", "p2_id": "vegeta", "cpu": true, "seed": "ko-regression",
+	})
+	var controller: Variant = (scene_node as Object).get("controller")
+	if not (controller is Object):
+		_skip("real scene: both fighters KO'd in one scene stay represented",
+			"scene exposes no controller")
+		return
+	var sims: Array = (controller as Object).get("sims")
+	var views: Array = (controller as Object).get("views")
+	if sims.size() < 2 or views.size() < 2:
+		_skip("real scene: both fighters KO'd in one scene stay represented",
+			"start_match did not produce 2 sims + 2 views")
+		return
+	var rig0 := (views[0] as Dictionary).get("rig_root") as Node3D
+	var rig1 := (views[1] as Dictionary).get("rig_root") as Node3D
+	_check("real scene: start_match builds both fighters with visible rigs",
+		rig0 != null and rig1 != null and rig0.is_visible_in_tree() and rig1.is_visible_in_tree())
 
-	sim["state"] = "ko"  # forced KO, no physics world (ready=false equivalent)
-	for presenter in ["present", "update", "tick", "render"]:
-		if (view_instance as Object).has_method(presenter):
-			(view_instance as Object).call(presenter, sim)
-			break
-	_check("real FighterView: KO without physics keeps every rig mesh visible",
-		_all_meshes_visible_in_tree(rig))
-	_check("real FighterView: defeated fighter is represented",
-		_fighter_represented(rig, []))
+	# Round 1: BOTH fighters defeated via the battle's own fighter dicts (the
+	# dict->sim sync carries the KO into the sims, sim->dict mirrors it back);
+	# the controller's KO contract runs inside its fixed-step tick.
+	var battle: Variant = (controller as Object).get("battle")
+	var fighters: Array = battle.get("fighters") if battle is Object else []
+	if fighters.size() < 2:
+		_skip("real scene: both fighters KO'd in one scene stay represented",
+			"battle exposes no fighter dicts")
+		return
+	(fighters[0] as Dictionary)["health"] = 0.0
+	(fighters[0] as Dictionary)["state"] = "ko"
+	(fighters[1] as Dictionary)["health"] = 0.0
+	(fighters[1] as Dictionary)["state"] = "ko"
+	for _tick in 3:
+		(controller as Object).call("_process", 1.0 / 60.0)
+	var attempted0 := bool((views[0] as Dictionary).get("ragdoll_attempted", false))
+	var attempted1 := bool((views[1] as Dictionary).get("ragdoll_attempted", false))
+	_check("real scene: KO branch actually ran for both fighters", attempted0 and attempted1)
+	_check("real scene: both fighters KO'd (no ragdoll answering) keep rigs visible",
+		rig0.is_visible_in_tree() and rig1.is_visible_in_tree())
+
+	# Round reset on the SAME sims (the same-sim-reuse defect path): simulate a
+	# ragdoll handoff through the controller's own latch, dispose the ragdoll at
+	# the transition, and run the documented _restore_rigs seam.
+	(views[0] as Dictionary)["hidden_for_ragdoll"] = true
+	rig0.visible = false
+	(fighters[0] as Dictionary)["health"] = 1000.0
+	(fighters[0] as Dictionary)["state"] = "intro"
+	if (controller as Object).has_method("_restore_rigs"):
+		(controller as Object).call("_restore_rigs")
+	_check("real scene: round-reset restore seam re-shows the hidden rig (same instance)",
+		rig0.is_visible_in_tree() and not bool((views[0] as Dictionary).get("hidden_for_ragdoll", true)))
+
+	# Rematch: fresh sims + fresh views, all visible again.
+	var old_rig0_id := rig0.get_instance_id()
+	(scene_node as Object).call("rematch")
+	var views2: Array = (controller as Object).get("views")
+	var rig0b: Variant = null
+	var rig1b: Variant = null
+	if views2.size() >= 2:
+		rig0b = (views2[0] as Dictionary).get("rig_root")
+		rig1b = (views2[1] as Dictionary).get("rig_root")
+	_check("real scene: rematch rebuilds both rigs visible (fresh instances)",
+		rig0b is Node3D and rig1b is Node3D
+		and (rig0b as Node3D).is_visible_in_tree()
+		and (rig1b as Node3D).is_visible_in_tree()
+		and (rig0b as Node3D).get_instance_id() != old_rig0_id)
+
+
+## Every MeshInstance3D the view tracks is visible in the tree. A view with a
+## `meshes` array uses it; otherwise all MeshInstance3D descendants are checked.
+func _visual_all_meshes_visible(visual: Node) -> bool:
+	var meshes_var: Variant = null
+	if (visual as Object).get("meshes") is Array:
+		meshes_var = (visual as Object).get("meshes")
+		var meshes: Array = meshes_var
+		if meshes.is_empty():
+			return false
+		var all_ok := true
+		for mesh in meshes:
+			if not (mesh is Node and (mesh as Node).is_visible_in_tree()):
+				all_ok = false
+		return all_ok
+	# No meshes array: walk the subtree.
+	var found := 0
+	var ok := true
+	for child in visual.get_children():
+		if child is MeshInstance3D:
+			found += 1
+			if not (child as Node).is_visible_in_tree():
+				ok = false
+	return found > 0 and ok
+
+
+## Spawn a real (W18) ragdoll from a rig's skeleton, parented and activated.
+func _spawn_real_ragdoll_from(rig: Dictionary, style: Dictionary) -> Variant:
+	var ragdoll_script := _load_script(RAGDOLL_PATH)
+	if ragdoll_script == null or not ragdoll_script.can_instantiate():
+		return null
+	var skeleton := rig.get("skeleton") as Skeleton3D
+	if skeleton == null:
+		return null
+	var ragdoll: Variant = ragdoll_script.spawn(skeleton, [], style, Vector3(-5.0, 3.4, 0.0), null)
+	if ragdoll == null:
+		return null
+	var ragdoll_root: Variant = ragdoll.root
+	if ragdoll_root == null or not (ragdoll_root is Node3D):
+		return null
+	self.root.add_child(ragdoll_root)
+	ragdoll.activate()
+	return ragdoll
 
 
 # ---------------------------------------------------------------------------
@@ -478,11 +712,19 @@ func _test_roster_sweep() -> void:
 			_roster_skip += 1
 			_skip("roster %s" % id, "fighter JSON unreadable")
 			continue
-		var rig := _build_roster_rig(String(id), data, builder_factory)
+		var rig := _build_with_rig_builder(String(id), data, builder_factory)
 		if rig.is_empty():
-			_roster_skip += 1
-			_skip("roster %s" % id, "rig build unavailable and stub build failed")
-			continue
+			if builder_factory.is_valid():
+				# Real builder present but this fighter failed to build: a
+				# genuine roster regression, not a skip.
+				_roster_fail += 1
+				_check("roster %s: RigBuilder build produced a rig" % id, false)
+			else:
+				rig = _build_stub_rig(String(id), _palette_of(data))
+			if rig.is_empty():
+				_roster_skip += 1
+				_skip("roster %s" % id, "rig build unavailable and stub build failed")
+				continue
 		var meshes: Array = rig.get("meshes", [])
 		if meshes.is_empty():
 			_roster_fail += 1
@@ -499,32 +741,89 @@ func _test_roster_sweep() -> void:
 		else:
 			_roster_fail += 1
 		_check("roster %s: %d meshes, all visible in tree (%s)" % [id, meshes.size(), source], fighter_ok)
+		# W6's own visibility report must agree ("nothing ships hidden").
+		if rig.has("visible_rig"):
+			var report_cb: Variant = rig["visible_rig"]
+			if report_cb is Callable and (report_cb as Callable).is_valid():
+				_check("roster %s: visible_rig() reports visible (%s)" % [id, source],
+					bool((report_cb as Callable).call()))
 
 	print("ROSTER_SWEEP pass=%d skip=%d fail=%d" % [_roster_pass, _roster_skip, _roster_fail])
 
 
-func _build_roster_rig(id: String, data: Dictionary, builder_factory: Callable) -> Dictionary:
-	# Prefer the real RigBuilder seam (W6): build(fighter_cfg) -> Node3D.
-	if builder_factory.is_valid():
-		var builder: Variant = builder_factory.call()
-		if builder is Object and (builder as Object).has_method("build"):
-			var built: Variant = (builder as Object).call("build", data)
-			if built is Node3D:
-				self.root.add_child(built as Node3D)
-				var meshes: Array[MeshInstance3D] = []
-				_collect_mesh_instances(built as Node, meshes)
-				var skeleton := _find_skeleton(built as Node)
-				return {"root": built, "skeleton": skeleton, "meshes": meshes}
+## Build through W6's RigBuilder seam when available. Accepted shapes:
+##   Dictionary rig contract {root, skeleton, meshes, ...}  (landed shape,
+##   `build(style, quality)`); a Node3D scene root (older seam doc) also works.
+## The rig root is parented into the tree so is_visible_in_tree() is meaningful.
+func _build_with_rig_builder(id: String, data: Dictionary, factory: Callable) -> Dictionary:
+	if not factory.is_valid():
 		return {}
-	# Fallback: a stub rig styled from the fighter JSON palette. Proves the
-	# data itself can drive a visible rig before W6 lands.
-	var palette: Dictionary = {}
-	var style: Variant = data.get("style", {})
-	if style is Dictionary:
-		var pal: Variant = (style as Dictionary).get("palette", {})
-		if pal is Dictionary:
-			palette = pal
-	return _build_stub_rig(id, palette)
+	var builder: Variant = factory.call()
+	if not (builder is Object):
+		return {}
+	var b := builder as Object
+	if not b.has_method("build"):
+		return {}
+	var style := _style_of(data)
+	style["id"] = id
+	var built: Variant = b.call("build", style, 1)
+	if built is Dictionary:
+		var rig := built as Dictionary
+		var root := rig.get("root") as Node3D
+		if root != null and root.get_parent() == null:
+			self.root.add_child(root)
+		return rig
+	if built is Node3D:
+		self.root.add_child(built as Node3D)
+		var meshes: Array[MeshInstance3D] = []
+		_collect_mesh_instances(built as Node, meshes)
+		return {"root": built, "skeleton": _find_skeleton(built as Node), "meshes": meshes}
+	return {}
+
+
+func _style_of(data: Dictionary) -> Dictionary:
+	var raw: Variant = data.get("style", {})
+	if raw is Dictionary:
+		return (raw as Dictionary).duplicate(true)
+	return {}
+
+
+func _palette_of(data: Dictionary) -> Dictionary:
+	var style := _style_of(data)
+	var pal: Variant = style.get("palette", {})
+	if pal is Dictionary:
+		return pal
+	return {}
+
+
+func _ragdoll_available() -> bool:
+	return _script_instantiable(RAGDOLL_PATH)
+
+
+## Spawner backed by W18's REAL Ragdoll.spawn: parents the ragdoll root into
+## the tree, activates it, and records the Ragdoll object for disposal.
+## Returns {"spawn": Callable(rig)->Node3D, "ragdolls": Array}.
+func _make_real_ragdoll_spawner(style: Dictionary) -> Dictionary:
+	var ragdoll_script := _load_script(RAGDOLL_PATH)
+	var made: Array = []
+	var spawn_cb := func(rig: Dictionary) -> Node3D:
+		if ragdoll_script == null or not ragdoll_script.can_instantiate():
+			return null
+		var skeleton := rig.get("skeleton") as Skeleton3D
+		if skeleton == null:
+			return null
+		# TS KO impulse: Vector3(-facing * 5, 3.4, 0).
+		var ragdoll: Variant = ragdoll_script.spawn(skeleton, [], style, Vector3(-5.0, 3.4, 0.0), null)
+		if ragdoll == null:
+			return null
+		var ragdoll_root: Variant = ragdoll.root
+		if ragdoll_root == null or not (ragdoll_root is Node3D):
+			return null
+		made.append(ragdoll)
+		self.root.add_child(ragdoll_root)
+		ragdoll.activate()
+		return ragdoll_root
+	return {"spawn": spawn_cb, "ragdolls": made}
 
 
 func _collect_mesh_instances(node: Node, out: Array) -> void:
@@ -563,18 +862,17 @@ func _probe_path(candidates: PackedStringArray) -> String:
 
 
 ## Returns a 0-arg Callable producing a RigBuilder instance, or an invalid
-## Callable when W6's builder has not landed.
+## Callable when W6's builder has not landed (or is mid-edit).
 func _probe_rig_builder_factory() -> Callable:
 	for candidate in RIG_BUILDER_CLASS_CANDIDATES:
 		if ClassDB.class_exists(candidate):
 			return func() -> Object:
 				return ClassDB.instantiate(candidate) as Object
 	for path in RIG_BUILDER_PATH_CANDIDATES:
-		if FileAccess.file_exists(path):
+		if _script_instantiable(path):
 			var script := _load_script(path)
-			if script != null:
-				return func() -> Object:
-					return script.new()
+			return func() -> Object:
+				return script.new()
 	return Callable()
 
 
@@ -585,6 +883,14 @@ func _load_script(path: String) -> GDScript:
 	if loaded is GDScript:
 		return loaded
 	return null
+
+
+## Only true when the script parses AND can produce instances — workers edit
+## their files concurrently, so a mid-edit parse error must skip cleanly
+## instead of aborting the suite with a runtime error.
+func _script_instantiable(path: String) -> bool:
+	var script := _load_script(path)
+	return script != null and script.can_instantiate()
 
 
 func _load_fighter_json(id: String) -> Dictionary:

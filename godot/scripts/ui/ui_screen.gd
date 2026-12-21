@@ -265,6 +265,14 @@ func _apply_margins() -> void:
 	_frame.add_theme_constant_override("margin_right", horizontal)
 	_frame.add_theme_constant_override("margin_top", vertical)
 	_frame.add_theme_constant_override("margin_bottom", vertical)
+	# Portrait phones cannot fit back + heading + info on one row.
+	if header_title != null:
+		header_title.add_theme_font_size_override("font_size", 21 if narrow else 30)
+	if header_info != null:
+		header_info.visible = not narrow
+	if back_button != null:
+		back_button.custom_minimum_size = Vector2(76, 34) if narrow else Vector2(96, 38)
+		back_button.add_theme_font_size_override("font_size", 9 if narrow else 11)
 
 
 func _on_screen_resized() -> void:

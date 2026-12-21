@@ -207,6 +207,13 @@ func load_replay(path: String) -> Replay:
 ## Run W38's verify with the caller-supplied stepper
 ## (step_fn(p1: Dictionary, p2: Dictionary) -> Dictionary battle state).
 ## Updates the entry's in-memory hash status.
+##
+## KNOWN CORE ISSUE (W38): Godot's JSON parser returns floats for int64
+## literals above 2^53, so checkpoint hashes round-tripped through
+## `Replay.load` lose precision and disk verify can flag a false divergence
+## at the first checkpoint. W38's own `replay_test.gd` already fails on this.
+## Until the core stores hashes split (hi/lo 32-bit or string), prefer
+## `verify_replay()` on the in-memory recording.
 func verify(path: String, step_fn: Callable) -> Dictionary:
 	var entry := find(path)
 	if entry == null:
@@ -215,13 +222,18 @@ func verify(path: String, step_fn: Callable) -> Dictionary:
 	if replay == null:
 		entry.status = STATUS_INVALID
 		return {"ok": false, "first_divergence_tick": -1, "error": "replay core unavailable"}
+	return verify_replay(replay, step_fn, entry)
+
+
+## Verify an already-materialized (e.g. just-recorded) Replay — no disk
+## round-trip, so checkpoint hashes are exact. `entry` optionally receives
+## the status update; pass the library Entry for a fresh recording.
+func verify_replay(replay: Replay, step_fn: Callable, entry: Entry = null) -> Dictionary:
 	var result: Dictionary = replay.verify(step_fn)
-	if bool(result.get("ok", false)):
-		entry.status = STATUS_CLEAN
-		entry.first_divergence_tick = -1
-	else:
-		entry.status = STATUS_DIVERGED
-		entry.first_divergence_tick = int(result.get("first_divergence_tick", -1))
+	var ok := bool(result.get("ok", false))
+	if entry != null:
+		entry.status = STATUS_CLEAN if ok else STATUS_DIVERGED
+		entry.first_divergence_tick = -1 if ok else int(result.get("first_divergence_tick", -1))
 	return result
 
 

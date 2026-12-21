@@ -463,8 +463,8 @@ Linux** (`godot/tools_build/`). Any addon must cover all three.
   **2026-03-28** (an issue). 6★, Godot 4.3+.
 - **What it provides:** `SoundManager` pools 1D/2D/3D `AudioStreamPlayer`s
   (16 per pool and 32 polyphony when project settings are absent), `SoundBank`
-  nodes holding `SoundEventResource`s with variation lists, volume/pitch, auto 2D/3D
-  detection, `play`, `play_varied`, `play_at_position`, `play_on_node`,
+  nodes holding `SoundEventResource`s with variation lists, volume/pitch,
+  auto 2D/3D detection, `play`, `play_varied`, `play_at_position`, `play_on_node`,
   `instance*`; `MusicManager` adds stemmed tracks and crossfades.
 - **Why ADAPT, not ADOPT:** voice pooling, 3D falloff and polyphony caps are
   exactly the boilerplate W14 would hand-roll, and it is pure GDScript (safe for
@@ -489,7 +489,7 @@ Linux** (`godot/tools_build/`). Any addon must cover all three.
   and a `AdaptiveMusicPlayer` global class with a limiter warning.
 - **Why REFERENCE ONLY:** it needs pre-rendered stems that share tempo, length
   and phase; our score is procedural (TS WebAudio port) and generated in-engine,
-  so no stems exist. 0.1.0, one author, four stars, no tests.
+  so no stems exist. v0.1.x, one author, four stars, no tests.
 - **Integration path:** none. Borrow the bar bookkeeping — bar length in ticks,
   pending transition applied on the bar boundary — for W14's music director,
   using integer ticks rather than `AudioStream` time.

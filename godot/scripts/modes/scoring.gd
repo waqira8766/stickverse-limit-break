@@ -96,7 +96,7 @@ static func results_summary(cfg: ModeConfig, run: RunState) -> Dictionary:
 	var max_combo := 0
 	for r in run.results:
 		run_score += int(r.get("total", 0))
-		if bool(r.get("win", 0)) > 0:
+		if bool(r.get("won", false)):
 			won += 1
 		max_combo = maxi(max_combo, int(r.get("combo_hits", 0)))
 	var fought := run.results.size()
