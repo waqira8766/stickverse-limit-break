@@ -55,8 +55,12 @@ Web sidecars are named after the export filename (`index.*`), not the game name.
 - Mid-flight parse errors in other workers' scripts (e.g. a `derive(String)`
   type error in `scripts/training/`) do not block export — resources are
   packed regardless; only runtime scenes loading those scripts would fail.
-- Linux export is large (~74 MiB) because the debug-capable release template
-  embeds the full pck; expected for a fan prototype.
+- Linux export is large (~78 MiB as of 2026-12-21, see `EXPORT_REPORT.md`)
+  because the release template embeds the full pck; expected for a fan prototype.
+- The exported Linux binary also boots the fight directly:
+  `./stickverse.x86_64 --headless --quit-after 120 -- --fight` prints
+  `[boot] fight: goku vs naruto`, proving the fight scene + `godot/data/`
+  ship inside the embedded pck.
 
 ## How Astra rebuilds
 
