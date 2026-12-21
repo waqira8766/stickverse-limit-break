@@ -2,6 +2,13 @@
 
 > Running engineering memory. Newest entries at the top of the log.
 
+## Doc sync (2026-12-21)
+
+- All root and module markdown was audited against the merged code and corrected for stale claims (pre-mount UI, unwired stage themes, open foundation defects).
+- `MEMORY.md` workstream, defect and next-task sections now reflect foundation closure and hand the remaining work to the Astra phase.
+- Root docs and `docs/` were reconciled in parallel so they agree on the same verified closure numbers (25/325/775/74) and the same deferred-debt list.
+- No source, data or asset files were changed by this sync; only documentation.
+
 ## Snapshot (2026-12-20, foundation closure)
 
 - **Project:** Stickverse: Limit Break — 2.5D anime stickman fighter, fixed 60 Hz deterministic combat, Three.js r186 + Jolt WASM.
@@ -88,56 +95,52 @@ Two **supervisor** sessions verify merged work against the QA checklist. Workers
 - Adaptive CPU (Yuka steering + habit model), 7/7 AI tests; deterministic AI-vs-AI smoke.
 - Procedural WebAudio SFX + adaptive music; keyboard/gamepad/touch input sources; fight camera + cinematic director; custom GLSL VFX + post FX.
 - Progression backend: versioned IndexedDB profile, mastery 1–100, currency unlocks, form unlocks, upgrade trees, challenges, rewards.
-- GameUI/HUD/TouchControls fully authored (2130+662+261 lines + 7183-line css) — authored but not yet mounted.
-- Five arena theme builders authored — not yet wired.
+- GameUI/HUD/TouchControls fully authored (2130+662+261 lines + 7183-line css) and **mounted** by `main.ts` through the `GameUIHost` adapter; title, mode, select, HUD, pause, results and touch are live.
+- Five arena theme builders authored and **wired**: `StageManager` exposes Celestial Torii plus the `dragonball`/`onepiece`/`naruto`/`jojo`/`bleach` themes with stage select.
 - Public Pages deploy exists (see Snapshot).
 
-## Active workstreams
+## Closed workstreams
 
-1. Mount GameUI: UIHost adapter in `Game.ts`/`main.ts` replacing the `attachUi` stub; widen `ui/types.ts` `FighterId` to the 25 roster ids; import `ui.css` via UI mount; HUD + TouchControls come alive with it.
-2. Fix build blockers: `src/ai/_smoke.test.ts` tsc errors (5) and the failing progression unit test.
-3. Unlock enforcement in `startMatch` (gate on `isFighterUnlocked`, keep `?unlock=1` debug override).
-4. Stage select: wire the five theme builders + registry into `Game` (currently hardcoded Celestial Torii).
-5. Forms/stands visuals: per-form appearance, `vfxTags` consumers, JoJo Stand rigs.
-6. AI tuning: raise roster AI-vs-AI hit rate above the 2–11/120 s audit floor; more blocking/punishing.
-7. Physics runtime validation (debris, lanterns, ragdolls) beyond WASM load.
-8. E2E: create Playwright config + specs (boot, menu, select, fight, specials, ultimate, KO, rematch, mobile 390×844 / 844×390).
-9. Progression UI panel (mastery tree, store, challenges, form gallery).
+- **Foundation closure (2026-12-20):** the swarm (2 supervisors + 19 worker sessions across isolated worktrees) merged the mount surface, roster widening, unlock gate and stage select, after supervisors verified each branch against the QA checklist.
+- **Verification:** `typecheck`, `test` (190/190), `test:e2e` (17 specs discovered) and `build` all pass; roster repro reports 25 specs / 325 moves / 775 clips / 74 forms / 0 errors.
+- **Combat and lane integrity:** directional chains, transform interruption/refund, z-lane damping and screen-axis pushbox all landed; AI-vs-AI now reaches 36–64 hits with KOs.
+- **Presentation:** `FormLayer` consumes `vfxTags` for auras/Stand shells; camera director, cinematic ultimates, custom GLSL VFX and procedural audio are integrated.
+- **Delivery:** docs (`docs/DESIGN.md`, `RESEARCH.md`, `ATTRIBUTION.md`, `QA.md`), `LICENSE`, module READMEs, `ASTRA_HANDOFF.md` and root accessibility/polish passes shipped; foundation debt moved to the Astra list.
 
 ## Known defects / risks
 
 | ID | Status | Note |
 | --- | --- | --- |
-| K1 | open | `npm run build` fails at tsc: 5 errors in `src/ai/_smoke.test.ts` (`bus.on` handler returns number) |
-| K2 | open | 1/36 unit tests fail: progression test hits `debugUnlockAll` of undefined in `isFighterUnlocked({} as never, ...)` |
-| K3 | open | GameUI/HUD/TouchControls/ui.css orphaned — no menus/HUD/touch in the running game (critical) |
-| K4 | open | `ui/types.ts` `FighterId = 'ryujin' \| 'shiro'` — blocks 25-roster UI mount |
-| K5 | open | Unlock enforcement missing in `startMatch`; any id can be fought via URL params |
-| K6 | open | Only Celestial Torii wired; 5 theme builders orphaned |
-| K7 | open | Roster AI-vs-AI hit rate 2–11/120 s (audit); needs tuning |
-| K8 | open | Physics loads (Jolt WASM) but runtime behavior untested; `?nophysics=1` fallback masks failures |
-| K9 | open | No E2E suite (no playwright config/specs) |
-| K10 | open | Form visuals minimal (aura tint only); `vfxTags` unused; no Stand rigs |
-| K11 | open | README/AGENTS reference `docs/` (DESIGN/RESEARCH/ATTRIBUTION/QA) but **no `docs/` directory exists on `main`** — dangling links |
-| K12 | open | `@theatre/core` still in `package.json` dependencies but never imported in `src/` (D6) — unused dep |
+| K1 | resolved | tsc errors in `src/ai/_smoke.test.ts` — resolved by `work/tests-foundation` typing the `bus.on` handlers |
+| K2 | resolved | progression test TypeError — resolved by the `isFighterUnlocked` API guard in `work/progression-api` |
+| K3 | resolved | GameUI/HUD/TouchControls orphaned — resolved by mounting `GameUI` from `main.ts` via `GameUIHost` |
+| K4 | resolved | `FighterId` too narrow — resolved by widening `ui/types.ts` to the 25 roster ids |
+| K5 | resolved | unlock enforcement missing — resolved by `Game.startMatch` gating on `canStartMatch` |
+| K6 | resolved | only Celestial Torii wired — resolved by `StageManager` covering all six stages |
+| K7 | resolved | AI hit rate low — resolved by `work/ai-tuning` roster move knowledge + lane-safe pacing (36–64 hits, KOs) |
+| K8 | resolved | physics runtime untested — resolved by real-Jolt debris/ragdoll unit tests and NaN/kill-plane guards |
+| K9 | resolved | no E2E suite — resolved by the Playwright config + 17 specs from `work/qa-e2e` |
+| K10 | open (narrowed) | Stand/spectral-avatar rigs and per-form outfits are primitive baselines; per-form movesets absent |
+| K11 | resolved | docs/ missing on `main` — resolved by `work/docs-legal` landing `docs/DESIGN.md`, `RESEARCH.md`, `ATTRIBUTION.md`, `QA.md` |
+| K12 | open | `@theatre/core` still in `package.json` dependencies but never imported in `src/` (D6) — unused dep; owner may not edit `package.json` unilaterally |
 | R1 | open | No GPU in this environment; headless Chromium uses SwiftShader — FPS/visual timing not representative |
 | R2 | open | `applyInk` converts only opaque standard materials; additive VFX must stay transparent/excluded |
-| R3 | open | Jolt WASM bundle size (~MB); acceptable for prototype, monitor chunk size |
-| R4 | open | three-anime-style installed from Git tag; lockfile pins the commit |
-| R5 | open | Mobile landscape HUD density; needs touch-layout QA at 844×390 |
+| R3 | open | Jolt WASM bundle size (~3.57 MB raw / ~945 KB gzip); acceptable for prototype, monitor chunk size |
+| R4 | resolved | three-anime-style installed from Git tag `v0.4.3`; `package-lock.json` pins commit `c573598f92c60b5c04191d94371a0f3e6ff38ff4` |
+| R5 | narrowed | mobile landscape HUD density validated in E2E only under SwiftShader; real-device QA pending |
 
-## Exact next tasks
+## Next tasks (Astra phase)
 
-1. `work/tests-foundation`: fix the 5 tsc errors in `src/ai/_smoke.test.ts` (wrap `counts.x++` handlers in braces or loosen `EventBus.on`) and the `isFighterUnlocked` TypeError in `tests/unit/progression.test.ts`. Target: `tsc --noEmit` clean, unit 36/36.
-2. Master orchestrator: implement `UIHost` on/adapter for `Game` (`startMatch`, `rematch`, `exitToTitle`, `previewFighter`, `setShowcaseMode`, `setPaused`, `applySettings`, `requestFullscreen`, `setTouchControls`, `touchSource`, audio hooks), replace the `attachUi` stub in `main.ts` with `new GameUI(host, ...)`, widen `FighterId` to roster ids.
-3. `work/progression-api`: enforce `isFighterUnlocked` in `startMatch`; keep `debugUnlockAll` behind `?unlock=1`.
-4. `work/ui-stage-select` + `work/arenas`: stage select UI and wiring `themes/registry.ts` into `Game` (arena per universe/fighter, Celestial Torii default).
-5. `work/qa-e2e`: Playwright config + full flow specs incl. mobile layouts; first run after UI mount.
-6. `work/ai-tuning`: raise roster AI hit rate; verify with `_audit`/`diag` tools.
-7. `work/physics-validation`: scripted Jolt checks (lantern break → debris, KO ragdoll) with and without `nophysics`.
-8. `work/forms-stands` + `work/vfx-forms`: per-form visuals, `vfxTags` consumers, Stand rigs.
-9. `work/docs-legal`: create `docs/` (DESIGN/RESEARCH/ATTRIBUTION/QA) or fix README links; remove/ justify `@theatre/core`.
-10. Supervisors: re-run `typecheck`, `test`, `test:e2e`, `build` after each merge; screenshots in `screenshots/`.
+1. Animation fidelity: replace shared procedural motion with hand-keyed per-fighter attacks, weapon trails, secondary cloth/hair, bespoke hit reactions; preserve contact ticks.
+2. Rig/form fidelity: real second skinned Stand rigs, Susanoo/chakra structures, per-form outfits/hair geometry, accessory sets and per-form movesets.
+3. Bespoke ultimate cinematics: hand-choreograph camera timelines and finish poses for the 25 template ultimates.
+4. Arena art: distinct geometry, props, crowds and lighting per universe instead of torii-platform reskins.
+5. Progression/UI polish: select-screen hierarchy, portraits/pagination, mastery-tree presentation, challenge browser detail, accessibility audit.
+6. Combat/audio polish: per-fighter transform palettes and richer transform audio.
+7. AI depth: ace/limit pacing beyond standard benchmarks, difficulty telemetry, simplify lane-safe heuristics now that engine damping exists.
+8. Performance: profile on real GPU/mobile, add shader warmup/lazy Jolt loading, watch draw calls and triangles.
+9. QA: stable CI, visual regression, 390×844/844×390 device sweeps, real gamepad/touch hardware, save migration tests.
+10. Netcode (rollback/online) is explicitly out of scope for this foundation.
 
 ## Test log
 
@@ -151,3 +154,4 @@ Two **supervisor** sessions verify merged work against the QA checklist. Workers
 | 2026-12-20 | `vitest run --config src/ai/vitest.config.ts` | 7/7 pass (AI.test 5, _audit 1, _smoke 1); smoke: 45 hits/4200 ticks, no NaN |
 | 2026-12-20 | roster factory repro (esbuild bundle of `buildAndValidateRosterFighter` over all specs) | `{"specs":25,"moves":325,"clips":775,"forms":74,"errors":0}` |
 | 2026-12-20 | source audit (grep/wc) | UI.ts 2130 / ui.css 7183 / Hud.ts 662 / TouchControls.ts 261 lines, zero external importers; Game.ts hardcodes CelestialArena; `vfxTags` declared-only; no playwright config/specs; no `docs/` on main |
+| 2026-12-21 | docs sync (5 parallel agents) | refreshed ROADMAP/MEMORY/DESIGN/QA/ASTRA/README/ATTRIBUTION/roster README to closure state |

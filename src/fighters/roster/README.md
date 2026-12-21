@@ -54,7 +54,7 @@ The generated data has been smoke-tested against all 25 shared specs:
 - 25 fighters produce 325 unique move ids and non-identical move data
 - every common clip is non-identical across all 25 fighters
 
-`npx tsc --noEmit` reports no errors in these files. Unrelated WIP diagnostics elsewhere in `src/ai` and `src/ui` still exist.
+`npx tsc --noEmit` is clean repository-wide (no diagnostics in `src/ai`, `src/ui` or elsewhere), alongside 190 unit/integration tests and 17 Playwright e2e specs in 6 files.
 
 ---
 
@@ -105,7 +105,7 @@ Chain graph:
 
 Chain windows start on the contact tick (one tick early for buffer tolerance) and last through recovery. All targets are validated against the move map.
 
-Note: `FighterSim.pickChain` currently skips candidates with `requiresForward`/`requiresDown`. `n3 → n4` is therefore authored as a valid data-level chain, but the stock simulation will not select the directional launcher from the chain list until it learns directional chain resolution. This is an integration task, not a data bug.
+Directional chains are resolved by the simulation. `FighterSim.chainOptions`/`pickChain` splits chain candidates into directional variants (`requiresForward`/`requiresDown`) and neutrals: a variant is selected only when the held direction satisfies it (`moveDirectionSatisfied`), otherwise the neutral target stays as the fallback. `n3 → n4` therefore fires when FORWARD is held during `n3`'s chain window, and the down variant (`n2 → n5`-style sweep routing) fires when DOWN is held. Targeting is relative to `facing`, so a fighter teleported behind the opponent correctly reads "forward".
 
 ### Special frame data
 
@@ -194,8 +194,8 @@ Every jitter call is keyed by fighter id plus a stable salt such as `n3:kick:con
 2. **Weapon geometry is not created here.** `FighterRig` accepts `weapon`/`weaponMetal` but does not yet build a blade/staff mesh. The clips author correct weapon-arm arcs; the rig/VFX layer still needs the matching geometry and trail.
 3. **Cinematic clip ids.** `Cinematics.ts` generates roster scripts from `definition.rosterSpec` and requests `${id}_ult_charge`, `${id}_ult_barrage` and `${id}_ult_finish`, matching this factory's naming. The handcrafted Ryujin/Shiro scripts still use unprefixed ids by design.
 4. **Stand spectral visuals are presentation-only.** No extra skeletal rig is created for stand users. Use VFX for the spectral body.
-5. **Directional chain limitation.** See the chain note above: `n3 → n4` is valid data, but the stock chain picker skips `requiresForward` candidates.
-6. **Registration is separate.** `Factory.ts` stays pure. `roster/index.ts` lazily builds and caches definitions per spec; UI, AI move books and character-select still need to consume that registry.
+5. **Directional chains resolve in the sim.** See the chain note above: `n3 → n4` and the down variants are selected by `FighterSim.pickChain` when the matching direction is held, with the neutral target as fallback.
+6. **Registration is wired through `roster/index.ts`.** `Factory.ts` stays pure; `roster/index.ts` lazily builds and caches definitions per spec, and `Game`, `main.ts`, the UI character select and the AI move books all consume that registry. Add new fighters by registering the spec, not by importing the factory directly in UI code.
 7. **Close-range projectile hits are intentionally chip-sized.** They exist for validation/UI and point-blank feedback. Do not treat them as the projectile's full damage.
 8. **Ultimate finish clip origin.** `_ult_finish` is authored as a standalone move clip (contact on the move's placeholder final tick). `Cinematics.ts` mounts it partway through the script; seek/retime the clip if exact local-tick sync is required.
 9. **No external assets.** Everything is procedural pose data and rig style values already owned by the spec.

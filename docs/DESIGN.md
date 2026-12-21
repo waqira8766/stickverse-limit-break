@@ -1,6 +1,6 @@
 # DESIGN — Stickverse: Limit Break
 
-> **Status:** Functional foundation complete. Visual polish and bespoke animation deferred to Astra.
+> **Status:** Functional foundation complete and verified — 25 fighters (325 moves, 775 clips, 74 forms, 0 validation errors), typecheck pass, 190 unit/integration tests across 11 files, 17 Playwright e2e specs, production build pass. Visual and animation fidelity deferred to Astra (see [ASTRA_HANDOFF.md](../ASTRA_HANDOFF.md)).
 
 This document describes the combat rules, roster, controls, visual direction, progression systems and arena/stage plan for Stickverse: Limit Break. Known current limitations are marked honestly throughout.
 
@@ -57,7 +57,7 @@ n3 → n4
 n6 → n7
 ```
 
-Chain windows start on the contact tick and last through recovery. Directional chains (requiring forward/down) are validated but the stock `FighterSim.pickChain` currently skips candidates with `requiresForward`/`requiresDown` — this is a known integration limitation.
+Chain windows start on the contact tick and last through recovery. Directional chains are resolved: the chain resolver honours `requiresForward`/`requiresDown`, so holding forward or down inside the window selects the matching candidate (for example `n3 → n4`, the forward launcher).
 
 ### Frame Data
 
@@ -146,6 +146,8 @@ Specials use generic ability keys with complete `AbilityData`:
 | JoJo's Bizarre Adventure | Jotaro, DIO, Giorno, Josuke, Diavolo | Data complete, procedural clips baseline |
 | Bleach | Ichigo, Aizen, Kenpachi, Byakuya, Yamamoto | Data complete, procedural clips baseline |
 
+Each `FighterSpec` builds into 13 moves (8 normals + 4 specials + ultimate) and 31 procedural clips: 325 moves, 775 clips and 74 forms across all 25 fighters, with 0 validation errors.
+
 ### Starting Fighters
 
 Five starters available immediately:
@@ -183,13 +185,13 @@ Each fighter has sequential temporary upgrades:
 - **Aura/emissive changes**: visual transformation indicators
 - **Unlock**: requires mastery threshold (2–80) + currency cost
 
-**Current limitation**: Forms currently tint aura/apply emissive + upgrade one special. Unique outfits/movesets per form need authoring (Astra debt).
+**Current limitation**: Forms apply stat multipliers, upgrade one special each and layer `FormLayer` visuals (aura, hair/eye/outfit accents, `vfxTags` consumers). Unique outfits and per-form movesets need authoring (Astra debt).
 
 ### Known Roster Limitations
 
-1. **Procedural clips are baseline**: 325+ move clips are parameterized, not hand-keyed
+1. **Procedural clips are baseline**: 775 move clips across 325 moves are parameterized, not hand-keyed
 2. **Shared motion grammar**: Some universes share motion profiles
-3. **Stand users**: JoJo fighters have baseline VFX/silhouette support, not full synced second rigs
+3. **Stand users**: JoJo fighters use primitive Stand/spectral silhouettes and `vfxTags`-driven effects, not full synced second rigs
 4. **Weapon geometry**: Weapon hand/dual-blade readiness is in clips, but blade/staff meshes are not yet built
 5. **Unique silhouettes**: 25 custom silhouette passes (hair/cloth/weapon secondary motion) are deferred
 
@@ -253,7 +255,7 @@ Each fighter has sequential temporary upgrades:
 - Compact, customizable layout for mobile
 - Target: 390×844-tall / 844×390-wide mobile layouts
 
-**Current limitation**: Mobile landscape HUD has many actions; compact touch layout and QA at 844×390 is a known debt.
+**Current limitation**: Mobile landscape HUD carries many actions. Touch layout, scale, left-handed and safe-area options are implemented; real-device QA at 844×390 and portrait 390×844 is still recommended.
 
 ---
 
@@ -427,7 +429,7 @@ Five universe-specific theme layers:
 | jojo | Violet to pink, magenta fog | Ferris wheel, street lamps, string bulbs, halftone manga panels, stars |
 | bleach | Navy to pale blue, cold fog | Soul Society rooftops, white towers, banners, moon sprite, reishi motes |
 
-**Current limitation**: One core arena is functional; five fully authored universe stages are a stretch target. Theme layer is presentation-only and re-skins the existing stage.
+**Current limitation**: There is one core Celestial Torii stage with five procedurally-dressed universe theme layers, all wired through `StageManager` and selectable in stage select. The themes are procedural reskins that share the Torii platform geometry, destructibles and collision shell; fully distinct authored arena art per universe (bespoke set pieces, destructible props, crowd/ambience) is Astra debt.
 
 ### Performance Budget
 
@@ -444,17 +446,15 @@ Five universe-specific theme layers:
 ### Combat & Animation
 
 1. Procedural per-fighter clips are parameterized baselines, not hand-keyed
-2. Forms currently apply aura tint/emissive + upgrade one special; unique outfits/movesets need authoring
-3. Stand users (JoJo) have baseline VFX/silhouette support, not full synced second rigs
+2. Forms apply stat multipliers, upgrade one special and add `FormLayer` accents (aura, hair/eye/outfit); unique outfits and per-form movesets need authoring
+3. Stand users (JoJo) use primitive Stand/spectral silhouettes, not full synced second rigs
 4. Weapon geometry (blades, staffs) not yet built; clips have correct weapon-arm arcs
-5. Directional chain resolution (`requiresForward`/`requiresDown`) not fully wired
-6. 25 unique ultimate camera packages are template-generated
+5. 25 unique ultimate camera packages are template-generated
 
 ### UI & UX
 
-1. Character select/preview loads only 1-2 rigs at once; roster pagination in progress
-2. Mobile landscape HUD needs compact, customizable touch layout
-3. QA at 390×844-tall / 844×390-wide mobile layouts pending
+1. Character select/preview loads only 1-2 rigs at once; roster selection is single-screen with universe filters, no pagination
+2. Mobile landscape HUD needs real-device QA at 844×390 and portrait 390×844 (touch layout, scale, left-handed and safe-area options are implemented)
 
 ### Technical
 
@@ -466,8 +466,7 @@ Five universe-specific theme layers:
 ### Performance
 
 1. GPU effects under SwiftShader may be slow; visual QA on real hardware required
-2. Arena count/themes may be below five depending on final merge
-3. Some GPU effects under SwiftShader may be slow
+2. All five universe themes reuse the Celestial Torii geometry, so set-dressing cost is similar across stages
 
 ---
 

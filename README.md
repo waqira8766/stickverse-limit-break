@@ -32,7 +32,7 @@ Serves the production build on `http://localhost:4173`.
 
 A live demo is available at: https://waqira8766.github.io/stickverse-limit-break/
 
-> **Note:** Deployment requires explicit user approval. The current Pages build is published from the `gh-pages` branch; source and deployment are kept separate.
+> **Note:** A Pages demo is published from the `gh-pages` branch; source and deployment are kept separate. Deployment automation is intentionally not configured, and any refresh of the published build requires explicit user approval.
 
 ---
 
@@ -48,7 +48,7 @@ A live demo is available at: https://waqira8766.github.io/stickverse-limit-break
 
 Five starters (Goku, Luffy, Naruto, Jotaro, Ichigo) are available immediately. The rest unlock with currency earned from matches, mastery and character challenges. Transformation forms unlock through mastery (target thresholds 2-80).
 
-**Status:** All 25 fighter specs are data-complete with procedural animation baselines. See [ASTRA_HANDOFF.md](ASTRA_HANDOFF.md) for visual polish roadmap.
+**Status:** All 25 fighter specs are data-complete with procedural animation baselines. See [ASTRA_HANDOFF.md](ASTRA_HANDOFF.md) for the visual polish roadmap and the "Astra debt" list of fidelity work still outstanding (hand-keyed animation, Stand/spectral rigs, form outfits, bespoke cinematics).
 
 ---
 
@@ -90,7 +90,7 @@ This build deliberately targets **complete systems over final art**. Per-fighter
 | Gamepad + keyboard (P1/P2) | ✅ Integrated |
 | Unit/integration tests | ✅ 190 passing |
 | Typecheck + production build | ✅ Passing |
-| Playwright E2E coverage | ✅ 17 specs (`npm run test:e2e`) |
+| Playwright E2E coverage | ✅ 17 specs in 6 files (`npm run test:e2e`) |
 | Hand-keyed animation | ❌ Deferred to Astra |
 | Bespoke ultimate cinematics | ❌ Deferred to Astra |
 
@@ -185,12 +185,9 @@ npm run verify        # All verification (typecheck + test + test:e2e)
 # Build
 npm run build         # Production build to dist/
 npm run preview       # Serve production build on :4173
-
-# Assets
-npm run assets        # Generate procedural assets
 ```
 
-Static output goes to `dist/` and is GitHub Pages-ready (`base: './'`). **Deployment is intentionally not configured** and requires explicit user approval.
+Static output goes to `dist/` and is GitHub Pages-ready (`base: './'`). A demo is published from the `gh-pages` branch; **deployment automation is intentionally not configured** and any refresh requires explicit user approval.
 
 ---
 
@@ -206,6 +203,7 @@ Static output goes to `dist/` and is GitHub Pages-ready (`base: './'`). **Deploy
 | [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md) | Third-party licenses, credits and font attribution |
 | [docs/QA.md](docs/QA.md) | Verification matrix, test commands and QA checklist |
 | [AGENTS.md](AGENTS.md) | Contributor/agent contract |
+| [src/*/README.md](src/ai/README.md) | Module-level notes for `src/ai`, `src/audio`, `src/physics`, `src/progression`, `src/vfx` |
 
 ---
 

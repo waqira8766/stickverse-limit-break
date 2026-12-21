@@ -37,7 +37,7 @@ npm run verify
 | Unit tests | `tests/unit/**/*.test.ts` | Vitest |
 | Integration tests | `tests/integration/**/*.test.ts` | Vitest |
 | E2E tests | `tests/e2e/**/*.spec.ts` | Playwright |
-| AI tests | `src/ai/AI.test.ts` | Vitest (typechecked, can be wired in) |
+| AI tests | `src/ai/AI.test.ts` | Vitest, included in the unit suite |
 
 ---
 
@@ -50,7 +50,7 @@ npm run verify
 | `npm run build` (`tsc -b && vite build`) | **Pass** |
 | `npm run test:e2e` discovery | **17 specs in 6 files** |
 | Integrated browser run | Title, 25-roster select, battle + visible rigs, HUD, pause, results/rematch verified; no JS errors |
-| GitHub Pages output | Static `dist/` with `base: './'`; deployed on `gh-pages` |
+| GitHub Pages output | Static `dist/` with `base: './'`; published on the `gh-pages` branch at https://waqira8766.github.io/stickverse-limit-break/ |
 
 ### What the suites cover
 
@@ -67,24 +67,34 @@ npm run verify
 ### Environment caveats
 
 - SwiftShader software rendering can take ~40s for the first frame and makes the fixed loop advance slowly; E2E helpers use `lite=1`, low quality and generous phase timeouts.
+- Because of the slow first frame, run `npm run verify` with generous timeouts; a full E2E pass in this sandbox is load-sensitive and is not a reliable proxy for real-device timing.
 - Real-GPU, real tablet and physical gamepad QA are still recommended; see `ASTRA_HANDOFF.md`.
-- The current Pages build is deployed from `gh-pages` after explicit user approval.
+- The Pages build is published on the `gh-pages` branch; refreshing it requires explicit user approval, and Pages deployment automation is intentionally not configured.
+
+### Last verified
+
+- **Date:** 2026-12-21
+- **Commands run:** `npm run typecheck`, `npm run test`, `npx playwright test --list`, `npm run build`
+- **Results:** typecheck pass; 190/190 unit/integration tests pass across 11 files; 17 E2E specs discovered across 6 files; production build pass.
+- E2E execution is sensitive to sandbox load; discovery verified.
 
 ---
 
 ## Manual QA Checklist
 
+These are **human / real-device** checks. They cannot be completed in the headless SwiftShader sandbox, so none are checked off here. Items marked ` — automated` are additionally covered by the Vitest/Playwright suites, but that coverage is **not** manual sign-off and does not close the checklist item.
+
 ### Desktop (1280×720 minimum)
 
-- [ ] Menu → character select → battle → round end → rematch works with mouse
+- [ ] Menu → character select → battle → round end → rematch works with mouse — automated
 - [ ] Menu → character select → battle → round end → rematch works with keyboard
-- [ ] No console errors or unhandled promise rejections
-- [ ] All 8 normals executable and visible in move list
-- [ ] All 4 specials executable and visible in move list
-- [ ] Ultimate executable at 100 meter
+- [ ] No console errors or unhandled promise rejections — automated
+- [ ] All 8 normals executable and visible in move list — automated
+- [ ] All 4 specials executable and visible in move list — automated
+- [ ] Ultimate executable at 100 meter — automated
 - [ ] Hits, blocks, parries work correctly
 - [ ] KO, ragdoll and debris work
-- [ ] CPU fights back, adapts, blocks, punishes
+- [ ] CPU fights back, adapts, blocks, punishes — automated
 - [ ] CPU uses specials and ultimate
 - [ ] Screenshots captured and visually inspected
 
@@ -252,7 +262,7 @@ node tools/shot.mjs http://127.0.0.1:4173/ screenshots/final-mobile-land.png 844
 | Draw calls | ≤ 120 | All presets |
 | Particle count | ≤ 550 | Ultra preset |
 | Texture memory | ≤ 256px | Theme textures |
-| Bundle size | TBD | Production build |
+| Bundle size | ~5.2 MB raw / ~1.4 MB gzip | Production build; Jolt WASM dominates at ~3.57 MB |
 | Load time | < 5s | Cold start |
 
 ---
@@ -288,6 +298,8 @@ A milestone is **not done** until all of the following pass:
 
 ### GitHub Actions (not yet configured)
 
+The workflow below is **illustrative only** — it is not committed, and deployment steps are deliberately excluded so no build can be published without explicit user approval (see `AGENTS.md`).
+
 ```yaml
 name: Verify
 on: [push, pull_request]
@@ -306,7 +318,7 @@ jobs:
       - run: npm run build
 ```
 
-**Note:** Deployment to GitHub Pages is **intentionally not configured** and requires explicit user approval.
+**Note:** Pages deployment automation is **intentionally not configured** and requires explicit user approval. A Pages build is published on the `gh-pages` branch at https://waqira8766.github.io/stickverse-limit-break/; refreshing it is a manual, approval-gated step.
 
 ---
 

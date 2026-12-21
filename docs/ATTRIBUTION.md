@@ -34,7 +34,12 @@ Character names are used as requested for a local fan foundation. All visuals, a
 | yuka | 0.7.8 | Mugen87 | MIT | https://github.com/Mugen87/yuka | AI steering and perception |
 | fastnoise-lite | 1.1.1 | Auburn | MIT | https://github.com/Auburn/FastNoiseLite | Deterministic noise generation |
 | meshoptimizer | 1.3.0 | zeux | MIT | https://github.com/zeux/meshoptimizer | Runtime geometry simplification |
-| @theatre/core | 0.7.2 | Aria Minaei | Apache-2.0 | https://github.com/AriaMinaei/theatre | Evaluated for camera choreography; **not used in production** |
+
+### Unused / pending removal
+
+| Name | Version | Author | License | URL | Status |
+| --- | --- | --- | --- | --- | --- |
+| @theatre/core | 0.7.2 | Aria Minaei | Apache-2.0 | https://github.com/AriaMinaei/theatre | Evaluated for camera choreography; **unused — pending removal**, see `ASTRA_HANDOFF.md` |
 
 ### Development Dependencies
 
@@ -114,7 +119,7 @@ freely, subject to the following restrictions:
 
 ### Apache License 2.0
 
-Used by: typescript, @playwright/test, @theatre/core
+Used by: typescript, @playwright/test (also @theatre/core, which is unused — pending removal; see "Unused / pending removal" above)
 
 ```
 Apache License
@@ -308,7 +313,7 @@ specific language governing permissions and limitations under the License.
 
 Used by: Bebas Neue, Chakra Petch
 
-See `assets/fonts/OFL-BebasNeue.txt` and `assets/fonts/OFL-ChakraPetch.txt` for the full license text.
+See `assets/fonts/OFL-BebasNeue.txt` and `assets/fonts/OFL-ChakraPetch.txt` for the full license text (verified present in `assets/fonts/`).
 
 ---
 
@@ -370,9 +375,11 @@ No copyrighted character names, logos, art, music or ripped game assets are incl
 
 | Category | Count | All Permissive |
 | --- | --- | --- |
-| Runtime Dependencies | 8 | ✅ Yes |
+| Runtime Dependencies | 7 | ✅ Yes |
 | Development Dependencies | 6 | ✅ Yes |
 | Fonts | 2 | ✅ Yes (OFL) |
-| **Total** | **16** | **✅ All Compatible** |
+| **Total** | **15** | **✅ All Compatible** |
+
+Plus 1 unused runtime dependency (`@theatre/core`, Apache-2.0) pending removal — it is declared but never imported.
 
 All third-party licenses are compatible with the project's MIT license. No GPL, AGPL or other restrictive licenses are used.

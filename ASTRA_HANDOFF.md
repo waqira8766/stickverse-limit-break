@@ -30,12 +30,14 @@
 
 ## Build / test state
 
+**Last verified:** 2026-12-21 (`npm run typecheck`, `npm run test`, `npm run test:e2e` discovery, `npm run build`).
+
 | Gate | Result |
 | --- | --- |
 | `npm run typecheck` | **pass** |
 | `npm run test` | **190/190 pass** (11 files) |
 | `npm run build` | **pass** (`tsc -b` + Vite) |
-| `npm run test:e2e` | **17 Playwright specs** in 6 files; discovery verified |
+| `npm run test:e2e` | **17 Playwright specs** in 6 files; discovery verified (`ls tests/e2e/*.spec.ts \| wc -l` → 6) |
 | Production bundle | ~5.2 MB raw / ~1.4 MB gzip; Jolt ~3.57 MB (945 KB gzip) |
 | Live runtime | boots and renders in headless Chromium; no JS console errors; first frame under software GL ~40s, real GPU unmeasured |
 
@@ -63,7 +65,7 @@
 ## Astra debt (prioritized fidelity, not foundation blockers)
 
 1. **Animation fidelity:** procedural clips are shared motion grammar. Replace with hand-keyed per-fighter attacks, weapon-specific trails, secondary cloth/hair and bespoke hit reactions. Preserve contact ticks.
-2. **Rig/form fidelity:** Stands and spectral avatars are primitive silhouettes. Build second skinned Stand rigs, Susanoo/chakra structures, per-form outfits/hair geometry and accessory sets.
+2. **Rig/form fidelity (narrowed K10 defect):** Stand users and spectral avatars (JoJo Stands, Naruto Susanoo/chakra constructs) remain **primitive silhouettes**, and **per-form outfits, hair geometry and per-form movesets are absent** — forms currently re-tint the shared body and reuse the base moveset, with form hooks limited to `FormLayer` accents and the upgraded special. This is the concrete, narrowed K10 gap: it is a fidelity defect in the delivered foundation, not a missing system. Build second skinned Stand rigs, Susanoo/chakra structures, per-form outfit/hair geometry, accessory sets and form-specific move data.
 3. **Ultimate cinematics:** 25 scripts are template-generated from archetype. Hand-choreograph camera timelines, bespoke staging and finish poses.
 4. **Arena art:** six stages are functional reskins of the Celestial Torii platform. Author fully distinct geometry, props, crowds, lighting and destruction per universe.
 5. **Progression/UI polish:** the progression panel and select screen are functional, not final art. Add visual hierarchy, roster pagination/portraits, mastery tree presentation, challenge browser detail, accessibility audit.
@@ -72,6 +74,7 @@
 8. **Performance:** first-frame shader/rig cost is heavy under software GL; profile on real GPU/mobile. High preset observed ~305 draw calls / 42k triangles. Jolt chunk is large; lazy/idle loading and shader warmup are candidates.
 9. **QA:** Playwright specs exist but live execution is sensitive to SwiftShader load; add stable CI, visual regression, 390×844/844×390 device sweeps, real gamepad/touch hardware and save migration tests.
 10. **Netcode:** rollback/online is out of scope for this foundation.
+11. **Dependency hygiene:** `@theatre/core` `^0.7.2` is still declared in `package.json` `dependencies` (verified `grep -n "theatre" package.json` → line 22) but is **not imported anywhere in `src/`**. Remove it from runtime dependencies or add a written justification; until then it is tracked as unused in `docs/ATTRIBUTION.md`.
 
 ## Shared contracts
 
