@@ -28,7 +28,7 @@ void fragment() {
 
 	// Rotated halftone grid.
 	float ang = radians(dot_angle);
-	vec2 rp = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * p;
+	vec2 rp = mat2(vec2(cos(ang), -sin(ang)), vec2(sin(ang), cos(ang))) * p;
 	vec2 cell_uv = rp / dot_size;
 	vec2 cell = floor(cell_uv);
 	vec2 in_cell = fract(cell_uv);

@@ -86,7 +86,7 @@ func build_sky(sky_type: String, palette: Dictionary) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = "sky_dome"
 	node.mesh = dome
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_track(mat)
 	return node
 
@@ -112,7 +112,7 @@ func build_fog(palette: Dictionary) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = "theme_fog"
 	node.mesh = box
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_track(mat)
 	return node
 
@@ -155,7 +155,7 @@ func build_water(palette: Dictionary) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = "water_sheet"
 	node.mesh = mesh
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_track(mat)
 	return node
 
@@ -165,7 +165,7 @@ func build_water(palette: Dictionary) -> MeshInstance3D:
 ## "ember_size", "field_size" (Vector2 or [x,z]), "rise_height", "sway".
 func build_sparks(palette: Dictionary, count: int) -> MeshInstance3D:
 	var budget := clampi(count, 4, 1600)
-	var cols := maxi(1, int(ceilf(sqrtf(float(budget)))))
+	var cols := maxi(1, int(ceilf(sqrt(float(budget)))))
 	var rows := maxi(1, int(ceilf(float(budget) / float(cols))))
 	var density := Vector2(float(cols), float(rows))
 
@@ -187,7 +187,7 @@ func build_sparks(palette: Dictionary, count: int) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = "spark_field"
 	node.mesh = _build_spark_mesh(cols, rows, ember, field, rise_height)
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_track(mat)
 	return node
 
@@ -238,7 +238,7 @@ func build_panels(palette: Dictionary, count: int, rng: Rng) -> Array:
 		var node := MeshInstance3D.new()
 		node.name = "halftone_panel_%d" % i
 		node.mesh = quad
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_MODE_OFF
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var base_y := rng.range(y_span.x, y_span.y)
 		node.position = Vector3(rng.range(x_span.x, x_span.y), base_y, rng.range(z_span.x, z_span.y))
 		# Face roughly toward the camera with hand-placed jitter, like the TS
@@ -255,6 +255,51 @@ func build_panels(palette: Dictionary, count: int, rng: Rng) -> Array:
 			"amp": rng.range(0.08, 0.22),
 		})
 	return panels
+
+
+## --- one-call stage composition (W27 wiring API) --------------------------
+##
+## Builds the full atmosphere for a stage universe and returns it packed in a
+## Node3D root the caller can add_child() directly. Composition per theme:
+##   dragonball -> sparks + crater-warm fog;  onepiece -> water + glitter fog
+##   naruto     -> water sheet + storm fog;  jojo      -> halftone panels + stars
+##   bleach     -> stars sky + reishi motes; celestial -> cloudsea + calm fog
+## Call update(dt, elapsed) once per rendered frame on the same instance;
+## call dispose() (and queue_free() the returned root) on arena teardown.
+func build_for_stage(stage_id: String, palette: Dictionary, quality: int = 2) -> Node3D:
+	var root := Node3D.new()
+	root.name = "ArenaFx_%s" % stage_id
+	var sky_type := stage_id if SKY_PRESETS.has(stage_id) else "default"
+	var budget: int = [40, 120, 320][clampi(quality, 0, 2)]
+
+	root.add_child(build_sky(sky_type, palette))
+	var fog_pal: Dictionary = palette.get("fog", palette)
+	root.add_child(build_fog(fog_pal))
+
+	match sky_type:
+		"dragonball":
+			root.add_child(build_sparks(_sub(palette, "energy", "spark"), budget))
+		"onepiece":
+			root.add_child(build_water(palette))
+		"naruto":
+			var water := build_water(palette)
+			water.position.y = 0.02
+			root.add_child(water)
+		"jojo":
+			var panels := build_panels(palette, clampi(quality + 1, 1, 3), Rng.new(stage_id.hash()))
+			for p in panels:
+				root.add_child(p)
+		"bleach":
+			root.add_child(build_sparks(_sub(palette, "energy", "mote"), budget / 2))
+	return root
+
+
+func _sub(palette: Dictionary, primary: String, fallback_key: String) -> Dictionary:
+	if palette.has(primary):
+		var v: Variant = palette[primary]
+		if v is Color or v is String:
+			return {fallback_key: v, "color": v}
+	return {fallback_key: palette.get(fallback_key, palette.get("color", Color("#ffcf5c")))}
 
 
 ## Push the presentation clock into every time-animated material and bob
