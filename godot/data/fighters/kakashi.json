@@ -1,0 +1,1222 @@
+{
+  "id": "kakashi",
+  "universe": "naruto",
+  "name": "Kakashi",
+  "archetype": "balanced",
+  "stats": {
+    "maxHealth": 1000,
+    "walkSpeed": 6.5,
+    "runSpeed": 7.9,
+    "airSpeed": 6.4,
+    "jumpVelocity": 11.5,
+    "jumpSpeed": 11.5,
+    "weight": 1,
+    "damageMultiplier": 1.03,
+    "meterGainMultiplier": 1.03,
+    "energyRegen": 0.0515
+  },
+  "style": {
+    "bulk": 0.98,
+    "hairType": "spiky",
+    "outfit": "vest",
+    "weapon": "katana",
+    "palette": {
+      "primary": "#2f6b45",
+      "secondary": "#1c2430",
+      "accent": "#8f9aa8",
+      "skin": "#e5b28e",
+      "hair": "#cfd4dc",
+      "energy": "#9fe8ff"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "kakashi_n0",
+      "kakashi_n1",
+      "kakashi_n2"
+    ],
+    "heavy": "kakashi_n3",
+    "forwardHeavy": "kakashi_n4",
+    "downHeavy": "kakashi_n5",
+    "airLight": "kakashi_n6",
+    "airHeavy": "kakashi_n7"
+  },
+  "specials": [
+    "kakashi_s0",
+    "kakashi_s1",
+    "kakashi_s2",
+    "kakashi_s3"
+  ],
+  "ultimate": "kakashi_ult",
+  "moves": [
+    {
+      "id": "kakashi_n0",
+      "name": "Pocket Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A measuring jab from a low stance, thrown to learn the opponent’s timing.",
+      "animation": "kakashi_anim_n0",
+      "startup": 5,
+      "active": 3,
+      "recovery": 10,
+      "duration": 18,
+      "damage": 30,
+      "reach": 1.12,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.68,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.44,
+      "hitstun": 18,
+      "blockstun": 14,
+      "hitstop": 4,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.18,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "kakashi_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        18
+      ],
+      "lunge": {
+        "tick": 3,
+        "speed": 3.3,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 7,
+          "offsetX": 0.68,
+          "offsetY": 1.44,
+          "offsetZ": 0,
+          "radius": 0.44,
+          "damage": 30,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 14,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.18,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_n1",
+      "name": "Copy Palm",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A palm check copied from a hundred sparring partners and polished into one.",
+      "animation": "kakashi_anim_n1",
+      "startup": 5,
+      "active": 4,
+      "recovery": 10,
+      "duration": 19,
+      "damage": 39,
+      "reach": 1.22,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.75,
+      "hitOffsetY": 1.43,
+      "hitRadius": 0.47,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.41,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "kakashi_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "kakashi_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        19
+      ],
+      "lunge": {
+        "tick": 3,
+        "speed": 3.3,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 8,
+          "offsetX": 0.75,
+          "offsetY": 1.43,
+          "offsetZ": 0.02,
+          "radius": 0.47,
+          "damage": 39,
+          "hitLevel": "mid",
+          "hitstun": 24,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.41,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_n2",
+      "name": "Hidden Leaf Rising",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A compact rising knee that lifts the target into the air with minimal windup.",
+      "animation": "kakashi_anim_n2",
+      "startup": 7,
+      "active": 4,
+      "recovery": 13,
+      "duration": 24,
+      "damage": 48,
+      "reach": 1.14,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.69,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.45,
+      "hitstun": 25,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.36,
+        "y": 9.94
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "kakashi_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "kakashi_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        6,
+        24
+      ],
+      "lunge": {
+        "tick": 5,
+        "speed": 3.3,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 7,
+          "end": 10,
+          "offsetX": 0.69,
+          "offsetY": 1.44,
+          "offsetZ": 0.01,
+          "radius": 0.45,
+          "damage": 48,
+          "hitLevel": "mid",
+          "hitstun": 25,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.36,
+            "y": 9.94
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_n3",
+      "name": "Lightning Step Kick",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A crackling step-in kick that converts a read into a hard knockdown.",
+      "animation": "kakashi_anim_n3",
+      "startup": 12,
+      "active": 6,
+      "recovery": 19,
+      "duration": 37,
+      "damage": 77,
+      "reach": 1.48,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 1.21,
+      "hitRadius": 0.56,
+      "hitstun": 38,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 20,
+      "knockback": {
+        "x": 6.59,
+        "y": 4.42
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "kakashi_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "kick",
+      "totalHits": 1,
+      "chainWindow": [
+        11,
+        37
+      ],
+      "lunge": {
+        "tick": 8,
+        "speed": 5.1,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 17,
+          "offsetX": 0.92,
+          "offsetY": 1.21,
+          "offsetZ": 0.02,
+          "radius": 0.56,
+          "damage": 77,
+          "hitLevel": "mid",
+          "hitstun": 38,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.59,
+            "y": 4.42
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 20,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_n4",
+      "name": "Tilted Elbow",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "An elbow angled past the headband, striking where high guard cannot reach.",
+      "animation": "kakashi_anim_n4",
+      "startup": 10,
+      "active": 4,
+      "recovery": 14,
+      "duration": 28,
+      "damage": 55,
+      "reach": 1.42,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.88,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.54,
+      "hitstun": 29,
+      "blockstun": 20,
+      "hitstop": 6,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 3.83,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 9.1,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 13,
+          "offsetX": 0.88,
+          "offsetY": 1.44,
+          "offsetZ": 0.02,
+          "radius": 0.54,
+          "damage": 55,
+          "hitLevel": "overhead",
+          "hitstun": 29,
+          "blockstun": 20,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.83,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 14,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_n5",
+      "name": "Low Sweep",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A textbook low sweep that trades damage for reliable turn denial.",
+      "animation": "kakashi_anim_n5",
+      "startup": 9,
+      "active": 5,
+      "recovery": 16,
+      "duration": 30,
+      "damage": 42,
+      "reach": 1.48,
+      "hitLevel": "low",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.56,
+      "hitstun": 20,
+      "blockstun": 16,
+      "hitstop": 6,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 5.96,
+        "y": 4.14
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.92,
+          "offsetY": 0.26,
+          "offsetZ": -0.03,
+          "radius": 0.56,
+          "damage": 42,
+          "hitLevel": "low",
+          "hitstun": 20,
+          "blockstun": 16,
+          "hitstop": 6,
+          "knockback": {
+            "x": 5.96,
+            "y": 4.14
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 11,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_n6",
+      "name": "Air Flick",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A short air kick that keeps the opponent honest without extending the hurtbox.",
+      "animation": "kakashi_anim_n6",
+      "startup": 5,
+      "active": 5,
+      "recovery": 8,
+      "duration": 18,
+      "damage": 42,
+      "reach": 1.21,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.75,
+      "hitOffsetY": 1.09,
+      "hitRadius": 0.46,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.49,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "kakashi_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        18
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 9,
+          "offsetX": 0.75,
+          "offsetY": 1.09,
+          "offsetZ": -0.03,
+          "radius": 0.46,
+          "damage": 42,
+          "hitLevel": "mid",
+          "hitstun": 24,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.49,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_n7",
+      "name": "Falling Fang",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A downward elbow-hammer that ends air sequences on his terms.",
+      "animation": "kakashi_anim_n7",
+      "startup": 10,
+      "active": 6,
+      "recovery": 15,
+      "duration": 31,
+      "damage": 68,
+      "reach": 1.15,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.62,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.53,
+      "hitstun": 35,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 18,
+      "knockback": {
+        "x": 6.42,
+        "y": -5.86
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 8,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 15,
+          "offsetX": 0.62,
+          "offsetY": 0.55,
+          "offsetZ": -0.01,
+          "radius": 0.53,
+          "damage": 68,
+          "hitLevel": "overhead",
+          "hitstun": 35,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.42,
+            "y": -5.86
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 18,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_s0",
+      "name": "Lightning Blade",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "A straight-line dash behind a screaming lightning palm, built to punish hesitation.",
+      "animation": "kakashi_anim_s0",
+      "startup": 9,
+      "active": 16,
+      "recovery": 22,
+      "duration": 47,
+      "damage": 84,
+      "reach": 1.32,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.94,
+      "hitOffsetY": 1.35,
+      "hitRadius": 0.38,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 17,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 260,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "rush",
+        "element": "lightning",
+        "damage": 84,
+        "speed": 26,
+        "radius": 0.39,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#9fe8ff",
+        "accent": "#8f9aa8",
+        "hits": 4,
+        "variantTag": "lightning:rush",
+        "variant": 34
+      },
+      "motion": "barrage",
+      "totalHits": 4,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 28.4,
+        "ticks": 22,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 10,
+          "offsetX": 0.94,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "offsetX": 0.97,
+          "offsetY": 1.3,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 17,
+          "end": 18,
+          "offsetX": 1,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 21,
+          "end": 24,
+          "offsetX": 1.03,
+          "offsetY": 1.3,
+          "offsetZ": 0,
+          "radius": 0.5,
+          "damage": 39,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_s1",
+      "name": "Kamui",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A spiral distortion folds space around the target and spits them out off-balance.",
+      "animation": "kakashi_anim_s1",
+      "startup": 12,
+      "active": 4,
+      "recovery": 54,
+      "duration": 70,
+      "damage": 70,
+      "reach": 1.43,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.9,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.53,
+      "hitstun": 32,
+      "blockstun": 17,
+      "hitstop": 10,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 24,
+      "cooldownTicks": 320,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "teleport",
+        "element": "void",
+        "damage": 70,
+        "speed": 0,
+        "radius": 0.53,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 3.6,
+        "color": "#9fe8ff",
+        "accent": "#8f9aa8",
+        "hits": 1,
+        "variantTag": "void:teleport",
+        "variant": 54
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": [
+        4,
+        10
+      ],
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 15,
+          "offsetX": 0.9,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.53,
+          "damage": 70,
+          "hitLevel": "mid",
+          "hitstun": 32,
+          "blockstun": 17,
+          "hitstop": 10,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 14,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_s2",
+      "name": "Earth Wall",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A raised slab eats the hit; the counter window opens on the rebound.",
+      "animation": "kakashi_anim_s2",
+      "startup": 16,
+      "active": 4,
+      "recovery": 50,
+      "duration": 70,
+      "damage": 74,
+      "reach": 1.46,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.94,
+      "hitOffsetY": 1.38,
+      "hitRadius": 0.52,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 15,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 22,
+      "cooldownTicks": 300,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "counter",
+        "element": "spirit",
+        "damage": 74,
+        "speed": 0,
+        "radius": 0.52,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#9fe8ff",
+        "accent": "#8f9aa8",
+        "hits": 1,
+        "variantTag": "spirit:counter",
+        "variant": 39
+      },
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": [
+        4,
+        14
+      ],
+      "hits": [
+        {
+          "start": 16,
+          "end": 19,
+          "offsetX": 0.94,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.52,
+          "damage": 74,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 15,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_s3",
+      "name": "Lightning Clone",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "A clone takes the hit and bursts into a paralyzing lightning cage.",
+      "animation": "kakashi_anim_s3",
+      "startup": 14,
+      "active": 4,
+      "recovery": 31,
+      "duration": 49,
+      "damage": 13,
+      "reach": 1.53,
+      "hitLevel": "mid",
+      "hitOffsetX": 1.02,
+      "hitOffsetY": 1.32,
+      "hitRadius": 0.51,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 18,
+      "cooldownTicks": 240,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "clone",
+        "element": "lightning",
+        "damage": 60,
+        "speed": 16,
+        "radius": 0.51,
+        "projectileLife": 40,
+        "zoneRadius": 1.2,
+        "zoneDelay": 14,
+        "teleportDistance": 0,
+        "color": "#9fe8ff",
+        "accent": "#8f9aa8",
+        "hits": 1,
+        "variantTag": "lightning:clone",
+        "variant": 33
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 14,
+          "end": 17,
+          "offsetX": 1.02,
+          "offsetY": 1.32,
+          "offsetZ": 0,
+          "radius": 0.51,
+          "damage": 13,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "kakashi_ult",
+      "name": "Kamui Shuriken",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "A quartet of warped shuriken crosses the arena, each one folding a piece of reality out of existence.",
+      "animation": "kakashi_ult_finish",
+      "startup": 351,
+      "active": 1,
+      "recovery": 188,
+      "duration": 540,
+      "damage": 380,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "void",
+        "damage": 380,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#9fe8ff",
+        "accent": "#8f9aa8",
+        "hits": 1,
+        "variantTag": "beam",
+        "variant": 1
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 351,
+          "end": 351,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 380,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Sharingan",
+      "shortName": "SHARINGAN",
+      "unlockMastery": 3,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.08,
+        "defense": 1.03,
+        "speed": 1.06
+      },
+      "upgradedSpecial": "kakashi_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#c41f36",
+      "vfxTags": [
+        "aura",
+        "sharingan",
+        "tomoe"
+      ],
+      "appearance": {
+        "hairColor": "#cfd4dc",
+        "eyeColor": "#ff2d3f",
+        "accent": "#ff8f9e"
+      }
+    },
+    {
+      "name": "Mangekyo Sharingan",
+      "shortName": "MANGEKYO",
+      "unlockMastery": 14,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.18,
+        "defense": 1.07,
+        "speed": 1.12
+      },
+      "upgradedSpecial": "kakashi_s1",
+      "meterCost": 50,
+      "durationTicks": 700,
+      "aura": "#6b3cff",
+      "vfxTags": [
+        "aura",
+        "mangekyo",
+        "spaceSpiral"
+      ],
+      "appearance": {
+        "hairColor": "#cfd4dc",
+        "eyeColor": "#ff3048",
+        "accent": "#c9b8ff"
+      }
+    },
+    {
+      "name": "Dual Mangekyo",
+      "shortName": "DUAL",
+      "unlockMastery": 34,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.28,
+        "defense": 1.12,
+        "speed": 1.18
+      },
+      "upgradedSpecial": "kakashi_s3",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#8f6bff",
+      "vfxTags": [
+        "aura",
+        "dualMangekyo",
+        "riftMarks"
+      ],
+      "appearance": {
+        "hairColor": "#cfd4dc",
+        "eyeColor": "#c9b8ff",
+        "accent": "#e0d6ff"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Land three parries in a winning match.",
+    "metric": "parry",
+    "target": 3,
+    "rewardXp": 550,
+    "rewardCurrency": 180
+  },
+  "unlockCost": 600
+}

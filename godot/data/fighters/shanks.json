@@ -1,0 +1,1105 @@
+{
+  "id": "shanks",
+  "universe": "onepiece",
+  "name": "Shanks",
+  "archetype": "balanced",
+  "stats": {
+    "maxHealth": 1020,
+    "walkSpeed": 6.3,
+    "runSpeed": 7.6,
+    "airSpeed": 6.3,
+    "jumpVelocity": 11.3,
+    "jumpSpeed": 11.3,
+    "weight": 1.04,
+    "damageMultiplier": 1.12,
+    "meterGainMultiplier": 1,
+    "energyRegen": 0.05
+  },
+  "style": {
+    "bulk": 1.02,
+    "hairType": "swept",
+    "outfit": "coat",
+    "weapon": "katana",
+    "palette": {
+      "primary": "#17131b",
+      "secondary": "#e9e2d2",
+      "accent": "#c9a24a",
+      "skin": "#9a6444",
+      "hair": "#b23a2e",
+      "energy": "#ff4a4a"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "shanks_n0",
+      "shanks_n1",
+      "shanks_n2"
+    ],
+    "heavy": "shanks_n3",
+    "forwardHeavy": "shanks_n4",
+    "downHeavy": "shanks_n5",
+    "airLight": "shanks_n6",
+    "airHeavy": "shanks_n7"
+  },
+  "specials": [
+    "shanks_s0",
+    "shanks_s1",
+    "shanks_s2",
+    "shanks_s3"
+  ],
+  "ultimate": "shanks_ult",
+  "moves": [
+    {
+      "id": "shanks_n0",
+      "name": "Reversed Grip",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A short hilt jab thrown from a reversed grip.",
+      "animation": "shanks_anim_n0",
+      "startup": 4,
+      "active": 3,
+      "recovery": 11,
+      "duration": 18,
+      "damage": 35,
+      "reach": 1.35,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.84,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.51,
+      "hitstun": 22,
+      "blockstun": 16,
+      "hitstop": 4,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.31,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "shanks_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        18
+      ],
+      "lunge": {
+        "tick": 2,
+        "speed": 3.3,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 6,
+          "offsetX": 0.84,
+          "offsetY": 1.41,
+          "offsetZ": 0.02,
+          "radius": 0.51,
+          "damage": 35,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 16,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.31,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "shanks_n1",
+      "name": "Cape Backhand",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A lazy backhand with the full weight of the cape behind it.",
+      "animation": "shanks_anim_n1",
+      "startup": 6,
+      "active": 3,
+      "recovery": 10,
+      "duration": 19,
+      "damage": 40,
+      "reach": 1.28,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.8,
+      "hitOffsetY": 1.42,
+      "hitRadius": 0.48,
+      "hitstun": 24,
+      "blockstun": 17,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.44,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "shanks_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "shanks_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": [
+        5,
+        19
+      ],
+      "lunge": {
+        "tick": 4,
+        "speed": 3.3,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 8,
+          "offsetX": 0.8,
+          "offsetY": 1.42,
+          "offsetZ": -0.02,
+          "radius": 0.48,
+          "damage": 40,
+          "hitLevel": "mid",
+          "hitstun": 24,
+          "blockstun": 17,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.44,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "shanks_n2",
+      "name": "Haki Shoulder",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A compact rising blow wrapped in visible will.",
+      "animation": "shanks_anim_n2",
+      "startup": 7,
+      "active": 4,
+      "recovery": 16,
+      "duration": 27,
+      "damage": 53,
+      "reach": 1.22,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.74,
+      "hitOffsetY": 1.47,
+      "hitRadius": 0.48,
+      "hitstun": 26,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 3.46,
+        "y": 10.1
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "shanks_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "shanks_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        6,
+        27
+      ],
+      "lunge": {
+        "tick": 5,
+        "speed": 3.3,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 7,
+          "end": 10,
+          "offsetX": 0.74,
+          "offsetY": 1.47,
+          "offsetZ": 0.01,
+          "radius": 0.48,
+          "damage": 53,
+          "hitLevel": "mid",
+          "hitstun": 26,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.46,
+            "y": 10.1
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "shanks_n3",
+      "name": "Gryphon Cleave",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A one-armed cleave that leaves a red seam in the air.",
+      "animation": "shanks_anim_n3",
+      "startup": 13,
+      "active": 6,
+      "recovery": 22,
+      "duration": 41,
+      "damage": 85,
+      "reach": 1.76,
+      "hitLevel": "mid",
+      "hitOffsetX": 1.1,
+      "hitOffsetY": 1.19,
+      "hitRadius": 0.66,
+      "hitstun": 40,
+      "blockstun": 22,
+      "hitstop": 9,
+      "guardDamage": 22,
+      "knockback": {
+        "x": 6.73,
+        "y": 4.48
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "shanks_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "greatSlash",
+      "totalHits": 1,
+      "chainWindow": [
+        12,
+        41
+      ],
+      "lunge": {
+        "tick": 9,
+        "speed": 5,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 13,
+          "end": 18,
+          "offsetX": 1.1,
+          "offsetY": 1.19,
+          "offsetZ": 0,
+          "radius": 0.66,
+          "damage": 85,
+          "hitLevel": "mid",
+          "hitstun": 40,
+          "blockstun": 22,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.73,
+            "y": 4.48
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 22,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "shanks_n4",
+      "name": "Emperor’s Stride",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A single step closes the gap behind a straight blade.",
+      "animation": "shanks_anim_n4",
+      "startup": 12,
+      "active": 4,
+      "recovery": 16,
+      "duration": 32,
+      "damage": 65,
+      "reach": 1.83,
+      "hitLevel": "mid",
+      "hitOffsetX": 1.18,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.65,
+      "hitstun": 32,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 17,
+      "knockback": {
+        "x": 4.09,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "weaponThrust",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 8,
+        "speed": 9,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 15,
+          "offsetX": 1.18,
+          "offsetY": 1.4,
+          "offsetZ": 0.03,
+          "radius": 0.65,
+          "damage": 65,
+          "hitLevel": "mid",
+          "hitstun": 32,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 4.09,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 17,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "shanks_n5",
+      "name": "Low Tide",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A low cut that skims the floor and takes the stance with it.",
+      "animation": "shanks_anim_n5",
+      "startup": 10,
+      "active": 6,
+      "recovery": 17,
+      "duration": 33,
+      "damage": 48,
+      "reach": 1.64,
+      "hitLevel": "low",
+      "hitOffsetX": 1.05,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.59,
+      "hitstun": 32,
+      "blockstun": 22,
+      "hitstop": 6,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 6.06,
+        "y": 4.18
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 7,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 15,
+          "offsetX": 1.05,
+          "offsetY": 0.26,
+          "offsetZ": 0,
+          "radius": 0.59,
+          "damage": 48,
+          "hitLevel": "low",
+          "hitstun": 32,
+          "blockstun": 22,
+          "hitstop": 6,
+          "knockback": {
+            "x": 6.06,
+            "y": 4.18
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 12,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "shanks_n6",
+      "name": "Crown Slash",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A falling diagonal cut from the shoulder.",
+      "animation": "shanks_anim_n6",
+      "startup": 6,
+      "active": 5,
+      "recovery": 15,
+      "duration": 26,
+      "damage": 44,
+      "reach": 1.38,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.89,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.49,
+      "hitstun": 25,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.54,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "shanks_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "weaponSlash",
+      "totalHits": 1,
+      "chainWindow": [
+        5,
+        26
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 10,
+          "offsetX": 0.89,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.49,
+          "damage": 44,
+          "hitLevel": "mid",
+          "hitstun": 25,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.54,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "shanks_n7",
+      "name": "Red Horizon",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A descending cut that lands with the authority of a closing door.",
+      "animation": "shanks_anim_n7",
+      "startup": 11,
+      "active": 5,
+      "recovery": 15,
+      "duration": 31,
+      "damage": 76,
+      "reach": 1.3,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.74,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.56,
+      "hitstun": 37,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 20,
+      "knockback": {
+        "x": 6.57,
+        "y": -6.02
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 9,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 11,
+          "end": 15,
+          "offsetX": 0.74,
+          "offsetY": 0.55,
+          "offsetZ": -0.03,
+          "radius": 0.56,
+          "damage": 76,
+          "hitLevel": "overhead",
+          "hitstun": 37,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.57,
+            "y": -6.02
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 20,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "shanks_s0",
+      "name": "Haki Burst",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "A flex of will detonates around the guard and throws the attacker back.",
+      "animation": "shanks_anim_s0",
+      "startup": 6,
+      "active": 4,
+      "recovery": 30,
+      "duration": 40,
+      "damage": 82,
+      "reach": 1.5,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.58,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 25,
+      "cooldownTicks": 300,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "counter",
+        "element": "haki",
+        "damage": 82,
+        "speed": 0,
+        "radius": 1.6,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ff4a4a",
+        "accent": "#c9a24a",
+        "hits": 1,
+        "variantTag": "haki:counter",
+        "variant": 30
+      },
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": [
+        4,
+        6
+      ],
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.92,
+          "offsetY": 1.39,
+          "offsetZ": 0,
+          "radius": 0.58,
+          "damage": 82,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 16,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "shanks_s1",
+      "name": "Conqueror’s Pressure",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "An invisible crown presses down, slowing anyone standing in it.",
+      "animation": "shanks_anim_s1",
+      "startup": 14,
+      "active": 4,
+      "recovery": 52,
+      "duration": 70,
+      "damage": 8,
+      "reach": 1.94,
+      "hitLevel": "low",
+      "hitOffsetX": 1.17,
+      "hitOffsetY": 0.36,
+      "hitRadius": 0.77,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 30,
+      "cooldownTicks": 360,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "zone",
+        "element": "haki",
+        "damage": 38,
+        "speed": 0,
+        "radius": 3,
+        "projectileLife": 0,
+        "zoneRadius": 1.8,
+        "zoneDelay": 32,
+        "teleportDistance": 0,
+        "color": "#ff4a4a",
+        "accent": "#c9a24a",
+        "hits": 1,
+        "variantTag": "haki:zone",
+        "variant": 31
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 14,
+          "end": 17,
+          "offsetX": 1.17,
+          "offsetY": 0.36,
+          "offsetZ": 0,
+          "radius": 0.77,
+          "damage": 8,
+          "hitLevel": "low",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "shanks_s2",
+      "name": "Gryphon Slash",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A red-white crescent leaves the blade and keeps going.",
+      "animation": "shanks_anim_s2",
+      "startup": 9,
+      "active": 4,
+      "recovery": 45,
+      "duration": 58,
+      "damage": 15,
+      "reach": 1.31,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.98,
+      "hitOffsetY": 1.43,
+      "hitRadius": 0.33,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 240,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "blade",
+        "damage": 92,
+        "speed": 25,
+        "radius": 0.36,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ff4a4a",
+        "accent": "#c9a24a",
+        "hits": 1,
+        "variantTag": "blade:beam",
+        "variant": 3
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 12,
+          "offsetX": 0.98,
+          "offsetY": 1.43,
+          "offsetZ": 0,
+          "radius": 0.33,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "shanks_s3",
+      "name": "Observation Counter",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "A half-second of foresight turns the incoming strike into an opening.",
+      "animation": "shanks_anim_s3",
+      "startup": 6,
+      "active": 4,
+      "recovery": 31,
+      "duration": 41,
+      "damage": 68,
+      "reach": 1.5,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.91,
+      "hitOffsetY": 1.34,
+      "hitRadius": 0.59,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 270,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "counter",
+        "element": "spirit",
+        "damage": 68,
+        "speed": 0,
+        "radius": 0.59,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ff4a4a",
+        "accent": "#c9a24a",
+        "hits": 1,
+        "variantTag": "spirit:counter",
+        "variant": 39
+      },
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": [
+        4,
+        6
+      ],
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.91,
+          "offsetY": 1.34,
+          "offsetZ": 0,
+          "radius": 0.59,
+          "damage": 68,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 14,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "shanks_ult",
+      "name": "Divine Departure",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "One step, one draw, and a horizon-wide line of conqueror’s will.",
+      "animation": "shanks_ult_finish",
+      "startup": 315,
+      "active": 1,
+      "recovery": 224,
+      "duration": 540,
+      "damage": 400,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "haki",
+        "damage": 400,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ff4a4a",
+        "accent": "#c9a24a",
+        "hits": 1,
+        "variantTag": "beam",
+        "variant": 1
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 315,
+          "end": 315,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 400,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Supreme Haki",
+      "shortName": "SUPREME",
+      "unlockMastery": 5,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.28,
+        "defense": 1.1,
+        "speed": 1.12
+      },
+      "upgradedSpecial": "shanks_s0",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#d11f2e",
+      "vfxTags": [
+        "haki",
+        "lightning",
+        "red",
+        "crown"
+      ],
+      "appearance": {
+        "hairColor": "#b23a2e",
+        "eyeColor": "#d9d2c0",
+        "accent": "#f6d365"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Land three parries in a winning round.",
+    "metric": "parry",
+    "target": 3,
+    "rewardXp": 600,
+    "rewardCurrency": 180
+  },
+  "unlockCost": 850
+}

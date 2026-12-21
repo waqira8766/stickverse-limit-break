@@ -1,0 +1,1310 @@
+{
+  "id": "vegeta",
+  "universe": "dragonball",
+  "name": "Vegeta",
+  "archetype": "rushdown",
+  "stats": {
+    "maxHealth": 980,
+    "walkSpeed": 6.6,
+    "runSpeed": 8,
+    "airSpeed": 6.5,
+    "jumpVelocity": 11.5,
+    "jumpSpeed": 11.5,
+    "weight": 1.04,
+    "damageMultiplier": 1.05,
+    "meterGainMultiplier": 1,
+    "energyRegen": 0.05
+  },
+  "style": {
+    "bulk": 1.05,
+    "hairType": "flame",
+    "outfit": "armor",
+    "weapon": "none",
+    "palette": {
+      "primary": "#e9e5da",
+      "secondary": "#1d3f9b",
+      "accent": "#e8b64a",
+      "skin": "#241a22",
+      "hair": "#17121c",
+      "energy": "#8fc2ff"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "vegeta_n0",
+      "vegeta_n1",
+      "vegeta_n2"
+    ],
+    "heavy": "vegeta_n3",
+    "forwardHeavy": "vegeta_n4",
+    "downHeavy": "vegeta_n5",
+    "airLight": "vegeta_n6",
+    "airHeavy": "vegeta_n7"
+  },
+  "specials": [
+    "vegeta_s0",
+    "vegeta_s1",
+    "vegeta_s2",
+    "vegeta_s3"
+  ],
+  "ultimate": "vegeta_ult",
+  "moves": [
+    {
+      "id": "vegeta_n0",
+      "name": "Royal Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A sharp lead hand that snaps the guard shut before the real punish.",
+      "animation": "vegeta_anim_n0",
+      "startup": 4,
+      "active": 4,
+      "recovery": 8,
+      "duration": 16,
+      "damage": 35,
+      "reach": 1.06,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.64,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.42,
+      "hitstun": 16,
+      "blockstun": 14,
+      "hitstop": 4,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.31,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "vegeta_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        16
+      ],
+      "lunge": {
+        "tick": 2,
+        "speed": 3.6,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 7,
+          "offsetX": 0.64,
+          "offsetY": 1.44,
+          "offsetZ": 0,
+          "radius": 0.42,
+          "damage": 35,
+          "hitLevel": "mid",
+          "hitstun": 16,
+          "blockstun": 14,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.31,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_n1",
+      "name": "Pride Cross",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A shoulder-driven cross that trades poise for raw forward pressure.",
+      "animation": "vegeta_anim_n1",
+      "startup": 4,
+      "active": 3,
+      "recovery": 9,
+      "duration": 16,
+      "damage": 42,
+      "reach": 1.19,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.74,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.45,
+      "hitstun": 24,
+      "blockstun": 17,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.49,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "vegeta_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "vegeta_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        16
+      ],
+      "lunge": {
+        "tick": 2,
+        "speed": 3.6,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 6,
+          "offsetX": 0.74,
+          "offsetY": 1.41,
+          "offsetZ": 0.03,
+          "radius": 0.45,
+          "damage": 42,
+          "hitLevel": "mid",
+          "hitstun": 24,
+          "blockstun": 17,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.49,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_n2",
+      "name": "Ascension Knee",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A rising knee that clips the chin and hands the prince the air.",
+      "animation": "vegeta_anim_n2",
+      "startup": 6,
+      "active": 4,
+      "recovery": 12,
+      "duration": 22,
+      "damage": 53,
+      "reach": 1.05,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.61,
+      "hitOffsetY": 1.47,
+      "hitRadius": 0.44,
+      "hitstun": 28,
+      "blockstun": 20,
+      "hitstop": 5,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 3.46,
+        "y": 10.1
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "vegeta_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "vegeta_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        5,
+        22
+      ],
+      "lunge": {
+        "tick": 4,
+        "speed": 3.6,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.61,
+          "offsetY": 1.47,
+          "offsetZ": 0,
+          "radius": 0.44,
+          "damage": 53,
+          "hitLevel": "mid",
+          "hitstun": 28,
+          "blockstun": 20,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.46,
+            "y": 10.1
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_n3",
+      "name": "Cavalier Roundhouse",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A wide, contemptuous kick that spins through the opponent’s ribs.",
+      "animation": "vegeta_anim_n3",
+      "startup": 11,
+      "active": 6,
+      "recovery": 20,
+      "duration": 37,
+      "damage": 82,
+      "reach": 1.46,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.91,
+      "hitOffsetY": 1.33,
+      "hitRadius": 0.55,
+      "hitstun": 38,
+      "blockstun": 22,
+      "hitstop": 8,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 6.68,
+        "y": 4.46
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "vegeta_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "roundhouse",
+      "totalHits": 1,
+      "chainWindow": [
+        10,
+        37
+      ],
+      "lunge": {
+        "tick": 7,
+        "speed": 5.5,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 11,
+          "end": 16,
+          "offsetX": 0.91,
+          "offsetY": 1.33,
+          "offsetZ": 0.03,
+          "radius": 0.55,
+          "damage": 82,
+          "hitLevel": "mid",
+          "hitstun": 38,
+          "blockstun": 22,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.68,
+            "y": 4.46
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 16,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_n4",
+      "name": "Royal Axe",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "An overhead axe kick that splits a crouching guard down the middle.",
+      "animation": "vegeta_anim_n4",
+      "startup": 10,
+      "active": 6,
+      "recovery": 19,
+      "duration": 35,
+      "damage": 69,
+      "reach": 1.55,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.96,
+      "hitOffsetY": 1.2,
+      "hitRadius": 0.59,
+      "hitstun": 26,
+      "blockstun": 19,
+      "hitstop": 7,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 4.19,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "axeKick",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 9.8,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 15,
+          "offsetX": 0.96,
+          "offsetY": 1.2,
+          "offsetZ": 0,
+          "radius": 0.59,
+          "damage": 69,
+          "hitLevel": "overhead",
+          "hitstun": 26,
+          "blockstun": 19,
+          "hitstop": 7,
+          "knockback": {
+            "x": 4.19,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 14,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_n5",
+      "name": "Sweeping Scorn",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A low sweep delivered with a sneer, cutting the legs from under patience.",
+      "animation": "vegeta_anim_n5",
+      "startup": 8,
+      "active": 6,
+      "recovery": 16,
+      "duration": 30,
+      "damage": 48,
+      "reach": 1.42,
+      "hitLevel": "low",
+      "hitOffsetX": 0.88,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.54,
+      "hitstun": 31,
+      "blockstun": 22,
+      "hitstop": 6,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 6.06,
+        "y": 4.18
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 13,
+          "offsetX": 0.88,
+          "offsetY": 0.26,
+          "offsetZ": -0.02,
+          "radius": 0.54,
+          "damage": 48,
+          "hitLevel": "low",
+          "hitstun": 31,
+          "blockstun": 22,
+          "hitstop": 6,
+          "knockback": {
+            "x": 6.06,
+            "y": 4.18
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 10,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_n6",
+      "name": "Air Royalty",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A compact airborne kick that keeps Vegeta’s boots in the opponent’s face.",
+      "animation": "vegeta_anim_n6",
+      "startup": 3,
+      "active": 5,
+      "recovery": 9,
+      "duration": 17,
+      "damage": 43,
+      "reach": 1.15,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.7,
+      "hitOffsetY": 1.13,
+      "hitRadius": 0.45,
+      "hitstun": 22,
+      "blockstun": 17,
+      "hitstop": 5,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.52,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "vegeta_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        17
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 7,
+          "offsetX": 0.7,
+          "offsetY": 1.13,
+          "offsetZ": -0.01,
+          "radius": 0.45,
+          "damage": 43,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 17,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.52,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_n7",
+      "name": "Descending Prince",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A two-heel drop from above that plants opponents into the floor.",
+      "animation": "vegeta_anim_n7",
+      "startup": 10,
+      "active": 5,
+      "recovery": 14,
+      "duration": 29,
+      "damage": 75,
+      "reach": 1.05,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.55,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.5,
+      "hitstun": 37,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 15,
+      "knockback": {
+        "x": 6.55,
+        "y": -6
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 8,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 14,
+          "offsetX": 0.55,
+          "offsetY": 0.55,
+          "offsetZ": 0.01,
+          "radius": 0.5,
+          "damage": 75,
+          "hitLevel": "overhead",
+          "hitstun": 37,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.55,
+            "y": -6
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 15,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_s0",
+      "name": "Galick Gun",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "Both palms frame a violet charge before a straight ki cannon tears the lane open.",
+      "animation": "vegeta_anim_s0",
+      "startup": 20,
+      "active": 4,
+      "recovery": 34,
+      "duration": 58,
+      "damage": 15,
+      "reach": 1.29,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.93,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.36,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 26,
+      "cooldownTicks": 250,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "energy",
+        "damage": 96,
+        "speed": 25,
+        "radius": 0.35,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#8fc2ff",
+        "accent": "#e8b64a",
+        "hits": 1,
+        "variantTag": "energy:beam",
+        "variant": 11
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 20,
+          "end": 23,
+          "offsetX": 0.93,
+          "offsetY": 1.39,
+          "offsetZ": 0,
+          "radius": 0.36,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_s1",
+      "name": "Big Bang Attack",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A condensed sphere blooms at arm’s length and detonates on contact.",
+      "animation": "vegeta_anim_s1",
+      "startup": 24,
+      "active": 4,
+      "recovery": 37,
+      "duration": 65,
+      "damage": 19,
+      "reach": 1.39,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.82,
+      "hitOffsetY": 1.54,
+      "hitRadius": 0.57,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 4,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 30,
+      "cooldownTicks": 370,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "bomb",
+        "element": "energy",
+        "damage": 118,
+        "speed": 9,
+        "radius": 0.61,
+        "projectileLife": 92,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#8fc2ff",
+        "accent": "#e8b64a",
+        "hits": 1,
+        "variantTag": "energy:bomb",
+        "variant": 12
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 24,
+          "end": 27,
+          "offsetX": 0.82,
+          "offsetY": 1.54,
+          "offsetZ": 0,
+          "radius": 0.57,
+          "damage": 19,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_s2",
+      "name": "Final Flash",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "Vegeta widens his stance and pours everything into a blinding two-handed beam.",
+      "animation": "vegeta_anim_s2",
+      "startup": 20,
+      "active": 4,
+      "recovery": 36,
+      "duration": 60,
+      "damage": 26,
+      "reach": 1.28,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.36,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 5,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 40,
+      "cooldownTicks": 480,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "lightning",
+        "damage": 165,
+        "speed": 25,
+        "radius": 0.34,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#8fc2ff",
+        "accent": "#e8b64a",
+        "hits": 1,
+        "variantTag": "lightning:beam",
+        "variant": 32
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 20,
+          "end": 23,
+          "offsetX": 0.92,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.36,
+          "damage": 26,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 5,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_s3",
+      "name": "Energy Barrage",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "A contemptuous flick of the wrist fires a stream of stinging ki needles.",
+      "animation": "vegeta_anim_s3",
+      "startup": 10,
+      "active": 19,
+      "recovery": 24,
+      "duration": 53,
+      "damage": 64,
+      "reach": 1.28,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.88,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.4,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 13,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 18,
+      "cooldownTicks": 310,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "barrage",
+        "element": "energy",
+        "damage": 64,
+        "speed": 20,
+        "radius": 0.34,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#8fc2ff",
+        "accent": "#e8b64a",
+        "hits": 6,
+        "variantTag": "energy:barrage",
+        "variant": 10
+      },
+      "motion": "barrage",
+      "totalHits": 6,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 24.9,
+        "ticks": 20,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 11,
+          "offsetX": 0.88,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "offsetX": 0.91,
+          "offsetY": 1.31,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "offsetX": 0.94,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "offsetX": 0.97,
+          "offsetY": 1.31,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "offsetX": 1,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 25,
+          "end": 28,
+          "offsetX": 1.03,
+          "offsetY": 1.31,
+          "offsetZ": 0,
+          "radius": 0.52,
+          "damage": 29,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 6,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "vegeta_ult",
+      "name": "Final Explosion",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "A white-hot domain consumes the arena as Vegeta trades his own vitality for absolute destruction.",
+      "animation": "vegeta_ult_finish",
+      "startup": 374,
+      "active": 1,
+      "recovery": 225,
+      "duration": 600,
+      "damage": 400,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "fire",
+        "damage": 400,
+        "speed": 0,
+        "radius": 0.71,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#8fc2ff",
+        "accent": "#e8b64a",
+        "hits": 1,
+        "variantTag": "domain",
+        "variant": 9
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 374,
+          "end": 374,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 400,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Super Saiyan",
+      "shortName": "SSJ",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.15,
+        "defense": 1.02,
+        "speed": 1.07
+      },
+      "upgradedSpecial": "vegeta_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#ffd84d",
+      "vfxTags": [
+        "aura",
+        "lightning",
+        "goldKi"
+      ],
+      "appearance": {
+        "hairColor": "#ffd84d",
+        "eyeColor": "#7fc8ff",
+        "accent": "#fff2b0"
+      }
+    },
+    {
+      "name": "Super Saiyan 2",
+      "shortName": "SSJ2",
+      "unlockMastery": 12,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.23,
+        "defense": 1.06,
+        "speed": 1.11
+      },
+      "upgradedSpecial": "vegeta_s2",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#ffe45c",
+      "vfxTags": [
+        "aura",
+        "lightning",
+        "crackle"
+      ],
+      "appearance": {
+        "hairColor": "#ffe45c",
+        "eyeColor": "#9fe8ff",
+        "accent": "#9ad8ff"
+      }
+    },
+    {
+      "name": "Super Saiyan Blue",
+      "shortName": "BLUE",
+      "unlockMastery": 30,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.34,
+        "defense": 1.11,
+        "speed": 1.16
+      },
+      "upgradedSpecial": "vegeta_s2",
+      "meterCost": 50,
+      "durationTicks": 690,
+      "aura": "#3fa9ff",
+      "vfxTags": [
+        "aura",
+        "godKi",
+        "blueLightning"
+      ],
+      "appearance": {
+        "hairColor": "#39c6ff",
+        "eyeColor": "#b8f4ff",
+        "accent": "#b8f0ff"
+      }
+    },
+    {
+      "name": "Super Saiyan Blue Evolution",
+      "shortName": "SSBE",
+      "unlockMastery": 50,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.43,
+        "defense": 1.16,
+        "speed": 1.2
+      },
+      "upgradedSpecial": "vegeta_s2",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#2f7bff",
+      "vfxTags": [
+        "aura",
+        "godKi",
+        "royalBlue",
+        "crackle"
+      ],
+      "appearance": {
+        "hairColor": "#2b62e8",
+        "eyeColor": "#a8d8ff",
+        "accent": "#d4e6ff"
+      }
+    },
+    {
+      "name": "Ultra Ego",
+      "shortName": "UE",
+      "unlockMastery": 70,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.49,
+        "defense": 1.25,
+        "speed": 1.16
+      },
+      "upgradedSpecial": "vegeta_s2",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#b45cff",
+      "vfxTags": [
+        "aura",
+        "destruction",
+        "purpleLightning",
+        "ultraEgo"
+      ],
+      "appearance": {
+        "hairColor": "#2a1b30",
+        "eyeColor": "#ffb0d0",
+        "accent": "#ff5d8f"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Land a six-hit combo as Vegeta in a single round.",
+    "metric": "combo",
+    "target": 6,
+    "rewardXp": 550,
+    "rewardCurrency": 180
+  },
+  "unlockCost": 500
+}

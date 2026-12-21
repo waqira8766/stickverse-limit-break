@@ -1,0 +1,1258 @@
+{
+  "id": "jotaro",
+  "universe": "jojo",
+  "name": "Jotaro",
+  "archetype": "rushdown",
+  "stats": {
+    "maxHealth": 920,
+    "walkSpeed": 6.9,
+    "runSpeed": 8.4,
+    "airSpeed": 6.6,
+    "jumpVelocity": 11.4,
+    "jumpSpeed": 11.4,
+    "weight": 0.98,
+    "damageMultiplier": 1.09,
+    "meterGainMultiplier": 1.08,
+    "energyRegen": 0.054
+  },
+  "style": {
+    "bulk": 1.06,
+    "hairType": "short",
+    "outfit": "coat",
+    "weapon": "none",
+    "palette": {
+      "primary": "#101018",
+      "secondary": "#1c1b2a",
+      "accent": "#e3bd5a",
+      "skin": "#2a1d22",
+      "hair": "#111119",
+      "energy": "#cdb2ff"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "jotaro_n0",
+      "jotaro_n1",
+      "jotaro_n2"
+    ],
+    "heavy": "jotaro_n3",
+    "forwardHeavy": "jotaro_n4",
+    "downHeavy": "jotaro_n5",
+    "airLight": "jotaro_n6",
+    "airHeavy": "jotaro_n7"
+  },
+  "specials": [
+    "jotaro_s0",
+    "jotaro_s1",
+    "jotaro_s2",
+    "jotaro_s3"
+  ],
+  "ultimate": "jotaro_ult",
+  "moves": [
+    {
+      "id": "jotaro_n0",
+      "name": "Marine Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A short, bored jab that hides Star Platinum’s speed behind Jotaro’s shoulder.",
+      "animation": "jotaro_anim_n0",
+      "startup": 3,
+      "active": 4,
+      "recovery": 10,
+      "duration": 17,
+      "damage": 34,
+      "reach": 1.15,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.69,
+      "hitOffsetY": 1.42,
+      "hitRadius": 0.46,
+      "hitstun": 17,
+      "blockstun": 14,
+      "hitstop": 4,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.28,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "jotaro_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        17
+      ],
+      "lunge": {
+        "tick": 1,
+        "speed": 3.6,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 6,
+          "offsetX": 0.69,
+          "offsetY": 1.42,
+          "offsetZ": -0.03,
+          "radius": 0.46,
+          "damage": 34,
+          "hitLevel": "mid",
+          "hitstun": 17,
+          "blockstun": 14,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.28,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_n1",
+      "name": "Tide-Step Cross",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A half-step cross where the follow-through arrives before the fist does.",
+      "animation": "jotaro_anim_n1",
+      "startup": 3,
+      "active": 4,
+      "recovery": 10,
+      "duration": 17,
+      "damage": 42,
+      "reach": 1.24,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.77,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.47,
+      "hitstun": 19,
+      "blockstun": 15,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.49,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "jotaro_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "jotaro_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        17
+      ],
+      "lunge": {
+        "tick": 1,
+        "speed": 3.6,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 6,
+          "offsetX": 0.77,
+          "offsetY": 1.36,
+          "offsetZ": 0.02,
+          "radius": 0.47,
+          "damage": 42,
+          "hitLevel": "mid",
+          "hitstun": 19,
+          "blockstun": 15,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.49,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_n2",
+      "name": "Star Launcher",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "An upward flick of the wrist that leaves the opponent hanging for the follow-up.",
+      "animation": "jotaro_anim_n2",
+      "startup": 5,
+      "active": 5,
+      "recovery": 13,
+      "duration": 23,
+      "damage": 54,
+      "reach": 1.13,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.68,
+      "hitOffsetY": 1.48,
+      "hitRadius": 0.45,
+      "hitstun": 28,
+      "blockstun": 20,
+      "hitstop": 5,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 3.48,
+        "y": 10.13
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "jotaro_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "jotaro_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        23
+      ],
+      "lunge": {
+        "tick": 3,
+        "speed": 3.6,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 9,
+          "offsetX": 0.68,
+          "offsetY": 1.48,
+          "offsetZ": -0.03,
+          "radius": 0.45,
+          "damage": 54,
+          "hitLevel": "mid",
+          "hitstun": 28,
+          "blockstun": 20,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.48,
+            "y": 10.13
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_n3",
+      "name": "Harbor Breaker",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A straight kick with the whole weight of a delinquent’s patience behind it.",
+      "animation": "jotaro_anim_n3",
+      "startup": 9,
+      "active": 5,
+      "recovery": 18,
+      "duration": 32,
+      "damage": 84,
+      "reach": 1.45,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.9,
+      "hitOffsetY": 1.22,
+      "hitRadius": 0.55,
+      "hitstun": 38,
+      "blockstun": 22,
+      "hitstop": 8,
+      "guardDamage": 17,
+      "knockback": {
+        "x": 6.71,
+        "y": 4.47
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "jotaro_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "kick",
+      "totalHits": 1,
+      "chainWindow": [
+        8,
+        32
+      ],
+      "lunge": {
+        "tick": 5,
+        "speed": 5.5,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.9,
+          "offsetY": 1.22,
+          "offsetZ": 0,
+          "radius": 0.55,
+          "damage": 84,
+          "hitLevel": "mid",
+          "hitstun": 38,
+          "blockstun": 22,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.71,
+            "y": 4.47
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 17,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_n4",
+      "name": "Overhead Point",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A precise palm chop aimed at the crown, angled to clip crouching guard.",
+      "animation": "jotaro_anim_n4",
+      "startup": 6,
+      "active": 5,
+      "recovery": 11,
+      "duration": 22,
+      "damage": 60,
+      "reach": 1.38,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.85,
+      "hitOffsetY": 1.46,
+      "hitRadius": 0.53,
+      "hitstun": 28,
+      "blockstun": 20,
+      "hitstop": 6,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 3.96,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 2,
+        "speed": 9.8,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 10,
+          "offsetX": 0.85,
+          "offsetY": 1.46,
+          "offsetZ": 0.03,
+          "radius": 0.53,
+          "damage": 60,
+          "hitLevel": "overhead",
+          "hitstun": 28,
+          "blockstun": 20,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.96,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 12,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_n5",
+      "name": "Low Tide Sweep",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A boot-level sweep that takes the floor out from under a taller stance.",
+      "animation": "jotaro_anim_n5",
+      "startup": 7,
+      "active": 5,
+      "recovery": 16,
+      "duration": 28,
+      "damage": 48,
+      "reach": 1.42,
+      "hitLevel": "low",
+      "hitOffsetX": 0.87,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.55,
+      "hitstun": 30,
+      "blockstun": 21,
+      "hitstop": 6,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 6.06,
+        "y": 4.18
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 4,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 7,
+          "end": 11,
+          "offsetX": 0.87,
+          "offsetY": 0.26,
+          "offsetZ": 0.01,
+          "radius": 0.55,
+          "damage": 48,
+          "hitLevel": "low",
+          "hitstun": 30,
+          "blockstun": 21,
+          "hitstop": 6,
+          "knockback": {
+            "x": 6.06,
+            "y": 4.18
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 10,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_n6",
+      "name": "Starfall Kick",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A compact air kick that steers the juggle without wasting a frame.",
+      "animation": "jotaro_anim_n6",
+      "startup": 3,
+      "active": 5,
+      "recovery": 7,
+      "duration": 15,
+      "damage": 46,
+      "reach": 1.18,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.72,
+      "hitOffsetY": 1.13,
+      "hitRadius": 0.46,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.6,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "jotaro_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        15
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 7,
+          "offsetX": 0.72,
+          "offsetY": 1.13,
+          "offsetZ": 0.02,
+          "radius": 0.46,
+          "damage": 46,
+          "hitLevel": "mid",
+          "hitstun": 24,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.6,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_n7",
+      "name": "Meteor Drop",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A two-handed hammer from the air, landing with a star-shaped crater.",
+      "animation": "jotaro_anim_n7",
+      "startup": 7,
+      "active": 6,
+      "recovery": 14,
+      "duration": 27,
+      "damage": 76,
+      "reach": 1.12,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.59,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.53,
+      "hitstun": 35,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 15,
+      "knockback": {
+        "x": 6.57,
+        "y": -6.02
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 7,
+          "end": 12,
+          "offsetX": 0.59,
+          "offsetY": 0.55,
+          "offsetZ": -0.01,
+          "radius": 0.53,
+          "damage": 76,
+          "hitLevel": "overhead",
+          "hitstun": 35,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.57,
+            "y": -6.02
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 15,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_s0",
+      "name": "Star Platinum Barrage",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "Star Platinum unspools a measured storm of fists, each punch arriving on the same silent beat.",
+      "animation": "jotaro_anim_s0",
+      "startup": 6,
+      "active": 22,
+      "recovery": 15,
+      "duration": 43,
+      "damage": 78,
+      "reach": 1.33,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.93,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.4,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 300,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "barrage",
+        "element": "stand",
+        "damage": 78,
+        "speed": 20,
+        "radius": 0.35,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#cdb2ff",
+        "accent": "#e3bd5a",
+        "hits": 7,
+        "variantTag": "stand:barrage",
+        "variant": 44
+      },
+      "motion": "barrage",
+      "totalHits": 7,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 2,
+        "speed": 25.2,
+        "ticks": 20,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 7,
+          "offsetX": 0.93,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "offsetX": 0.96,
+          "offsetY": 1.32,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "offsetX": 0.99,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 15,
+          "end": 16,
+          "offsetX": 1.02,
+          "offsetY": 1.32,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 18,
+          "end": 19,
+          "offsetX": 1.05,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 21,
+          "end": 22,
+          "offsetX": 1.08,
+          "offsetY": 1.32,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "offsetX": 1.11,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.52,
+          "damage": 36,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 7,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_s1",
+      "name": "Star Finger",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "Two fingers extend like a harpoon, piercing guard before Jotaro even leans forward.",
+      "animation": "jotaro_anim_s1",
+      "startup": 8,
+      "active": 3,
+      "recovery": 29,
+      "duration": 40,
+      "damage": 10,
+      "reach": 1.23,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.85,
+      "hitOffsetY": 1.35,
+      "hitRadius": 0.38,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 15,
+      "cooldownTicks": 240,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "projectile",
+        "element": "stand",
+        "damage": 62,
+        "speed": 14,
+        "radius": 0.39,
+        "projectileLife": 74,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#cdb2ff",
+        "accent": "#e3bd5a",
+        "hits": 1,
+        "variantTag": "stand:projectile",
+        "variant": 48
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 10,
+          "offsetX": 0.85,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 10,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_s2",
+      "name": "Stand Counter",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "Jotaro tips his cap; Star Platinum catches the attack and returns it with interest.",
+      "animation": "jotaro_anim_s2",
+      "startup": 6,
+      "active": 4,
+      "recovery": 30,
+      "duration": 40,
+      "damage": 70,
+      "reach": 1.46,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.91,
+      "hitOffsetY": 1.42,
+      "hitRadius": 0.55,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 12,
+      "cooldownTicks": 220,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "counter",
+        "element": "stand",
+        "damage": 70,
+        "speed": 0,
+        "radius": 0.55,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#cdb2ff",
+        "accent": "#e3bd5a",
+        "hits": 1,
+        "variantTag": "stand:counter",
+        "variant": 46
+      },
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": [
+        4,
+        6
+      ],
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.91,
+          "offsetY": 1.42,
+          "offsetZ": 0,
+          "radius": 0.55,
+          "damage": 70,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 14,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_s3",
+      "name": "Time Stop",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "The world loses its color and its clock. Only Jotaro and Star Platinum still move.",
+      "animation": "jotaro_anim_s3",
+      "startup": 10,
+      "active": 4,
+      "recovery": 56,
+      "duration": 70,
+      "damage": 8,
+      "reach": 1.96,
+      "hitLevel": "low",
+      "hitOffsetX": 1.19,
+      "hitOffsetY": 0.37,
+      "hitRadius": 0.77,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 40,
+      "cooldownTicks": 480,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "zone",
+        "element": "stand",
+        "damage": 0,
+        "speed": 0,
+        "radius": 14,
+        "projectileLife": 0,
+        "zoneRadius": 1.8,
+        "zoneDelay": 32,
+        "teleportDistance": 0,
+        "color": "#cdb2ff",
+        "accent": "#e3bd5a",
+        "hits": 1,
+        "variantTag": "stand:zone",
+        "variant": 49
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 13,
+          "offsetX": 1.19,
+          "offsetY": 0.37,
+          "offsetZ": 0,
+          "radius": 0.77,
+          "damage": 8,
+          "hitLevel": "low",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "jotaro_ult",
+      "name": "Star Platinum: The World",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "A capped silhouette, a shattered clock face, and a hundred fists delivered inside a frozen breath.",
+      "animation": "jotaro_ult_finish",
+      "startup": 333,
+      "active": 1,
+      "recovery": 206,
+      "duration": 540,
+      "damage": 390,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "stand",
+        "damage": 390,
+        "speed": 0,
+        "radius": 0.71,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#cdb2ff",
+        "accent": "#e3bd5a",
+        "hits": 1,
+        "variantTag": "domain",
+        "variant": 9
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 333,
+          "end": 333,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 390,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Star Platinum: Overdrive",
+      "shortName": "SP",
+      "unlockMastery": 6,
+      "cost": 45,
+      "multipliers": {
+        "damage": 1.2,
+        "defense": 1.06,
+        "speed": 1.1
+      },
+      "upgradedSpecial": "jotaro_s0",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#9b6bff",
+      "vfxTags": [
+        "standAura",
+        "starPlatinum",
+        "precision"
+      ],
+      "appearance": {
+        "hairColor": "#14121a",
+        "eyeColor": "#9fdcff",
+        "accent": "#f6d365"
+      }
+    },
+    {
+      "name": "Star Platinum: The World",
+      "shortName": "THE WORLD",
+      "unlockMastery": 55,
+      "cost": 60,
+      "multipliers": {
+        "damage": 1.4,
+        "defense": 1.12,
+        "speed": 1.18
+      },
+      "upgradedSpecial": "jotaro_s0",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#c3a6ff",
+      "vfxTags": [
+        "standAura",
+        "timeStop",
+        "clockHands",
+        "starPlatinum"
+      ],
+      "appearance": {
+        "hairColor": "#101018",
+        "eyeColor": "#c6f1ff",
+        "accent": "#ffe9a8"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Land Star Platinum: The World as the final blow of a winning round.",
+    "metric": "ultimate",
+    "target": 1,
+    "rewardXp": 500,
+    "rewardCurrency": 150
+  },
+  "unlockCost": 0
+}

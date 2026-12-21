@@ -1,0 +1,1247 @@
+{
+  "id": "sasuke",
+  "universe": "naruto",
+  "name": "Sasuke",
+  "archetype": "speed",
+  "stats": {
+    "maxHealth": 960,
+    "walkSpeed": 6.9,
+    "runSpeed": 8.5,
+    "airSpeed": 6.9,
+    "jumpVelocity": 11.9,
+    "jumpSpeed": 11.9,
+    "weight": 0.96,
+    "damageMultiplier": 1.06,
+    "meterGainMultiplier": 1,
+    "energyRegen": 0.05
+  },
+  "style": {
+    "bulk": 0.98,
+    "hairType": "swept",
+    "outfit": "coat",
+    "weapon": "katana",
+    "palette": {
+      "primary": "#1b1a24",
+      "secondary": "#2a2735",
+      "accent": "#8a4bd1",
+      "skin": "#e6b18b",
+      "hair": "#17151f",
+      "energy": "#b65cff"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "sasuke_n0",
+      "sasuke_n1",
+      "sasuke_n2"
+    ],
+    "heavy": "sasuke_n3",
+    "forwardHeavy": "sasuke_n4",
+    "downHeavy": "sasuke_n5",
+    "airLight": "sasuke_n6",
+    "airHeavy": "sasuke_n7"
+  },
+  "specials": [
+    "sasuke_s0",
+    "sasuke_s1",
+    "sasuke_s2",
+    "sasuke_s3"
+  ],
+  "ultimate": "sasuke_ult",
+  "moves": [
+    {
+      "id": "sasuke_n0",
+      "name": "Sheath Poke",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A hilt-first prod that measures distance before the blade clears.",
+      "animation": "sasuke_anim_n0",
+      "startup": 4,
+      "active": 3,
+      "recovery": 12,
+      "duration": 19,
+      "damage": 30,
+      "reach": 1.25,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.78,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.47,
+      "hitstun": 18,
+      "blockstun": 14,
+      "hitstop": 4,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.18,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "sasuke_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "weaponThrust",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        19
+      ],
+      "lunge": {
+        "tick": 2,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 6,
+          "offsetX": 0.78,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.47,
+          "damage": 30,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 14,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.18,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_n1",
+      "name": "Crescent Slash",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A tight upward crescent that turns a retreat into a cut.",
+      "animation": "sasuke_anim_n1",
+      "startup": 5,
+      "active": 5,
+      "recovery": 13,
+      "duration": 23,
+      "damage": 40,
+      "reach": 1.39,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.89,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.5,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.44,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "sasuke_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "sasuke_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "weaponSlash",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        23
+      ],
+      "lunge": {
+        "tick": 3,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 9,
+          "offsetX": 0.89,
+          "offsetY": 1.37,
+          "offsetZ": 0.03,
+          "radius": 0.5,
+          "damage": 40,
+          "hitLevel": "mid",
+          "hitstun": 24,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.44,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_n2",
+      "name": "Rising Fang",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A rising blade-and-shoulder lift that starts the air route.",
+      "animation": "sasuke_anim_n2",
+      "startup": 6,
+      "active": 4,
+      "recovery": 13,
+      "duration": 23,
+      "damage": 47,
+      "reach": 1.13,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.69,
+      "hitOffsetY": 1.42,
+      "hitRadius": 0.44,
+      "hitstun": 26,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.34,
+        "y": 9.9
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "sasuke_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "sasuke_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        5,
+        23
+      ],
+      "lunge": {
+        "tick": 4,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.69,
+          "offsetY": 1.42,
+          "offsetZ": 0.02,
+          "radius": 0.44,
+          "damage": 47,
+          "hitLevel": "mid",
+          "hitstun": 26,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.34,
+            "y": 9.9
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_n3",
+      "name": "Black Wing Cleave",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A two-handed overhead cleave with a long recovery and a longer shadow.",
+      "animation": "sasuke_anim_n3",
+      "startup": 12,
+      "active": 6,
+      "recovery": 19,
+      "duration": 37,
+      "damage": 78,
+      "reach": 1.65,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.99,
+      "hitOffsetY": 1.2,
+      "hitRadius": 0.66,
+      "hitstun": 38,
+      "blockstun": 22,
+      "hitstop": 8,
+      "guardDamage": 20,
+      "knockback": {
+        "x": 6.6,
+        "y": 4.42
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "sasuke_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "greatSlash",
+      "totalHits": 1,
+      "chainWindow": [
+        11,
+        37
+      ],
+      "lunge": {
+        "tick": 8,
+        "speed": 5.7,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 17,
+          "offsetX": 0.99,
+          "offsetY": 1.2,
+          "offsetZ": 0.02,
+          "radius": 0.66,
+          "damage": 78,
+          "hitLevel": "mid",
+          "hitstun": 38,
+          "blockstun": 22,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.6,
+            "y": 4.42
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 20,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_n4",
+      "name": "Chidori Hilt",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A crackling elbow strike that slips over a crouched guard.",
+      "animation": "sasuke_anim_n4",
+      "startup": 9,
+      "active": 5,
+      "recovery": 12,
+      "duration": 26,
+      "damage": 56,
+      "reach": 1.47,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.91,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.56,
+      "hitstun": 29,
+      "blockstun": 21,
+      "hitstop": 6,
+      "guardDamage": 15,
+      "knockback": {
+        "x": 3.86,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 10.1,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.91,
+          "offsetY": 1.44,
+          "offsetZ": -0.01,
+          "radius": 0.56,
+          "damage": 56,
+          "hitLevel": "overhead",
+          "hitstun": 29,
+          "blockstun": 21,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.86,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 15,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_n5",
+      "name": "Sweeping Sheath",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A low sheath sweep that checks approach and sets up the flash step.",
+      "animation": "sasuke_anim_n5",
+      "startup": 9,
+      "active": 6,
+      "recovery": 15,
+      "duration": 30,
+      "damage": 43,
+      "reach": 1.52,
+      "hitLevel": "low",
+      "hitOffsetX": 0.94,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.58,
+      "hitstun": 20,
+      "blockstun": 16,
+      "hitstop": 6,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 5.97,
+        "y": 4.14
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 14,
+          "offsetX": 0.94,
+          "offsetY": 0.26,
+          "offsetZ": -0.01,
+          "radius": 0.58,
+          "damage": 43,
+          "hitLevel": "low",
+          "hitstun": 20,
+          "blockstun": 16,
+          "hitstop": 6,
+          "knockback": {
+            "x": 5.97,
+            "y": 4.14
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 11,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_n6",
+      "name": "Air Fang",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A short air slash with just enough range to keep the juggle honest.",
+      "animation": "sasuke_anim_n6",
+      "startup": 4,
+      "active": 5,
+      "recovery": 7,
+      "duration": 16,
+      "damage": 39,
+      "reach": 1.27,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.78,
+      "hitOffsetY": 1.12,
+      "hitRadius": 0.49,
+      "hitstun": 23,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.41,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "sasuke_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        16
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "offsetX": 0.78,
+          "offsetY": 1.12,
+          "offsetZ": 0.01,
+          "radius": 0.49,
+          "damage": 39,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.41,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_n7",
+      "name": "Falling Moon",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A downward blade drop that pins airborne opponents to the stage.",
+      "animation": "sasuke_anim_n7",
+      "startup": 9,
+      "active": 5,
+      "recovery": 13,
+      "duration": 27,
+      "damage": 67,
+      "reach": 1.19,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.65,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.54,
+      "hitstun": 35,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 17,
+      "knockback": {
+        "x": 6.41,
+        "y": -5.84
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 7,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.65,
+          "offsetY": 0.55,
+          "offsetZ": 0.01,
+          "radius": 0.54,
+          "damage": 67,
+          "hitLevel": "overhead",
+          "hitstun": 35,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.41,
+            "y": -5.84
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 17,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_s0",
+      "name": "Chidori",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "A lightning-charged hand lunges through space and pierces the first guard it meets.",
+      "animation": "sasuke_anim_s0",
+      "startup": 9,
+      "active": 16,
+      "recovery": 21,
+      "duration": 46,
+      "damage": 82,
+      "reach": 1.33,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.41,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 260,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "rush",
+        "element": "lightning",
+        "damage": 82,
+        "speed": 26,
+        "radius": 0.38,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#b65cff",
+        "accent": "#8a4bd1",
+        "hits": 4,
+        "variantTag": "lightning:rush",
+        "variant": 34
+      },
+      "motion": "barrage",
+      "totalHits": 4,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 30,
+        "ticks": 22,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 10,
+          "offsetX": 0.92,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.41,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "offsetX": 0.95,
+          "offsetY": 1.31,
+          "offsetZ": 0,
+          "radius": 0.41,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 17,
+          "end": 18,
+          "offsetX": 0.98,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.41,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 21,
+          "end": 24,
+          "offsetX": 1.01,
+          "offsetY": 1.31,
+          "offsetZ": 0,
+          "radius": 0.53,
+          "damage": 37,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_s1",
+      "name": "Amaterasu",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A glance paints the ground in black flame that lingers and denies the approach.",
+      "animation": "sasuke_anim_s1",
+      "startup": 18,
+      "active": 4,
+      "recovery": 48,
+      "duration": 70,
+      "damage": 19,
+      "reach": 1.97,
+      "hitLevel": "low",
+      "hitOffsetX": 1.2,
+      "hitOffsetY": 0.36,
+      "hitRadius": 0.77,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 4,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 30,
+      "cooldownTicks": 360,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "zone",
+        "element": "fire",
+        "damage": 88,
+        "speed": 0,
+        "radius": 2.05,
+        "projectileLife": 0,
+        "zoneRadius": 1.8,
+        "zoneDelay": 32,
+        "teleportDistance": 0,
+        "color": "#b65cff",
+        "accent": "#8a4bd1",
+        "hits": 1,
+        "variantTag": "fire:zone",
+        "variant": 26
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 18,
+          "end": 21,
+          "offsetX": 1.2,
+          "offsetY": 0.36,
+          "offsetZ": 0,
+          "radius": 0.77,
+          "damage": 19,
+          "hitLevel": "low",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_s2",
+      "name": "Amenotejikara",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A blink swapped with a thrown blade leaves the opponent facing the wrong direction.",
+      "animation": "sasuke_anim_s2",
+      "startup": 6,
+      "active": 4,
+      "recovery": 34,
+      "duration": 44,
+      "damage": 64,
+      "reach": 1.44,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.52,
+      "hitstun": 32,
+      "blockstun": 17,
+      "hitstop": 10,
+      "guardDamage": 13,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 18,
+      "cooldownTicks": 240,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "teleport",
+        "element": "void",
+        "damage": 64,
+        "speed": 0,
+        "radius": 0.52,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 3.6,
+        "color": "#b65cff",
+        "accent": "#8a4bd1",
+        "hits": 1,
+        "variantTag": "void:teleport",
+        "variant": 54
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": [
+        2,
+        4
+      ],
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.92,
+          "offsetY": 1.41,
+          "offsetZ": 0,
+          "radius": 0.52,
+          "damage": 64,
+          "hitLevel": "mid",
+          "hitstun": 32,
+          "blockstun": 17,
+          "hitstop": 10,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 13,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_s3",
+      "name": "Susanoo",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "A ribbed giant flares around him; the next strike is caught and answered by a spectral blade.",
+      "animation": "sasuke_anim_s3",
+      "startup": 16,
+      "active": 4,
+      "recovery": 50,
+      "duration": 70,
+      "damage": 106,
+      "reach": 1.46,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.9,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.56,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 21,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 32,
+      "cooldownTicks": 400,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "counter",
+        "element": "spirit",
+        "damage": 106,
+        "speed": 0,
+        "radius": 0.56,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#b65cff",
+        "accent": "#8a4bd1",
+        "hits": 1,
+        "variantTag": "spirit:counter",
+        "variant": 39
+      },
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": [
+        4,
+        14
+      ],
+      "hits": [
+        {
+          "start": 16,
+          "end": 19,
+          "offsetX": 0.9,
+          "offsetY": 1.41,
+          "offsetZ": 0,
+          "radius": 0.56,
+          "damage": 106,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 21,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "sasuke_ult",
+      "name": "Indra’s Arrow",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "Susanoo draws a bow of storm light and fires a single arrow that turns the arena into a lightning scar.",
+      "animation": "sasuke_ult_finish",
+      "startup": 387,
+      "active": 1,
+      "recovery": 212,
+      "duration": 600,
+      "damage": 390,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "lightning",
+        "damage": 390,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#b65cff",
+        "accent": "#8a4bd1",
+        "hits": 1,
+        "variantTag": "beam",
+        "variant": 1
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 387,
+          "end": 387,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 390,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Sharingan",
+      "shortName": "SHARINGAN",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.08,
+        "defense": 1.02,
+        "speed": 1.08
+      },
+      "upgradedSpecial": "sasuke_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#b7203a",
+      "vfxTags": [
+        "aura",
+        "sharingan",
+        "tomoe"
+      ],
+      "appearance": {
+        "hairColor": "#17151f",
+        "eyeColor": "#ff2d3f",
+        "accent": "#ff8a92"
+      }
+    },
+    {
+      "name": "Mangekyo Sharingan",
+      "shortName": "MANGEKYO",
+      "unlockMastery": 10,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.17,
+        "defense": 1.06,
+        "speed": 1.12
+      },
+      "upgradedSpecial": "sasuke_s1",
+      "meterCost": 50,
+      "durationTicks": 700,
+      "aura": "#6f2bff",
+      "vfxTags": [
+        "aura",
+        "mangekyo",
+        "blackFlame"
+      ],
+      "appearance": {
+        "hairColor": "#17151f",
+        "eyeColor": "#ff2436",
+        "accent": "#ff5f7a"
+      }
+    },
+    {
+      "name": "Rinnegan",
+      "shortName": "RINNEGAN",
+      "unlockMastery": 26,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.26,
+        "defense": 1.1,
+        "speed": 1.18
+      },
+      "upgradedSpecial": "sasuke_s2",
+      "meterCost": 50,
+      "durationTicks": 700,
+      "aura": "#8a5cff",
+      "vfxTags": [
+        "aura",
+        "rinnegan",
+        "spaceRift"
+      ],
+      "appearance": {
+        "hairColor": "#17151f",
+        "eyeColor": "#b9a6ff",
+        "accent": "#d6c2ff"
+      }
+    },
+    {
+      "name": "Perfect Susanoo",
+      "shortName": "SUSANOO",
+      "unlockMastery": 50,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.38,
+        "defense": 1.24,
+        "speed": 1.12
+      },
+      "upgradedSpecial": "sasuke_s3",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#6a2bd9",
+      "vfxTags": [
+        "aura",
+        "susanoo",
+        "wingedArmor"
+      ],
+      "appearance": {
+        "hairColor": "#17151f",
+        "eyeColor": "#d9c7ff",
+        "accent": "#b98bff"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Land an eight-hit combo in a winning round.",
+    "metric": "combo",
+    "target": 8,
+    "rewardXp": 600,
+    "rewardCurrency": 200
+  },
+  "unlockCost": 650
+}

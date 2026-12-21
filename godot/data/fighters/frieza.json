@@ -1,0 +1,1239 @@
+{
+  "id": "frieza",
+  "universe": "dragonball",
+  "name": "Frieza",
+  "archetype": "zoner",
+  "stats": {
+    "maxHealth": 930,
+    "walkSpeed": 6.8,
+    "runSpeed": 8.1,
+    "airSpeed": 6.9,
+    "jumpVelocity": 11.7,
+    "jumpSpeed": 11.7,
+    "weight": 0.88,
+    "damageMultiplier": 1.03,
+    "meterGainMultiplier": 1.06,
+    "energyRegen": 0.053
+  },
+  "style": {
+    "bulk": 0.9,
+    "hairType": "bald",
+    "outfit": "armor",
+    "weapon": "none",
+    "palette": {
+      "primary": "#efeaf4",
+      "secondary": "#5a2a86",
+      "accent": "#d3a63f",
+      "skin": "#dcd6e8",
+      "hair": "#e7e1f2",
+      "energy": "#d17bff"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "frieza_n0",
+      "frieza_n1",
+      "frieza_n2"
+    ],
+    "heavy": "frieza_n3",
+    "forwardHeavy": "frieza_n4",
+    "downHeavy": "frieza_n5",
+    "airLight": "frieza_n6",
+    "airHeavy": "frieza_n7"
+  },
+  "specials": [
+    "frieza_s0",
+    "frieza_s1",
+    "frieza_s2",
+    "frieza_s3"
+  ],
+  "ultimate": "frieza_ult",
+  "moves": [
+    {
+      "id": "frieza_n0",
+      "name": "Imperial Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A precise lead hand, delivered with the boredom of an emperor.",
+      "animation": "frieza_anim_n0",
+      "startup": 4,
+      "active": 4,
+      "recovery": 10,
+      "duration": 18,
+      "damage": 29,
+      "reach": 1.05,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.63,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.42,
+      "hitstun": 14,
+      "blockstun": 13,
+      "hitstop": 4,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.15,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "frieza_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        18
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 7,
+          "offsetX": 0.63,
+          "offsetY": 1.41,
+          "offsetZ": 0,
+          "radius": 0.42,
+          "damage": 29,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 13,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.15,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "frieza_n1",
+      "name": "Crimson Backhand",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A dismissive backhand that snaps the head sideways.",
+      "animation": "frieza_anim_n1",
+      "startup": 5,
+      "active": 4,
+      "recovery": 11,
+      "duration": 20,
+      "damage": 36,
+      "reach": 1.19,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.73,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.46,
+      "hitstun": 23,
+      "blockstun": 17,
+      "hitstop": 4,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.34,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "frieza_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "frieza_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        20
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 8,
+          "offsetX": 0.73,
+          "offsetY": 1.39,
+          "offsetZ": 0.01,
+          "radius": 0.46,
+          "damage": 36,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 17,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.34,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "frieza_n2",
+      "name": "Tail Spike",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "The tail whips up from a blind angle and flicks the opponent skyward.",
+      "animation": "frieza_anim_n2",
+      "startup": 8,
+      "active": 5,
+      "recovery": 16,
+      "duration": 29,
+      "damage": 46,
+      "reach": 1.19,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.74,
+      "hitOffsetY": 1.34,
+      "hitRadius": 0.45,
+      "hitstun": 26,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.32,
+        "y": 9.87
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "frieza_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "frieza_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "whip",
+      "totalHits": 1,
+      "chainWindow": [
+        7,
+        29
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 12,
+          "offsetX": 0.74,
+          "offsetY": 1.34,
+          "offsetZ": -0.02,
+          "radius": 0.45,
+          "damage": 46,
+          "hitLevel": "mid",
+          "hitstun": 26,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.32,
+            "y": 9.87
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "frieza_n3",
+      "name": "Cruel Roundhouse",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A long, elegant kick that arrives with a smile.",
+      "animation": "frieza_anim_n3",
+      "startup": 11,
+      "active": 6,
+      "recovery": 21,
+      "duration": 38,
+      "damage": 71,
+      "reach": 1.46,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.91,
+      "hitOffsetY": 1.34,
+      "hitRadius": 0.55,
+      "hitstun": 36,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 6.48,
+        "y": 4.37
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "frieza_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "roundhouse",
+      "totalHits": 1,
+      "chainWindow": [
+        10,
+        38
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 11,
+          "end": 16,
+          "offsetX": 0.91,
+          "offsetY": 1.34,
+          "offsetZ": 0.01,
+          "radius": 0.55,
+          "damage": 71,
+          "hitLevel": "mid",
+          "hitstun": 36,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.48,
+            "y": 4.37
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 14,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "frieza_n4",
+      "name": "Death Needle",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "Frieza straightens one arm into a piercing lance of violet ki.",
+      "animation": "frieza_anim_n4",
+      "startup": 9,
+      "active": 5,
+      "recovery": 14,
+      "duration": 28,
+      "damage": 60,
+      "reach": 1.42,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.86,
+      "hitOffsetY": 1.38,
+      "hitRadius": 0.56,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 7,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 3.96,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 8.3,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.86,
+          "offsetY": 1.38,
+          "offsetZ": 0.02,
+          "radius": 0.56,
+          "damage": 60,
+          "hitLevel": "mid",
+          "hitstun": 24,
+          "blockstun": 18,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.96,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 12,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "frieza_n5",
+      "name": "Low Sweep",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A tail-assisted sweep that makes standing in his presence expensive.",
+      "animation": "frieza_anim_n5",
+      "startup": 8,
+      "active": 5,
+      "recovery": 18,
+      "duration": 31,
+      "damage": 42,
+      "reach": 1.44,
+      "hitLevel": "low",
+      "hitOffsetX": 0.89,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.55,
+      "hitstun": 30,
+      "blockstun": 21,
+      "hitstop": 6,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 5.96,
+        "y": 4.14
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 12,
+          "offsetX": 0.89,
+          "offsetY": 0.26,
+          "offsetZ": -0.01,
+          "radius": 0.55,
+          "damage": 42,
+          "hitLevel": "low",
+          "hitstun": 30,
+          "blockstun": 21,
+          "hitstop": 6,
+          "knockback": {
+            "x": 5.96,
+            "y": 4.14
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "frieza_n6",
+      "name": "Gravity Kick",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A light air kick that turns his fall into a weapon.",
+      "animation": "frieza_anim_n6",
+      "startup": 4,
+      "active": 5,
+      "recovery": 10,
+      "duration": 19,
+      "damage": 34,
+      "reach": 1.13,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.68,
+      "hitOffsetY": 1.15,
+      "hitRadius": 0.45,
+      "hitstun": 20,
+      "blockstun": 16,
+      "hitstop": 4,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.28,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "frieza_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        19
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "offsetX": 0.68,
+          "offsetY": 1.15,
+          "offsetZ": -0.01,
+          "radius": 0.45,
+          "damage": 34,
+          "hitLevel": "mid",
+          "hitstun": 20,
+          "blockstun": 16,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.28,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "frieza_n7",
+      "name": "Descent",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A heel-first drop from above with theatrical finality.",
+      "animation": "frieza_anim_n7",
+      "startup": 9,
+      "active": 5,
+      "recovery": 15,
+      "duration": 29,
+      "damage": 62,
+      "reach": 1.07,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.57,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.5,
+      "hitstun": 34,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 6.32,
+        "y": -5.74
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 7,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.57,
+          "offsetY": 0.55,
+          "offsetZ": -0.01,
+          "radius": 0.5,
+          "damage": 62,
+          "hitLevel": "overhead",
+          "hitstun": 34,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.32,
+            "y": -5.74
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 12,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "frieza_s0",
+      "name": "Death Beam",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "A fingertip line of violet light appears before the sound of the shot.",
+      "animation": "frieza_anim_s0",
+      "startup": 20,
+      "active": 4,
+      "recovery": 34,
+      "duration": 58,
+      "damage": 14,
+      "reach": 1.27,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.35,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 21,
+      "cooldownTicks": 220,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "energy",
+        "damage": 88,
+        "speed": 25,
+        "radius": 0.34,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#d17bff",
+        "accent": "#d3a63f",
+        "hits": 1,
+        "variantTag": "energy:beam",
+        "variant": 11
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 20,
+          "end": 23,
+          "offsetX": 0.92,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.35,
+          "damage": 14,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "frieza_s1",
+      "name": "Death Saucer",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A humming disc leaves his hand, banks around the arena, and comes back for more.",
+      "animation": "frieza_anim_s1",
+      "startup": 16,
+      "active": 3,
+      "recovery": 34,
+      "duration": 53,
+      "damage": 16,
+      "reach": 1.24,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.85,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.39,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 27,
+      "cooldownTicks": 350,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "projectile",
+        "element": "blade",
+        "damage": 100,
+        "speed": 14,
+        "radius": 0.36,
+        "projectileLife": 74,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#d17bff",
+        "accent": "#d3a63f",
+        "hits": 1,
+        "variantTag": "blade:projectile",
+        "variant": 5
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 16,
+          "end": 18,
+          "offsetX": 0.85,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 16,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "frieza_s2",
+      "name": "Death Ball",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A dark sphere swells above one finger, heavy with the promise of a dead planet.",
+      "animation": "frieza_anim_s2",
+      "startup": 24,
+      "active": 4,
+      "recovery": 36,
+      "duration": 64,
+      "damage": 22,
+      "reach": 1.37,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.85,
+      "hitOffsetY": 1.54,
+      "hitRadius": 0.52,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 4,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 36,
+      "cooldownTicks": 470,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "bomb",
+        "element": "void",
+        "damage": 135,
+        "speed": 9,
+        "radius": 0.57,
+        "projectileLife": 92,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#d17bff",
+        "accent": "#d3a63f",
+        "hits": 1,
+        "variantTag": "void:bomb",
+        "variant": 51
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 24,
+          "end": 27,
+          "offsetX": 0.85,
+          "offsetY": 1.54,
+          "offsetZ": 0,
+          "radius": 0.52,
+          "damage": 22,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "frieza_s3",
+      "name": "Emperor's Barrage",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "Frieza flicks both hands and fills the air with surgical purple needles.",
+      "animation": "frieza_anim_s3",
+      "startup": 10,
+      "active": 19,
+      "recovery": 24,
+      "duration": 53,
+      "damage": 66,
+      "reach": 1.29,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.37,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 13,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 14,
+      "cooldownTicks": 340,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "barrage",
+        "element": "energy",
+        "damage": 66,
+        "speed": 20,
+        "radius": 0.39,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#d17bff",
+        "accent": "#d3a63f",
+        "hits": 6,
+        "variantTag": "energy:barrage",
+        "variant": 10
+      },
+      "motion": "barrage",
+      "totalHits": 6,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 22.9,
+        "ticks": 20,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 11,
+          "offsetX": 0.92,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.37,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "offsetX": 0.95,
+          "offsetY": 1.31,
+          "offsetZ": 0,
+          "radius": 0.37,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "offsetX": 0.98,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.37,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "offsetX": 1.01,
+          "offsetY": 1.31,
+          "offsetZ": 0,
+          "radius": 0.37,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "offsetX": 1.04,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.37,
+          "damage": 7,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 25,
+          "end": 28,
+          "offsetX": 1.07,
+          "offsetY": 1.31,
+          "offsetZ": 0,
+          "radius": 0.49,
+          "damage": 31,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 6,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "frieza_ult",
+      "name": "Supernova",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "A miniature sun gathers above the emperor and descends with the patience of a falling sky.",
+      "animation": "frieza_ult_finish",
+      "startup": 297,
+      "active": 1,
+      "recovery": 212,
+      "duration": 510,
+      "damage": 450,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "fire",
+        "damage": 450,
+        "speed": 0,
+        "radius": 0.69,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#d17bff",
+        "accent": "#d3a63f",
+        "hits": 1,
+        "variantTag": "meteor",
+        "variant": 35
+      },
+      "motion": "stomp",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 297,
+          "end": 297,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 450,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Final Form",
+      "shortName": "FINAL",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.12,
+        "defense": 1.02,
+        "speed": 1.08
+      },
+      "upgradedSpecial": "frieza_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#b56bff",
+      "vfxTags": [
+        "aura",
+        "imperial",
+        "violet"
+      ],
+      "appearance": {
+        "hairColor": "#e7e1f2",
+        "eyeColor": "#ff4d7a",
+        "accent": "#ff7ad9"
+      }
+    },
+    {
+      "name": "Golden",
+      "shortName": "GOLD",
+      "unlockMastery": 24,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.26,
+        "defense": 1.06,
+        "speed": 1.16
+      },
+      "upgradedSpecial": "frieza_s1",
+      "meterCost": 50,
+      "durationTicks": 700,
+      "aura": "#ffd24d",
+      "vfxTags": [
+        "aura",
+        "golden",
+        "imperial"
+      ],
+      "appearance": {
+        "hairColor": "#e7e1f2",
+        "eyeColor": "#ff5a5a",
+        "accent": "#fff3b0"
+      }
+    },
+    {
+      "name": "Black",
+      "shortName": "BLACK",
+      "unlockMastery": 52,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.42,
+        "defense": 1.1,
+        "speed": 1.28
+      },
+      "upgradedSpecial": "frieza_s2",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#9b5cff",
+      "vfxTags": [
+        "aura",
+        "blackKi",
+        "imperial",
+        "void"
+      ],
+      "appearance": {
+        "hairColor": "#e7e1f2",
+        "eyeColor": "#ff2e63",
+        "accent": "#2b103f"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Land two parries in one round as Frieza.",
+    "metric": "parry",
+    "target": 2,
+    "rewardXp": 700,
+    "rewardCurrency": 240
+  },
+  "unlockCost": 800
+}

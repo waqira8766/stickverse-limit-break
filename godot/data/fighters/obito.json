@@ -1,0 +1,1162 @@
+{
+  "id": "obito",
+  "universe": "naruto",
+  "name": "Obito",
+  "archetype": "trickster",
+  "stats": {
+    "maxHealth": 1010,
+    "walkSpeed": 6.4,
+    "runSpeed": 7.8,
+    "airSpeed": 6.6,
+    "jumpVelocity": 11.6,
+    "jumpSpeed": 11.6,
+    "weight": 1.01,
+    "damageMultiplier": 1.04,
+    "meterGainMultiplier": 1.05,
+    "energyRegen": 0.0525
+  },
+  "style": {
+    "bulk": 1.02,
+    "hairType": "spiky",
+    "outfit": "akatsuki",
+    "weapon": "none",
+    "palette": {
+      "primary": "#1c1a24",
+      "secondary": "#2a2634",
+      "accent": "#c0392b",
+      "skin": "#dfae8c",
+      "hair": "#17151c",
+      "energy": "#8f7bff"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "obito_n0",
+      "obito_n1",
+      "obito_n2"
+    ],
+    "heavy": "obito_n3",
+    "forwardHeavy": "obito_n4",
+    "downHeavy": "obito_n5",
+    "airLight": "obito_n6",
+    "airHeavy": "obito_n7"
+  },
+  "specials": [
+    "obito_s0",
+    "obito_s1",
+    "obito_s2",
+    "obito_s3"
+  ],
+  "ultimate": "obito_ult",
+  "moves": [
+    {
+      "id": "obito_n0",
+      "name": "Ghost Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A jab that seems to arrive a frame before the shoulder moves.",
+      "animation": "obito_anim_n0",
+      "startup": 4,
+      "active": 3,
+      "recovery": 8,
+      "duration": 15,
+      "damage": 31,
+      "reach": 1.09,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.64,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.45,
+      "hitstun": 18,
+      "blockstun": 14,
+      "hitstop": 4,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.21,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "obito_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        15
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 6,
+          "offsetX": 0.64,
+          "offsetY": 1.4,
+          "offsetZ": -0.03,
+          "radius": 0.45,
+          "damage": 31,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 14,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.21,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "obito_n1",
+      "name": "Phase Palm",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A palm strike that passes through guard on the way to the chest.",
+      "animation": "obito_anim_n1",
+      "startup": 5,
+      "active": 4,
+      "recovery": 10,
+      "duration": 19,
+      "damage": 38,
+      "reach": 1.21,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.75,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.46,
+      "hitstun": 23,
+      "blockstun": 17,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.39,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "void",
+      "chains": [
+        {
+          "target": "obito_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "obito_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        19
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 8,
+          "offsetX": 0.75,
+          "offsetY": 1.41,
+          "offsetZ": -0.01,
+          "radius": 0.46,
+          "damage": 38,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 17,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.39,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "void"
+        }
+      ]
+    },
+    {
+      "id": "obito_n2",
+      "name": "Vortex Uppercut",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A spiraling uppercut that drags the target upward with the warp.",
+      "animation": "obito_anim_n2",
+      "startup": 8,
+      "active": 5,
+      "recovery": 13,
+      "duration": 26,
+      "damage": 48,
+      "reach": 1.13,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.67,
+      "hitOffsetY": 1.45,
+      "hitRadius": 0.46,
+      "hitstun": 26,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.36,
+        "y": 9.94
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "void",
+      "chains": [
+        {
+          "target": "obito_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "obito_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        7,
+        26
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 12,
+          "offsetX": 0.67,
+          "offsetY": 1.45,
+          "offsetZ": -0.02,
+          "radius": 0.46,
+          "damage": 48,
+          "hitLevel": "mid",
+          "hitstun": 26,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.36,
+            "y": 9.94
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "void"
+        }
+      ]
+    },
+    {
+      "id": "obito_n3",
+      "name": "Chain Kick",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A heavy chain-assisted kick that plants the opponent on their back.",
+      "animation": "obito_anim_n3",
+      "startup": 12,
+      "active": 5,
+      "recovery": 18,
+      "duration": 35,
+      "damage": 75,
+      "reach": 1.45,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.88,
+      "hitOffsetY": 1.23,
+      "hitRadius": 0.57,
+      "hitstun": 38,
+      "blockstun": 22,
+      "hitstop": 8,
+      "guardDamage": 15,
+      "knockback": {
+        "x": 6.55,
+        "y": 4.4
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "obito_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "kick",
+      "totalHits": 1,
+      "chainWindow": [
+        11,
+        35
+      ],
+      "lunge": {
+        "tick": 8,
+        "speed": 5.1,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 16,
+          "offsetX": 0.88,
+          "offsetY": 1.23,
+          "offsetZ": -0.02,
+          "radius": 0.57,
+          "damage": 75,
+          "hitLevel": "mid",
+          "hitstun": 38,
+          "blockstun": 22,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.55,
+            "y": 4.4
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 15,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "obito_n4",
+      "name": "Masked Elbow",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "An elbow thrown while half-phased, arriving above a crouched guard.",
+      "animation": "obito_anim_n4",
+      "startup": 9,
+      "active": 5,
+      "recovery": 15,
+      "duration": 29,
+      "damage": 54,
+      "reach": 1.43,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.86,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.57,
+      "hitstun": 28,
+      "blockstun": 20,
+      "hitstop": 6,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 3.8,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 9.2,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.86,
+          "offsetY": 1.44,
+          "offsetZ": 0.02,
+          "radius": 0.57,
+          "damage": 54,
+          "hitLevel": "overhead",
+          "hitstun": 28,
+          "blockstun": 20,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.8,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "obito_n5",
+      "name": "Low Rift Sweep",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A low sweep that opens a brief rift under the opponent’s feet.",
+      "animation": "obito_anim_n5",
+      "startup": 9,
+      "active": 5,
+      "recovery": 17,
+      "duration": 31,
+      "damage": 43,
+      "reach": 1.48,
+      "hitLevel": "low",
+      "hitOffsetX": 0.91,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.57,
+      "hitstun": 20,
+      "blockstun": 16,
+      "hitstop": 6,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 5.97,
+        "y": 4.14
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "void",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.91,
+          "offsetY": 0.26,
+          "offsetZ": -0.02,
+          "radius": 0.57,
+          "damage": 43,
+          "hitLevel": "low",
+          "hitstun": 20,
+          "blockstun": 16,
+          "hitstop": 6,
+          "knockback": {
+            "x": 5.97,
+            "y": 4.14
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 9,
+          "impact": "void"
+        }
+      ]
+    },
+    {
+      "id": "obito_n6",
+      "name": "Air Phase Kick",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A drifting air kick that keeps his hurtbox tilted away from the counter.",
+      "animation": "obito_anim_n6",
+      "startup": 4,
+      "active": 5,
+      "recovery": 9,
+      "duration": 18,
+      "damage": 41,
+      "reach": 1.21,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.74,
+      "hitOffsetY": 1.14,
+      "hitRadius": 0.47,
+      "hitstun": 23,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.47,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "obito_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        18
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "offsetX": 0.74,
+          "offsetY": 1.14,
+          "offsetZ": -0.01,
+          "radius": 0.47,
+          "damage": 41,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.47,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "obito_n7",
+      "name": "Gravity Slam",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A warp-weighted slam that bends the fall into the opponent.",
+      "animation": "obito_anim_n7",
+      "startup": 10,
+      "active": 5,
+      "recovery": 15,
+      "duration": 30,
+      "damage": 68,
+      "reach": 1.15,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.62,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.53,
+      "hitstun": 35,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 6.42,
+        "y": -5.86
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 8,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 14,
+          "offsetX": 0.62,
+          "offsetY": 0.55,
+          "offsetZ": 0.01,
+          "radius": 0.53,
+          "damage": 68,
+          "hitLevel": "overhead",
+          "hitstun": 35,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.42,
+            "y": -5.86
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 14,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "obito_s0",
+      "name": "Kamui Phase",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "His body fuzzes out of phase; the strike passes through and leaves the attacker exposed.",
+      "animation": "obito_anim_s0",
+      "startup": 16,
+      "active": 4,
+      "recovery": 50,
+      "duration": 70,
+      "damage": 56,
+      "reach": 1.5,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.95,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.55,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 18,
+      "cooldownTicks": 240,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "counter",
+        "element": "void",
+        "damage": 56,
+        "speed": 0,
+        "radius": 0.55,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#8f7bff",
+        "accent": "#c0392b",
+        "hits": 1,
+        "variantTag": "void:counter",
+        "variant": 53
+      },
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": [
+        4,
+        14
+      ],
+      "hits": [
+        {
+          "start": 16,
+          "end": 19,
+          "offsetX": 0.95,
+          "offsetY": 1.39,
+          "offsetZ": 0,
+          "radius": 0.55,
+          "damage": 56,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "obito_s1",
+      "name": "Fire Style",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A bloom of fire rolls forward in two waves, covering the approach.",
+      "animation": "obito_anim_s1",
+      "startup": 10,
+      "active": 3,
+      "recovery": 39,
+      "duration": 52,
+      "damage": 14,
+      "reach": 1.25,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.86,
+      "hitOffsetY": 1.32,
+      "hitRadius": 0.39,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 22,
+      "cooldownTicks": 280,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "projectile",
+        "element": "fire",
+        "damage": 86,
+        "speed": 14,
+        "radius": 0.41,
+        "projectileLife": 74,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#8f7bff",
+        "accent": "#c0392b",
+        "hits": 1,
+        "variantTag": "fire:projectile",
+        "variant": 23
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 12,
+          "offsetX": 0.86,
+          "offsetY": 1.32,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 14,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "obito_s2",
+      "name": "Kamui Warp",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A spiral zone anchors on the ground and pulls anything inside toward its center.",
+      "animation": "obito_anim_s2",
+      "startup": 18,
+      "active": 4,
+      "recovery": 48,
+      "duration": 70,
+      "damage": 18,
+      "reach": 1.91,
+      "hitLevel": "low",
+      "hitOffsetX": 1.17,
+      "hitOffsetY": 0.33,
+      "hitRadius": 0.74,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 4,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 28,
+      "cooldownTicks": 340,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "zone",
+        "element": "void",
+        "damage": 80,
+        "speed": 0,
+        "radius": 1.97,
+        "projectileLife": 0,
+        "zoneRadius": 1.8,
+        "zoneDelay": 32,
+        "teleportDistance": 0,
+        "color": "#8f7bff",
+        "accent": "#c0392b",
+        "hits": 1,
+        "variantTag": "void:zone",
+        "variant": 55
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 18,
+          "end": 21,
+          "offsetX": 1.17,
+          "offsetY": 0.33,
+          "offsetZ": 0,
+          "radius": 0.74,
+          "damage": 18,
+          "hitLevel": "low",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "obito_s3",
+      "name": "Wood Style",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "Wooden spears erupt on a delay, catching the opponent and holding them in place.",
+      "animation": "obito_anim_s3",
+      "startup": 8,
+      "active": 14,
+      "recovery": 48,
+      "duration": 70,
+      "damage": 94,
+      "reach": 1.14,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.72,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.42,
+      "hitstun": 18,
+      "blockstun": 9,
+      "hitstop": 5,
+      "guardDamage": 19,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 26,
+      "cooldownTicks": 320,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "grab",
+        "element": "spirit",
+        "damage": 94,
+        "speed": 6,
+        "radius": 0.44,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#8f7bff",
+        "accent": "#c0392b",
+        "hits": 2,
+        "variantTag": "spirit:grab",
+        "variant": 40
+      },
+      "motion": "grab",
+      "totalHits": 2,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 8,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 10,
+          "offsetX": 0.72,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.42,
+          "damage": 28,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 9,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "heavy"
+        },
+        {
+          "start": 18,
+          "end": 21,
+          "offsetX": 0.87,
+          "offsetY": 0.9,
+          "offsetZ": 0,
+          "radius": 0.52,
+          "damage": 66,
+          "hitLevel": "overhead",
+          "hitstun": 32,
+          "blockstun": 16,
+          "hitstop": 10,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 13,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "obito_ult",
+      "name": "Six Paths Cataclysm",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "The arena folds into a black domain of drifting debris before every stolen technique lands at once.",
+      "animation": "obito_ult_finish",
+      "startup": 389,
+      "active": 1,
+      "recovery": 210,
+      "duration": 600,
+      "damage": 420,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "void",
+        "damage": 420,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#8f7bff",
+        "accent": "#c0392b",
+        "hits": 1,
+        "variantTag": "domain",
+        "variant": 9
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 389,
+          "end": 389,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 420,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Masked",
+      "shortName": "MASKED",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.08,
+        "defense": 1.03,
+        "speed": 1.08
+      },
+      "upgradedSpecial": "obito_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#5f4bff",
+      "vfxTags": [
+        "aura",
+        "spiralMask",
+        "phaseShift"
+      ],
+      "appearance": {
+        "hairColor": "#17151c",
+        "eyeColor": "#d43b4d",
+        "accent": "#b9aaff"
+      }
+    },
+    {
+      "name": "Rinnegan",
+      "shortName": "RINNEGAN",
+      "unlockMastery": 16,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.2,
+        "defense": 1.09,
+        "speed": 1.12
+      },
+      "upgradedSpecial": "obito_s2",
+      "meterCost": 50,
+      "durationTicks": 700,
+      "aura": "#7d4bff",
+      "vfxTags": [
+        "aura",
+        "rinnegan",
+        "warpRift"
+      ],
+      "appearance": {
+        "hairColor": "#17151c",
+        "eyeColor": "#bda7ff",
+        "accent": "#d3c2ff"
+      }
+    },
+    {
+      "name": "Ten-Tails Jinchuriki",
+      "shortName": "TEN-TAILS",
+      "unlockMastery": 38,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.4,
+        "defense": 1.22,
+        "speed": 1.14
+      },
+      "upgradedSpecial": "obito_s3",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#611f9e",
+      "vfxTags": [
+        "aura",
+        "tenTails",
+        "truthOrbs"
+      ],
+      "appearance": {
+        "hairColor": "#ded6e6",
+        "eyeColor": "#ff3b3b",
+        "accent": "#ffb84a"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Win a match while Ten-Tails Jinchuriki is active.",
+    "metric": "form",
+    "target": 1,
+    "rewardXp": 700,
+    "rewardCurrency": 220
+  },
+  "unlockCost": 700
+}

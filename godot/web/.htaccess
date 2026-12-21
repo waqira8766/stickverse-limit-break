@@ -1,0 +1,32 @@
+# W56 — Apache deploy headers for the Stickverse web build.
+# MIME types (required: browsers refuse to stream mis-typed wasm)
+AddType application/wasm .wasm
+AddType application/javascript .js
+AddType application/octet-stream .pck
+# Precompressed variants
+<IfModule mod_headers.c>
+	# Single-threaded build (variant/thread_support=false): COOP/COEP optional.
+	# Keep them enabled — they become mandatory the moment thread support is on.
+	Header always set Cross-Origin-Opener-Policy "same-origin"
+	Header always set Cross-Origin-Embedder-Policy "require-corp"
+	<FilesMatch "\.wasm(\.br|\.gz)?$">
+		Header always set Content-Type "application/wasm"
+	</FilesMatch>
+	# Serve precompressed files when the client accepts the encoding
+	<FilesMatch "\.js\.br$">
+		Header set Content-Encoding "br"
+		Header set Content-Type "application/javascript"
+	</FilesMatch>
+	<FilesMatch "\.wasm\.br$">
+		Header set Content-Encoding "br"
+		Header set Content-Type "application/wasm"
+	</FilesMatch>
+	<FilesMatch "\.js\.gz$">
+		Header set Content-Encoding "gzip"
+		Header set Content-Type "application/javascript"
+	</FilesMatch>
+	<FilesMatch "\.wasm\.gz$">
+		Header set Content-Encoding "gzip"
+		Header set Content-Type "application/wasm"
+	</FilesMatch>
+</IfModule>

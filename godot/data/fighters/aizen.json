@@ -1,0 +1,1155 @@
+{
+  "id": "aizen",
+  "universe": "bleach",
+  "name": "Aizen",
+  "archetype": "trickster",
+  "stats": {
+    "maxHealth": 1010,
+    "walkSpeed": 6.6,
+    "runSpeed": 7.7,
+    "airSpeed": 6.3,
+    "jumpVelocity": 11.3,
+    "jumpSpeed": 11.3,
+    "weight": 1.03,
+    "damageMultiplier": 1.05,
+    "meterGainMultiplier": 1.07,
+    "energyRegen": 0.0535
+  },
+  "style": {
+    "bulk": 1,
+    "hairType": "swept",
+    "outfit": "captain",
+    "weapon": "katana",
+    "palette": {
+      "primary": "#12101a",
+      "secondary": "#e9e4d6",
+      "accent": "#7a5cff",
+      "skin": "#1a1620",
+      "hair": "#4a3022",
+      "energy": "#b9a5ff"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "aizen_n0",
+      "aizen_n1",
+      "aizen_n2"
+    ],
+    "heavy": "aizen_n3",
+    "forwardHeavy": "aizen_n4",
+    "downHeavy": "aizen_n5",
+    "airLight": "aizen_n6",
+    "airHeavy": "aizen_n7"
+  },
+  "specials": [
+    "aizen_s0",
+    "aizen_s1",
+    "aizen_s2",
+    "aizen_s3"
+  ],
+  "ultimate": "aizen_ult",
+  "moves": [
+    {
+      "id": "aizen_n0",
+      "name": "Serpent’s Point",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A probing thrust made to look lazy and land exactly where it must.",
+      "animation": "aizen_anim_n0",
+      "startup": 4,
+      "active": 3,
+      "recovery": 13,
+      "duration": 20,
+      "damage": 29,
+      "reach": 1.37,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.85,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.52,
+      "hitstun": 16,
+      "blockstun": 13,
+      "hitstop": 5,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.15,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "aizen_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "weaponThrust",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        20
+      ],
+      "lunge": {
+        "tick": 2,
+        "speed": 3.4,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 6,
+          "offsetX": 0.85,
+          "offsetY": 1.39,
+          "offsetZ": -0.02,
+          "radius": 0.52,
+          "damage": 29,
+          "hitLevel": "mid",
+          "hitstun": 16,
+          "blockstun": 13,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.15,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "aizen_n1",
+      "name": "Open Palm",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A dismissive palm that pushes the opponent out of his sightline.",
+      "animation": "aizen_anim_n1",
+      "startup": 5,
+      "active": 3,
+      "recovery": 11,
+      "duration": 19,
+      "damage": 37,
+      "reach": 1.28,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.79,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.49,
+      "hitstun": 17,
+      "blockstun": 14,
+      "hitstop": 5,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.36,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "aizen_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "aizen_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        19
+      ],
+      "lunge": {
+        "tick": 3,
+        "speed": 3.4,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 7,
+          "offsetX": 0.79,
+          "offsetY": 1.4,
+          "offsetZ": 0.03,
+          "radius": 0.49,
+          "damage": 37,
+          "hitLevel": "mid",
+          "hitstun": 17,
+          "blockstun": 14,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.36,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "aizen_n2",
+      "name": "Rising Cutter",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A rising cut drawn from the hip, elegant enough to hide the violence.",
+      "animation": "aizen_anim_n2",
+      "startup": 8,
+      "active": 4,
+      "recovery": 15,
+      "duration": 27,
+      "damage": 47,
+      "reach": 1.22,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.75,
+      "hitOffsetY": 1.47,
+      "hitRadius": 0.47,
+      "hitstun": 25,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.34,
+        "y": 9.9
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "aizen_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "aizen_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        7,
+        27
+      ],
+      "lunge": {
+        "tick": 6,
+        "speed": 3.4,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 11,
+          "offsetX": 0.75,
+          "offsetY": 1.47,
+          "offsetZ": -0.02,
+          "radius": 0.47,
+          "damage": 47,
+          "hitLevel": "mid",
+          "hitstun": 25,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.34,
+            "y": 9.9
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "aizen_n3",
+      "name": "Mirror Draw",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "An iai slash that leaves the sheath closed and the opponent guessing which line came first.",
+      "animation": "aizen_anim_n3",
+      "startup": 13,
+      "active": 6,
+      "recovery": 19,
+      "duration": 38,
+      "damage": 77,
+      "reach": 1.56,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.98,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.58,
+      "hitstun": 28,
+      "blockstun": 20,
+      "hitstop": 8,
+      "guardDamage": 20,
+      "knockback": {
+        "x": 6.59,
+        "y": 4.42
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "aizen_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "weaponSlash",
+      "totalHits": 1,
+      "chainWindow": [
+        12,
+        38
+      ],
+      "lunge": {
+        "tick": 9,
+        "speed": 5.2,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 13,
+          "end": 18,
+          "offsetX": 0.98,
+          "offsetY": 1.36,
+          "offsetZ": 0.01,
+          "radius": 0.58,
+          "damage": 77,
+          "hitLevel": "mid",
+          "hitstun": 28,
+          "blockstun": 20,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.59,
+            "y": 4.42
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 20,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "aizen_n4",
+      "name": "Descending Truth",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A downward cut delivered with the patience of a closing door.",
+      "animation": "aizen_anim_n4",
+      "startup": 11,
+      "active": 6,
+      "recovery": 21,
+      "duration": 38,
+      "damage": 61,
+      "reach": 1.61,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.98,
+      "hitOffsetY": 1.26,
+      "hitRadius": 0.63,
+      "hitstun": 23,
+      "blockstun": 18,
+      "hitstop": 7,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 3.99,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "greatSlash",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 7,
+        "speed": 9.4,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 11,
+          "end": 16,
+          "offsetX": 0.98,
+          "offsetY": 1.26,
+          "offsetZ": -0.01,
+          "radius": 0.63,
+          "damage": 61,
+          "hitLevel": "overhead",
+          "hitstun": 23,
+          "blockstun": 18,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.99,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 16,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "aizen_n5",
+      "name": "Low Line",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A measured low sweep that removes the opponent’s footing without ruffling his haori.",
+      "animation": "aizen_anim_n5",
+      "startup": 9,
+      "active": 6,
+      "recovery": 16,
+      "duration": 31,
+      "damage": 45,
+      "reach": 1.52,
+      "hitLevel": "low",
+      "hitOffsetX": 0.97,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.55,
+      "hitstun": 19,
+      "blockstun": 16,
+      "hitstop": 6,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 6.01,
+        "y": 4.16
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 14,
+          "offsetX": 0.97,
+          "offsetY": 0.26,
+          "offsetZ": 0.03,
+          "radius": 0.55,
+          "damage": 45,
+          "hitLevel": "low",
+          "hitstun": 19,
+          "blockstun": 16,
+          "hitstop": 6,
+          "knockback": {
+            "x": 6.01,
+            "y": 4.16
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 12,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "aizen_n6",
+      "name": "Air Needle",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A narrow air kick that corrects an opponent’s posture mid-flight.",
+      "animation": "aizen_anim_n6",
+      "startup": 4,
+      "active": 5,
+      "recovery": 9,
+      "duration": 18,
+      "damage": 40,
+      "reach": 1.2,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.72,
+      "hitOffsetY": 1.12,
+      "hitRadius": 0.48,
+      "hitstun": 17,
+      "blockstun": 15,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.44,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "aizen_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        18
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "offsetX": 0.72,
+          "offsetY": 1.12,
+          "offsetZ": 0.03,
+          "radius": 0.48,
+          "damage": 40,
+          "hitLevel": "mid",
+          "hitstun": 17,
+          "blockstun": 15,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.44,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "aizen_n7",
+      "name": "Falling Verdict",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A quiet downward strike that ends the sentence and the airborne exchange together.",
+      "animation": "aizen_anim_n7",
+      "startup": 10,
+      "active": 5,
+      "recovery": 14,
+      "duration": 29,
+      "damage": 70,
+      "reach": 1.16,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.63,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.53,
+      "hitstun": 28,
+      "blockstun": 20,
+      "hitstop": 8,
+      "guardDamage": 18,
+      "knockback": {
+        "x": 6.46,
+        "y": -5.9
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 8,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 14,
+          "offsetX": 0.63,
+          "offsetY": 0.55,
+          "offsetZ": -0.03,
+          "radius": 0.53,
+          "damage": 70,
+          "hitLevel": "overhead",
+          "hitstun": 28,
+          "blockstun": 20,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.46,
+            "y": -5.9
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 18,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "aizen_s0",
+      "name": "Complete Hypnosis",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "One spoken word rewrites the arena; attackers strike an illusion and pay for the mistake.",
+      "animation": "aizen_anim_s0",
+      "startup": 16,
+      "active": 4,
+      "recovery": 20,
+      "duration": 40,
+      "damage": 44,
+      "reach": 1.46,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.91,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.55,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 300,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "counter",
+        "element": "spirit",
+        "damage": 44,
+        "speed": 0,
+        "radius": 2.8,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#b9a5ff",
+        "accent": "#7a5cff",
+        "hits": 1,
+        "variantTag": "spirit:counter",
+        "variant": 39
+      },
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": [
+        4,
+        14
+      ],
+      "hits": [
+        {
+          "start": 16,
+          "end": 19,
+          "offsetX": 0.91,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.55,
+          "damage": 44,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "aizen_s1",
+      "name": "Hado 90",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A black coffin of gravity folds the air into a single vertical tomb.",
+      "animation": "aizen_anim_s1",
+      "startup": 22,
+      "active": 4,
+      "recovery": 14,
+      "duration": 40,
+      "damage": 20,
+      "reach": 1.34,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.96,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.38,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 4,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 35,
+      "cooldownTicks": 420,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "gravity",
+        "damage": 128,
+        "speed": 25,
+        "radius": 0.34,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#b9a5ff",
+        "accent": "#7a5cff",
+        "hits": 1,
+        "variantTag": "gravity:beam",
+        "variant": 27
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 22,
+          "end": 25,
+          "offsetX": 0.96,
+          "offsetY": 1.39,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 20,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "aizen_s2",
+      "name": "Illusion Counter",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "He is already behind you; the afterimage takes the hit and smiles on the way out.",
+      "animation": "aizen_anim_s2",
+      "startup": 6,
+      "active": 4,
+      "recovery": 33,
+      "duration": 43,
+      "damage": 58,
+      "reach": 1.42,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.89,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.53,
+      "hitstun": 32,
+      "blockstun": 17,
+      "hitstop": 10,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 15,
+      "cooldownTicks": 240,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "teleport",
+        "element": "spirit",
+        "damage": 58,
+        "speed": 0,
+        "radius": 0.53,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 3.8,
+        "color": "#b9a5ff",
+        "accent": "#7a5cff",
+        "hits": 1,
+        "variantTag": "spirit:teleport",
+        "variant": 41
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": [
+        2,
+        4
+      ],
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.89,
+          "offsetY": 1.41,
+          "offsetZ": 0,
+          "radius": 0.53,
+          "damage": 58,
+          "hitLevel": "mid",
+          "hitstun": 32,
+          "blockstun": 17,
+          "hitstop": 10,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 12,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "aizen_s3",
+      "name": "Spiritual Pressure",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "Reiatsu thickens until breathing is a concession and every step costs more.",
+      "animation": "aizen_anim_s3",
+      "startup": 12,
+      "active": 3,
+      "recovery": 55,
+      "duration": 70,
+      "damage": 10,
+      "reach": 1.55,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.88,
+      "hitOffsetY": 1.35,
+      "hitRadius": 0.67,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 25,
+      "cooldownTicks": 420,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "buff",
+        "element": "spirit",
+        "damage": 44,
+        "speed": 0,
+        "radius": 3.5,
+        "projectileLife": 0,
+        "zoneRadius": 1.4,
+        "zoneDelay": 8,
+        "teleportDistance": 0,
+        "color": "#b9a5ff",
+        "accent": "#7a5cff",
+        "hits": 1,
+        "variantTag": "spirit:buff",
+        "variant": 38
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 14,
+          "offsetX": 0.88,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.67,
+          "damage": 10,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "aizen_ult",
+      "name": "Hogyoku Ascension",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "The Hogyoku answers a wish, and the arena becomes a white room where only his version of events survives.",
+      "animation": "aizen_ult_finish",
+      "startup": 387,
+      "active": 1,
+      "recovery": 212,
+      "duration": 600,
+      "damage": 400,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "void",
+        "damage": 400,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#b9a5ff",
+        "accent": "#7a5cff",
+        "hits": 1,
+        "variantTag": "domain",
+        "variant": 9
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 387,
+          "end": 387,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 400,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Captain",
+      "shortName": "CAPTAIN",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.08,
+        "defense": 1.03,
+        "speed": 1.04
+      },
+      "upgradedSpecial": "aizen_s1",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#9fb4dd",
+      "vfxTags": [
+        "aura",
+        "captainHaori",
+        "reiatsu"
+      ],
+      "appearance": {
+        "hairColor": "#4a3022",
+        "eyeColor": "#6b4a2f",
+        "accent": "#f0e9db"
+      }
+    },
+    {
+      "name": "Hogyoku Fusion",
+      "shortName": "FUSION",
+      "unlockMastery": 20,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.22,
+        "defense": 1.12,
+        "speed": 1.12
+      },
+      "upgradedSpecial": "aizen_s0",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#b07cff",
+      "vfxTags": [
+        "aura",
+        "hogyoku",
+        "purpleLight"
+      ],
+      "appearance": {
+        "hairColor": "#4a3022",
+        "eyeColor": "#b07cff",
+        "accent": "#f4eaff"
+      }
+    },
+    {
+      "name": "Butterfly",
+      "shortName": "BUTTERFLY",
+      "unlockMastery": 45,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.35,
+        "defense": 1.2,
+        "speed": 1.18
+      },
+      "upgradedSpecial": "aizen_s1",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#d0a6ff",
+      "vfxTags": [
+        "wings",
+        "hogyoku",
+        "longHair",
+        "whiteReiatsu"
+      ],
+      "appearance": {
+        "hairColor": "#3a2a28",
+        "eyeColor": "#c9a2ff",
+        "accent": "#fbf4ff"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Land three parries in a single round.",
+    "metric": "parry",
+    "target": 3,
+    "rewardXp": 650,
+    "rewardCurrency": 220
+  },
+  "unlockCost": 1000
+}

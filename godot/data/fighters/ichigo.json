@@ -1,0 +1,1339 @@
+{
+  "id": "ichigo",
+  "universe": "bleach",
+  "name": "Ichigo",
+  "archetype": "rushdown",
+  "stats": {
+    "maxHealth": 980,
+    "walkSpeed": 7.1,
+    "runSpeed": 8.5,
+    "airSpeed": 7,
+    "jumpVelocity": 11.8,
+    "jumpSpeed": 11.8,
+    "weight": 0.96,
+    "damageMultiplier": 1.03,
+    "meterGainMultiplier": 1.08,
+    "energyRegen": 0.054
+  },
+  "style": {
+    "bulk": 1,
+    "hairType": "flame",
+    "outfit": "shihakusho",
+    "weapon": "nodachi",
+    "palette": {
+      "primary": "#12101a",
+      "secondary": "#1d1a26",
+      "accent": "#e8772e",
+      "skin": "#1a1620",
+      "hair": "#f28c28",
+      "energy": "#7fb4ff"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "ichigo_n0",
+      "ichigo_n1",
+      "ichigo_n2"
+    ],
+    "heavy": "ichigo_n3",
+    "forwardHeavy": "ichigo_n4",
+    "downHeavy": "ichigo_n5",
+    "airLight": "ichigo_n6",
+    "airHeavy": "ichigo_n7"
+  },
+  "specials": [
+    "ichigo_s0",
+    "ichigo_s1",
+    "ichigo_s2",
+    "ichigo_s3"
+  ],
+  "ultimate": "ichigo_ult",
+  "moves": [
+    {
+      "id": "ichigo_n0",
+      "name": "Hilt Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A short hilt strike that measures the distance before the blade ever clears its sheath.",
+      "animation": "ichigo_anim_n0",
+      "startup": 3,
+      "active": 4,
+      "recovery": 10,
+      "duration": 17,
+      "damage": 35,
+      "reach": 1.37,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.86,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.51,
+      "hitstun": 16,
+      "blockstun": 14,
+      "hitstop": 5,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.31,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "ichigo_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        17
+      ],
+      "lunge": {
+        "tick": 1,
+        "speed": 3.7,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 6,
+          "offsetX": 0.86,
+          "offsetY": 1.4,
+          "offsetZ": -0.01,
+          "radius": 0.51,
+          "damage": 35,
+          "hitLevel": "mid",
+          "hitstun": 16,
+          "blockstun": 14,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.31,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_n1",
+      "name": "Sheath Break",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A cross-body elbow thrown as the sword rips free, turning the draw into the hit.",
+      "animation": "ichigo_anim_n1",
+      "startup": 4,
+      "active": 3,
+      "recovery": 11,
+      "duration": 18,
+      "damage": 44,
+      "reach": 1.31,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.82,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.49,
+      "hitstun": 18,
+      "blockstun": 14,
+      "hitstop": 6,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.54,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "ichigo_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "ichigo_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        18
+      ],
+      "lunge": {
+        "tick": 2,
+        "speed": 3.7,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 6,
+          "offsetX": 0.82,
+          "offsetY": 1.37,
+          "offsetZ": 0.01,
+          "radius": 0.49,
+          "damage": 44,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 14,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.54,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_n2",
+      "name": "Moonrise Cut",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A rising backhand with the flat of the blade that lifts the opponent off their feet.",
+      "animation": "ichigo_anim_n2",
+      "startup": 6,
+      "active": 4,
+      "recovery": 12,
+      "duration": 22,
+      "damage": 55,
+      "reach": 1.27,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.79,
+      "hitOffsetY": 1.46,
+      "hitRadius": 0.48,
+      "hitstun": 26,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 3.5,
+        "y": 10.16
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "ichigo_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "ichigo_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        5,
+        22
+      ],
+      "lunge": {
+        "tick": 4,
+        "speed": 3.7,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.79,
+          "offsetY": 1.46,
+          "offsetZ": -0.02,
+          "radius": 0.48,
+          "damage": 55,
+          "hitLevel": "mid",
+          "hitstun": 26,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.5,
+            "y": 10.16
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_n3",
+      "name": "Reaper’s Arc",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A full-body horizontal cleave that ends with the sword buried in the arena wall.",
+      "animation": "ichigo_anim_n3",
+      "startup": 13,
+      "active": 6,
+      "recovery": 22,
+      "duration": 41,
+      "damage": 92,
+      "reach": 1.77,
+      "hitLevel": "mid",
+      "hitOffsetX": 1.11,
+      "hitOffsetY": 1.22,
+      "hitRadius": 0.66,
+      "hitstun": 32,
+      "blockstun": 22,
+      "hitstop": 9,
+      "guardDamage": 24,
+      "knockback": {
+        "x": 6.86,
+        "y": 4.54
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "ichigo_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "greatSlash",
+      "totalHits": 1,
+      "chainWindow": [
+        12,
+        41
+      ],
+      "lunge": {
+        "tick": 9,
+        "speed": 5.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 13,
+          "end": 18,
+          "offsetX": 1.11,
+          "offsetY": 1.22,
+          "offsetZ": -0.02,
+          "radius": 0.66,
+          "damage": 92,
+          "hitLevel": "mid",
+          "hitstun": 32,
+          "blockstun": 22,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.86,
+            "y": 4.54
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 24,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_n4",
+      "name": "Advancing Crescent",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A step-in overhead cut that smashes through standing guard.",
+      "animation": "ichigo_anim_n4",
+      "startup": 10,
+      "active": 5,
+      "recovery": 17,
+      "duration": 32,
+      "damage": 65,
+      "reach": 1.65,
+      "hitLevel": "overhead",
+      "hitOffsetX": 1.03,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.62,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 7,
+      "guardDamage": 17,
+      "knockback": {
+        "x": 4.09,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "weaponSlash",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 9.9,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 14,
+          "offsetX": 1.03,
+          "offsetY": 1.41,
+          "offsetZ": -0.02,
+          "radius": 0.62,
+          "damage": 65,
+          "hitLevel": "overhead",
+          "hitstun": 24,
+          "blockstun": 18,
+          "hitstop": 7,
+          "knockback": {
+            "x": 4.09,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 17,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_n5",
+      "name": "Low Draw",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A sliding low cut that clips the ankles and forces the opponent to respect the floor.",
+      "animation": "ichigo_anim_n5",
+      "startup": 9,
+      "active": 6,
+      "recovery": 14,
+      "duration": 29,
+      "damage": 51,
+      "reach": 1.6,
+      "hitLevel": "low",
+      "hitOffsetX": 1.02,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.58,
+      "hitstun": 20,
+      "blockstun": 16,
+      "hitstop": 6,
+      "guardDamage": 13,
+      "knockback": {
+        "x": 6.12,
+        "y": 4.21
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 14,
+          "offsetX": 1.02,
+          "offsetY": 0.26,
+          "offsetZ": 0.03,
+          "radius": 0.58,
+          "damage": 51,
+          "hitLevel": "low",
+          "hitstun": 20,
+          "blockstun": 16,
+          "hitstop": 6,
+          "knockback": {
+            "x": 6.12,
+            "y": 4.21
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 13,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_n6",
+      "name": "Sky Flash",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A compact air kick that keeps the pursuit moving forward.",
+      "animation": "ichigo_anim_n6",
+      "startup": 4,
+      "active": 4,
+      "recovery": 7,
+      "duration": 15,
+      "damage": 47,
+      "reach": 1.37,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.86,
+      "hitOffsetY": 1.13,
+      "hitRadius": 0.51,
+      "hitstun": 17,
+      "blockstun": 14,
+      "hitstop": 5,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.62,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "ichigo_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        15
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 7,
+          "offsetX": 0.86,
+          "offsetY": 1.13,
+          "offsetZ": 0.01,
+          "radius": 0.51,
+          "damage": 47,
+          "hitLevel": "mid",
+          "hitstun": 17,
+          "blockstun": 14,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.62,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_n7",
+      "name": "Falling Moon",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A two-handed downward hammer that spikes the opponent back into the floor.",
+      "animation": "ichigo_anim_n7",
+      "startup": 11,
+      "active": 5,
+      "recovery": 14,
+      "duration": 30,
+      "damage": 84,
+      "reach": 1.27,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.71,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.56,
+      "hitstun": 30,
+      "blockstun": 21,
+      "hitstop": 8,
+      "guardDamage": 22,
+      "knockback": {
+        "x": 6.71,
+        "y": -6.18
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 9,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 11,
+          "end": 15,
+          "offsetX": 0.71,
+          "offsetY": 0.55,
+          "offsetZ": -0.02,
+          "radius": 0.56,
+          "damage": 84,
+          "hitLevel": "overhead",
+          "hitstun": 30,
+          "blockstun": 21,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.71,
+            "y": -6.18
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 22,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_s0",
+      "name": "Getsuga Tensho",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "A crescent of blue reishi peeled from the blade and thrown like a verdict.",
+      "animation": "ichigo_anim_s0",
+      "startup": 14,
+      "active": 4,
+      "recovery": 22,
+      "duration": 40,
+      "damage": 15,
+      "reach": 1.33,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.94,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.39,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 25,
+      "cooldownTicks": 240,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "energy",
+        "damage": 94,
+        "speed": 25,
+        "radius": 0.34,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#7fb4ff",
+        "accent": "#e8772e",
+        "hits": 1,
+        "variantTag": "energy:beam",
+        "variant": 11
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 14,
+          "end": 17,
+          "offsetX": 0.94,
+          "offsetY": 1.41,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_s1",
+      "name": "Flash Step",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A black afterimage, a displaced gust, and a blade already at the spine.",
+      "animation": "ichigo_anim_s1",
+      "startup": 6,
+      "active": 4,
+      "recovery": 33,
+      "duration": 43,
+      "damage": 56,
+      "reach": 1.44,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 1.35,
+      "hitRadius": 0.52,
+      "hitstun": 32,
+      "blockstun": 17,
+      "hitstop": 10,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 15,
+      "cooldownTicks": 200,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "teleport",
+        "element": "spirit",
+        "damage": 56,
+        "speed": 0,
+        "radius": 0.52,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 4.6,
+        "color": "#7fb4ff",
+        "accent": "#e8772e",
+        "hits": 1,
+        "variantTag": "spirit:teleport",
+        "variant": 41
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": [
+        2,
+        4
+      ],
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.92,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.52,
+          "damage": 56,
+          "hitLevel": "mid",
+          "hitstun": 32,
+          "blockstun": 17,
+          "hitstop": 10,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_s2",
+      "name": "Getsuga Jujisho",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "Two crescents fired across each other into a cross of blue-white pressure.",
+      "animation": "ichigo_anim_s2",
+      "startup": 22,
+      "active": 4,
+      "recovery": 14,
+      "duration": 40,
+      "damage": 21,
+      "reach": 1.33,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.98,
+      "hitOffsetY": 1.42,
+      "hitRadius": 0.35,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 4,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 35,
+      "cooldownTicks": 420,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "energy",
+        "damage": 132,
+        "speed": 25,
+        "radius": 0.4,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#7fb4ff",
+        "accent": "#e8772e",
+        "hits": 1,
+        "variantTag": "energy:beam",
+        "variant": 11
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 22,
+          "end": 25,
+          "offsetX": 0.98,
+          "offsetY": 1.42,
+          "offsetZ": 0,
+          "radius": 0.35,
+          "damage": 21,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_s3",
+      "name": "Hollow Burst",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "The mask cracks open and a scatter of red cero fragments floods the space in front of him.",
+      "animation": "ichigo_anim_s3",
+      "startup": 10,
+      "active": 19,
+      "recovery": 14,
+      "duration": 43,
+      "damage": 76,
+      "reach": 1.26,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.88,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.38,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 15,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 30,
+      "cooldownTicks": 360,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "barrage",
+        "element": "void",
+        "damage": 76,
+        "speed": 20,
+        "radius": 2.4,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#7fb4ff",
+        "accent": "#e8772e",
+        "hits": 6,
+        "variantTag": "void:barrage",
+        "variant": 50
+      },
+      "motion": "barrage",
+      "totalHits": 6,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 25.3,
+        "ticks": 20,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 11,
+          "offsetX": 0.88,
+          "offsetY": 1.41,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "offsetX": 0.91,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "offsetX": 0.94,
+          "offsetY": 1.41,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "offsetX": 0.97,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "offsetX": 1,
+          "offsetY": 1.41,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 25,
+          "end": 28,
+          "offsetX": 1.03,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.5,
+          "damage": 36,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 7,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "ichigo_ult",
+      "name": "Mugetsu",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "A limit break that drains the color from the arena and returns it as one black crescent.",
+      "animation": "ichigo_ult_finish",
+      "startup": 391,
+      "active": 1,
+      "recovery": 208,
+      "duration": 600,
+      "damage": 440,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "void",
+        "damage": 440,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#7fb4ff",
+        "accent": "#e8772e",
+        "hits": 1,
+        "variantTag": "domain",
+        "variant": 9
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 391,
+          "end": 391,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 440,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Shikai",
+      "shortName": "SHIKAI",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.12,
+        "defense": 1.02,
+        "speed": 1.05
+      },
+      "upgradedSpecial": "ichigo_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#5b9dff",
+      "vfxTags": [
+        "aura",
+        "shikai",
+        "blueReishi"
+      ],
+      "appearance": {
+        "hairColor": "#f28c28",
+        "eyeColor": "#e8a34a",
+        "accent": "#cfe8ff"
+      }
+    },
+    {
+      "name": "Bankai",
+      "shortName": "BANKAI",
+      "unlockMastery": 12,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.25,
+        "defense": 1.06,
+        "speed": 1.16
+      },
+      "upgradedSpecial": "ichigo_s0",
+      "meterCost": 50,
+      "durationTicks": 700,
+      "aura": "#c62f3a",
+      "vfxTags": [
+        "aura",
+        "bankai",
+        "speedLines",
+        "blackCoat"
+      ],
+      "appearance": {
+        "hairColor": "#f28c28",
+        "eyeColor": "#f0c060",
+        "accent": "#16121c"
+      }
+    },
+    {
+      "name": "Hollow Mask",
+      "shortName": "MASK",
+      "unlockMastery": 24,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.32,
+        "defense": 1.1,
+        "speed": 1.12
+      },
+      "upgradedSpecial": "ichigo_s3",
+      "meterCost": 50,
+      "durationTicks": 620,
+      "aura": "#e03a2f",
+      "vfxTags": [
+        "mask",
+        "hollow",
+        "redCero"
+      ],
+      "appearance": {
+        "hairColor": "#f28c28",
+        "eyeColor": "#ffe24a",
+        "accent": "#241a24"
+      }
+    },
+    {
+      "name": "Full Hollow",
+      "shortName": "FULL",
+      "unlockMastery": 40,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.4,
+        "defense": 1.12,
+        "speed": 1.15
+      },
+      "upgradedSpecial": "ichigo_s0",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#c22525",
+      "vfxTags": [
+        "horns",
+        "whiteHair",
+        "hollow",
+        "blackReiatsu"
+      ],
+      "appearance": {
+        "hairColor": "#ece5d4",
+        "eyeColor": "#ffd23f",
+        "accent": "#08070c"
+      }
+    },
+    {
+      "name": "True Bankai",
+      "shortName": "TRUE",
+      "unlockMastery": 60,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.5,
+        "defense": 1.15,
+        "speed": 1.2
+      },
+      "upgradedSpecial": "ichigo_s0",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#ff3b30",
+      "vfxTags": [
+        "dualBlade",
+        "brokenChain",
+        "redBlueAura"
+      ],
+      "appearance": {
+        "hairColor": "#f28c28",
+        "eyeColor": "#ffd76a",
+        "accent": "#63b6ff"
+      }
+    },
+    {
+      "name": "Horn of Salvation",
+      "shortName": "HORN",
+      "unlockMastery": 80,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.6,
+        "defense": 1.2,
+        "speed": 1.24
+      },
+      "upgradedSpecial": "ichigo_s3",
+      "meterCost": 50,
+      "durationTicks": 540,
+      "aura": "#ff6a2a",
+      "vfxTags": [
+        "horn",
+        "hollow",
+        "lightning",
+        "royalReiatsu"
+      ],
+      "appearance": {
+        "hairColor": "#f28c28",
+        "eyeColor": "#ffe24a",
+        "accent": "#2f4dff"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Land Mugetsu in a winning round.",
+    "metric": "ultimate",
+    "target": 1,
+    "rewardXp": 500,
+    "rewardCurrency": 150
+  },
+  "unlockCost": 0
+}

@@ -18,3 +18,9 @@ artifacts/
 .vscode/
 *.tsbuildinfo
 /tmp/
+
+# Godot 4.8 rebuild
+godot/.godot/
+godot/builds/
+godot/**/*.import
+godot/export_presets.cfg

@@ -1,0 +1,1194 @@
+{
+  "id": "law",
+  "universe": "onepiece",
+  "name": "Law",
+  "archetype": "trickster",
+  "stats": {
+    "maxHealth": 980,
+    "walkSpeed": 6.2,
+    "runSpeed": 7.4,
+    "airSpeed": 6.2,
+    "jumpVelocity": 11.2,
+    "jumpSpeed": 11.2,
+    "weight": 0.98,
+    "damageMultiplier": 1.05,
+    "meterGainMultiplier": 1.1,
+    "energyRegen": 0.055
+  },
+  "style": {
+    "bulk": 0.98,
+    "hairType": "short",
+    "outfit": "coat",
+    "weapon": "nodachi",
+    "palette": {
+      "primary": "#1d2430",
+      "secondary": "#f0e6d2",
+      "accent": "#f2c14e",
+      "skin": "#8b5b40",
+      "hair": "#1b1a22",
+      "energy": "#7fd8ff"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "law_n0",
+      "law_n1",
+      "law_n2"
+    ],
+    "heavy": "law_n3",
+    "forwardHeavy": "law_n4",
+    "downHeavy": "law_n5",
+    "airLight": "law_n6",
+    "airHeavy": "law_n7"
+  },
+  "specials": [
+    "law_s0",
+    "law_s1",
+    "law_s2",
+    "law_s3"
+  ],
+  "ultimate": "law_ult",
+  "moves": [
+    {
+      "id": "law_n0",
+      "name": "Scalpel Draw",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A clinical draw that tests the range of the blade.",
+      "animation": "law_anim_n0",
+      "startup": 5,
+      "active": 5,
+      "recovery": 14,
+      "duration": 24,
+      "damage": 31,
+      "reach": 1.41,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.91,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.5,
+      "hitstun": 22,
+      "blockstun": 17,
+      "hitstop": 4,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.21,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "law_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "weaponSlash",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        24
+      ],
+      "lunge": {
+        "tick": 3,
+        "speed": 3.5,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 9,
+          "offsetX": 0.91,
+          "offsetY": 1.36,
+          "offsetZ": 0.02,
+          "radius": 0.5,
+          "damage": 31,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 17,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.21,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "law_n1",
+      "name": "Sheath Backhand",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A sheath-first backhand that keeps the sword hand free.",
+      "animation": "law_anim_n1",
+      "startup": 5,
+      "active": 3,
+      "recovery": 10,
+      "duration": 18,
+      "damage": 36,
+      "reach": 1.24,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.77,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.47,
+      "hitstun": 23,
+      "blockstun": 17,
+      "hitstop": 4,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.34,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "law_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "law_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        18
+      ],
+      "lunge": {
+        "tick": 3,
+        "speed": 3.5,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 7,
+          "offsetX": 0.77,
+          "offsetY": 1.4,
+          "offsetZ": -0.02,
+          "radius": 0.47,
+          "damage": 36,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 17,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.34,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "law_n2",
+      "name": "Rising Incision",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A rising thrust that opens the guard from below.",
+      "animation": "law_anim_n2",
+      "startup": 7,
+      "active": 4,
+      "recovery": 12,
+      "duration": 23,
+      "damage": 50,
+      "reach": 1.38,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.86,
+      "hitOffsetY": 1.42,
+      "hitRadius": 0.52,
+      "hitstun": 27,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.4,
+        "y": 10
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "law_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "law_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "weaponThrust",
+      "totalHits": 1,
+      "chainWindow": [
+        6,
+        23
+      ],
+      "lunge": {
+        "tick": 5,
+        "speed": 3.5,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 7,
+          "end": 10,
+          "offsetX": 0.86,
+          "offsetY": 1.42,
+          "offsetZ": 0.01,
+          "radius": 0.52,
+          "damage": 50,
+          "hitLevel": "mid",
+          "hitstun": 27,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.4,
+            "y": 10
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "law_n3",
+      "name": "Amputation",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A wide horizontal cut with no wasted arc.",
+      "animation": "law_anim_n3",
+      "startup": 14,
+      "active": 6,
+      "recovery": 23,
+      "duration": 43,
+      "damage": 79,
+      "reach": 1.65,
+      "hitLevel": "mid",
+      "hitOffsetX": 1,
+      "hitOffsetY": 1.18,
+      "hitRadius": 0.65,
+      "hitstun": 39,
+      "blockstun": 22,
+      "hitstop": 9,
+      "guardDamage": 21,
+      "knockback": {
+        "x": 6.62,
+        "y": 4.43
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "law_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "greatSlash",
+      "totalHits": 1,
+      "chainWindow": [
+        13,
+        43
+      ],
+      "lunge": {
+        "tick": 10,
+        "speed": 5.3,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 14,
+          "end": 19,
+          "offsetX": 1,
+          "offsetY": 1.18,
+          "offsetZ": -0.03,
+          "radius": 0.65,
+          "damage": 79,
+          "hitLevel": "mid",
+          "hitstun": 39,
+          "blockstun": 22,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.62,
+            "y": 4.43
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 21,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "law_n4",
+      "name": "Surgical Lunge",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A room-step lunge that arrives behind the blade.",
+      "animation": "law_anim_n4",
+      "startup": 10,
+      "active": 5,
+      "recovery": 13,
+      "duration": 28,
+      "damage": 62,
+      "reach": 1.73,
+      "hitLevel": "mid",
+      "hitOffsetX": 1.11,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.62,
+      "hitstun": 30,
+      "blockstun": 21,
+      "hitstop": 7,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 4.01,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 9.5,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 14,
+          "offsetX": 1.11,
+          "offsetY": 1.4,
+          "offsetZ": -0.01,
+          "radius": 0.62,
+          "damage": 62,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 21,
+          "hitstop": 7,
+          "knockback": {
+            "x": 4.01,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 16,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "law_n5",
+      "name": "Tactical Sweep",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A low cut that clears the floor and the opponent’s footing.",
+      "animation": "law_anim_n5",
+      "startup": 9,
+      "active": 6,
+      "recovery": 15,
+      "duration": 30,
+      "damage": 45,
+      "reach": 1.65,
+      "hitLevel": "low",
+      "hitOffsetX": 1.04,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.61,
+      "hitstun": 31,
+      "blockstun": 22,
+      "hitstop": 6,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 6.01,
+        "y": 4.16
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 14,
+          "offsetX": 1.04,
+          "offsetY": 0.26,
+          "offsetZ": -0.03,
+          "radius": 0.61,
+          "damage": 45,
+          "hitLevel": "low",
+          "hitstun": 31,
+          "blockstun": 22,
+          "hitstop": 6,
+          "knockback": {
+            "x": 6.01,
+            "y": 4.16
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 12,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "law_n6",
+      "name": "Air Pivot",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A midair pivot kick that buys space for the blade.",
+      "animation": "law_anim_n6",
+      "startup": 4,
+      "active": 4,
+      "recovery": 8,
+      "duration": 16,
+      "damage": 41,
+      "reach": 1.37,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.85,
+      "hitOffsetY": 1.11,
+      "hitRadius": 0.52,
+      "hitstun": 23,
+      "blockstun": 17,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.47,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "law_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        16
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 7,
+          "offsetX": 0.85,
+          "offsetY": 1.11,
+          "offsetZ": 0.03,
+          "radius": 0.52,
+          "damage": 41,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 17,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.47,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "law_n7",
+      "name": "Falling Verdict",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A steep downward cut that seals the air route.",
+      "animation": "law_anim_n7",
+      "startup": 10,
+      "active": 5,
+      "recovery": 13,
+      "duration": 28,
+      "damage": 69,
+      "reach": 1.28,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.7,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.58,
+      "hitstun": 35,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 18,
+      "knockback": {
+        "x": 6.44,
+        "y": -5.88
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 8,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 14,
+          "offsetX": 0.7,
+          "offsetY": 0.55,
+          "offsetZ": -0.02,
+          "radius": 0.58,
+          "damage": 69,
+          "hitLevel": "overhead",
+          "hitstun": 35,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.44,
+            "y": -5.88
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 18,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "law_s0",
+      "name": "ROOM",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "A blue sphere claims the space, putting every object inside under his knife.",
+      "animation": "law_anim_s0",
+      "startup": 10,
+      "active": 4,
+      "recovery": 56,
+      "duration": 70,
+      "damage": 8,
+      "reach": 1.99,
+      "hitLevel": "low",
+      "hitOffsetX": 1.23,
+      "hitOffsetY": 0.37,
+      "hitRadius": 0.76,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 25,
+      "cooldownTicks": 300,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "zone",
+        "element": "void",
+        "damage": 0,
+        "speed": 0,
+        "radius": 5,
+        "projectileLife": 0,
+        "zoneRadius": 1.8,
+        "zoneDelay": 32,
+        "teleportDistance": 0,
+        "color": "#7fd8ff",
+        "accent": "#f2c14e",
+        "hits": 1,
+        "variantTag": "void:zone",
+        "variant": 55
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 13,
+          "offsetX": 1.23,
+          "offsetY": 0.37,
+          "offsetZ": 0,
+          "radius": 0.76,
+          "damage": 8,
+          "hitLevel": "low",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "law_s1",
+      "name": "Shambles",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A snap swaps two positions inside the room, leaving the opponent exposed.",
+      "animation": "law_anim_s1",
+      "startup": 6,
+      "active": 4,
+      "recovery": 33,
+      "duration": 43,
+      "damage": 48,
+      "reach": 1.41,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.9,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.51,
+      "hitstun": 32,
+      "blockstun": 17,
+      "hitstop": 10,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 240,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "teleport",
+        "element": "void",
+        "damage": 48,
+        "speed": 0,
+        "radius": 0.51,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 3.6,
+        "color": "#7fd8ff",
+        "accent": "#f2c14e",
+        "hits": 1,
+        "variantTag": "void:teleport",
+        "variant": 54
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": [
+        2,
+        4
+      ],
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.9,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.51,
+          "damage": 48,
+          "hitLevel": "mid",
+          "hitstun": 32,
+          "blockstun": 17,
+          "hitstop": 10,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "law_s2",
+      "name": "Counter Shock",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A hand pressed to the chest releases a surgical jolt.",
+      "animation": "law_anim_s2",
+      "startup": 10,
+      "active": 4,
+      "recovery": 44,
+      "duration": 58,
+      "damage": 15,
+      "reach": 1.28,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.36,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 25,
+      "cooldownTicks": 300,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "lightning",
+        "damage": 94,
+        "speed": 25,
+        "radius": 0.38,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#7fd8ff",
+        "accent": "#f2c14e",
+        "hits": 1,
+        "variantTag": "lightning:beam",
+        "variant": 32
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 13,
+          "offsetX": 0.92,
+          "offsetY": 1.4,
+          "offsetZ": 0,
+          "radius": 0.36,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "law_s3",
+      "name": "Gamma Knife",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "A short blade of gamma energy pierces without breaking the skin.",
+      "animation": "law_anim_s3",
+      "startup": 11,
+      "active": 16,
+      "recovery": 20,
+      "duration": 47,
+      "damage": 116,
+      "reach": 1.37,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.94,
+      "hitOffsetY": 1.33,
+      "hitRadius": 0.43,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 23,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 30,
+      "cooldownTicks": 360,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "rush",
+        "element": "energy",
+        "damage": 116,
+        "speed": 26,
+        "radius": 0.45,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#7fd8ff",
+        "accent": "#f2c14e",
+        "hits": 4,
+        "variantTag": "energy:rush",
+        "variant": 15
+      },
+      "motion": "barrage",
+      "totalHits": 4,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 7,
+        "speed": 28.7,
+        "ticks": 22,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 11,
+          "end": 12,
+          "offsetX": 0.94,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.43,
+          "damage": 21,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "fist"
+        },
+        {
+          "start": 15,
+          "end": 16,
+          "offsetX": 0.97,
+          "offsetY": 1.28,
+          "offsetZ": 0,
+          "radius": 0.43,
+          "damage": 21,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "fist"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "offsetX": 1,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.43,
+          "damage": 21,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "fist"
+        },
+        {
+          "start": 23,
+          "end": 26,
+          "offsetX": 1.03,
+          "offsetY": 1.28,
+          "offsetZ": 0,
+          "radius": 0.55,
+          "damage": 53,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "law_ult",
+      "name": "Puncture Wille",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "A room-wide lance of spatial force punches a clean hole through the arena.",
+      "animation": "law_ult_finish",
+      "startup": 348,
+      "active": 1,
+      "recovery": 191,
+      "duration": 540,
+      "damage": 380,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "void",
+        "damage": 380,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#7fd8ff",
+        "accent": "#f2c14e",
+        "hits": 1,
+        "variantTag": "beam",
+        "variant": 1
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 348,
+          "end": 348,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 380,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "KROOM",
+      "shortName": "K-ROOM",
+      "unlockMastery": 4,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.16,
+        "defense": 1.02,
+        "speed": 1.1
+      },
+      "upgradedSpecial": "law_s3",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#8fe8ff",
+      "vfxTags": [
+        "smallRoom",
+        "bladeGlow",
+        "rings"
+      ],
+      "appearance": {
+        "hairColor": "#1b1a22",
+        "eyeColor": "#d9e6f2",
+        "accent": "#2a5cff"
+      }
+    },
+    {
+      "name": "RROOM",
+      "shortName": "R-ROOM",
+      "unlockMastery": 20,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.3,
+        "defense": 1.08,
+        "speed": 1.16
+      },
+      "upgradedSpecial": "law_s2",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#b388ff",
+      "vfxTags": [
+        "room",
+        "shards",
+        "distortion"
+      ],
+      "appearance": {
+        "hairColor": "#1b1a22",
+        "eyeColor": "#d9e6f2",
+        "accent": "#ff4fd8"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Deal 900 damage in a single winning round.",
+    "metric": "damage",
+    "target": 900,
+    "rewardXp": 560,
+    "rewardCurrency": 170
+  },
+  "unlockCost": 750
+}

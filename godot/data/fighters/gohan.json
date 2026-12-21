@@ -1,0 +1,1242 @@
+{
+  "id": "gohan",
+  "universe": "dragonball",
+  "name": "Gohan",
+  "archetype": "speed",
+  "stats": {
+    "maxHealth": 950,
+    "walkSpeed": 6.9,
+    "runSpeed": 8.2,
+    "airSpeed": 7,
+    "jumpVelocity": 11.8,
+    "jumpSpeed": 11.8,
+    "weight": 0.94,
+    "damageMultiplier": 1,
+    "meterGainMultiplier": 1.08,
+    "energyRegen": 0.054
+  },
+  "style": {
+    "bulk": 1.02,
+    "hairType": "short",
+    "outfit": "gi",
+    "weapon": "none",
+    "palette": {
+      "primary": "#5a2a8d",
+      "secondary": "#96243a",
+      "accent": "#efc25a",
+      "skin": "#231a20",
+      "hair": "#17121b",
+      "energy": "#ffe27a"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "gohan_n0",
+      "gohan_n1",
+      "gohan_n2"
+    ],
+    "heavy": "gohan_n3",
+    "forwardHeavy": "gohan_n4",
+    "downHeavy": "gohan_n5",
+    "airLight": "gohan_n6",
+    "airHeavy": "gohan_n7"
+  },
+  "specials": [
+    "gohan_s0",
+    "gohan_s1",
+    "gohan_s2",
+    "gohan_s3"
+  ],
+  "ultimate": "gohan_ult",
+  "moves": [
+    {
+      "id": "gohan_n0",
+      "name": "Prodigy Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A clean, compact jab that finds the seam in any guard.",
+      "animation": "gohan_anim_n0",
+      "startup": 3,
+      "active": 3,
+      "recovery": 7,
+      "duration": 13,
+      "damage": 30,
+      "reach": 1.05,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.62,
+      "hitOffsetY": 1.45,
+      "hitRadius": 0.43,
+      "hitstun": 14,
+      "blockstun": 12,
+      "hitstop": 4,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.18,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "gohan_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        13
+      ],
+      "lunge": {
+        "tick": 1,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 5,
+          "offsetX": 0.62,
+          "offsetY": 1.45,
+          "offsetZ": 0.02,
+          "radius": 0.43,
+          "damage": 30,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 12,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.18,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "gohan_n1",
+      "name": "Two-Step Cross",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A quick step and a straight cross, textbook until it lands.",
+      "animation": "gohan_anim_n1",
+      "startup": 5,
+      "active": 4,
+      "recovery": 11,
+      "duration": 20,
+      "damage": 35,
+      "reach": 1.19,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.73,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.46,
+      "hitstun": 23,
+      "blockstun": 17,
+      "hitstop": 4,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.31,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "gohan_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "gohan_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        20
+      ],
+      "lunge": {
+        "tick": 3,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 8,
+          "offsetX": 0.73,
+          "offsetY": 1.41,
+          "offsetZ": 0.03,
+          "radius": 0.46,
+          "damage": 35,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 17,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.31,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "gohan_n2",
+      "name": "Rising Elbow",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A tight elbow that lifts the opponent before they can reset.",
+      "animation": "gohan_anim_n2",
+      "startup": 5,
+      "active": 4,
+      "recovery": 12,
+      "duration": 21,
+      "damage": 45,
+      "reach": 1.02,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.6,
+      "hitOffsetY": 1.45,
+      "hitRadius": 0.42,
+      "hitstun": 26,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.3,
+        "y": 9.84
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "gohan_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "gohan_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        21
+      ],
+      "lunge": {
+        "tick": 3,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 8,
+          "offsetX": 0.6,
+          "offsetY": 1.45,
+          "offsetZ": -0.02,
+          "radius": 0.42,
+          "damage": 45,
+          "hitLevel": "mid",
+          "hitstun": 26,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.3,
+            "y": 9.84
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "gohan_n3",
+      "name": "Focused Roundhouse",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A measured kick that accelerates through the last inch.",
+      "animation": "gohan_anim_n3",
+      "startup": 10,
+      "active": 6,
+      "recovery": 20,
+      "duration": 36,
+      "damage": 72,
+      "reach": 1.45,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.89,
+      "hitOffsetY": 1.29,
+      "hitRadius": 0.56,
+      "hitstun": 36,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 6.5,
+        "y": 4.38
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "gohan_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "roundhouse",
+      "totalHits": 1,
+      "chainWindow": [
+        9,
+        36
+      ],
+      "lunge": {
+        "tick": 6,
+        "speed": 5.7,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 15,
+          "offsetX": 0.89,
+          "offsetY": 1.29,
+          "offsetZ": -0.02,
+          "radius": 0.56,
+          "damage": 72,
+          "hitLevel": "mid",
+          "hitstun": 36,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.5,
+            "y": 4.38
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 14,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "gohan_n4",
+      "name": "Flying Axe",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "An airborne axe kick that falls between the shoulders.",
+      "animation": "gohan_anim_n4",
+      "startup": 9,
+      "active": 5,
+      "recovery": 19,
+      "duration": 33,
+      "damage": 61,
+      "reach": 1.47,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.91,
+      "hitOffsetY": 1.2,
+      "hitRadius": 0.56,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 7,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 3.99,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "axeKick",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 10.1,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.91,
+          "offsetY": 1.2,
+          "offsetZ": -0.02,
+          "radius": 0.56,
+          "damage": 61,
+          "hitLevel": "overhead",
+          "hitstun": 24,
+          "blockstun": 18,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.99,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 12,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "gohan_n5",
+      "name": "Sweeping Thesis",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A low kick with a scholar’s precision and a fighter’s follow-through.",
+      "animation": "gohan_anim_n5",
+      "startup": 7,
+      "active": 6,
+      "recovery": 14,
+      "duration": 27,
+      "damage": 40,
+      "reach": 1.44,
+      "hitLevel": "low",
+      "hitOffsetX": 0.9,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.54,
+      "hitstun": 29,
+      "blockstun": 21,
+      "hitstop": 6,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 5.92,
+        "y": 4.12
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 4,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 7,
+          "end": 12,
+          "offsetX": 0.9,
+          "offsetY": 0.26,
+          "offsetZ": 0,
+          "radius": 0.54,
+          "damage": 40,
+          "hitLevel": "low",
+          "hitstun": 29,
+          "blockstun": 21,
+          "hitstop": 6,
+          "knockback": {
+            "x": 5.92,
+            "y": 4.12
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "gohan_n6",
+      "name": "Air Cadence",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A short air kick that keeps his feet light and the combo breathing.",
+      "animation": "gohan_anim_n6",
+      "startup": 3,
+      "active": 4,
+      "recovery": 9,
+      "duration": 16,
+      "damage": 37,
+      "reach": 1.12,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.67,
+      "hitOffsetY": 1.11,
+      "hitRadius": 0.45,
+      "hitstun": 20,
+      "blockstun": 16,
+      "hitstop": 5,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.36,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "gohan_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        16
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 6,
+          "offsetX": 0.67,
+          "offsetY": 1.11,
+          "offsetZ": 0.02,
+          "radius": 0.45,
+          "damage": 37,
+          "hitLevel": "mid",
+          "hitstun": 20,
+          "blockstun": 16,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.36,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "gohan_n7",
+      "name": "Bookend Smash",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A two-handed downward blow that closes the argument.",
+      "animation": "gohan_anim_n7",
+      "startup": 8,
+      "active": 5,
+      "recovery": 14,
+      "duration": 27,
+      "damage": 65,
+      "reach": 1.05,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.54,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.51,
+      "hitstun": 34,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 13,
+      "knockback": {
+        "x": 6.37,
+        "y": -5.8
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 12,
+          "offsetX": 0.54,
+          "offsetY": 0.55,
+          "offsetZ": 0.03,
+          "radius": 0.51,
+          "damage": 65,
+          "hitLevel": "overhead",
+          "hitstun": 34,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.37,
+            "y": -5.8
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 13,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "gohan_s0",
+      "name": "Masenko",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "A gold flare leaves the brow and races out in a tight, disciplined beam.",
+      "animation": "gohan_anim_s0",
+      "startup": 20,
+      "active": 4,
+      "recovery": 35,
+      "duration": 59,
+      "damage": 14,
+      "reach": 1.3,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.93,
+      "hitOffsetY": 1.38,
+      "hitRadius": 0.37,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 24,
+      "cooldownTicks": 245,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "energy",
+        "damage": 90,
+        "speed": 25,
+        "radius": 0.34,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffe27a",
+        "accent": "#efc25a",
+        "hits": 1,
+        "variantTag": "energy:beam",
+        "variant": 11
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 20,
+          "end": 23,
+          "offsetX": 0.93,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.37,
+          "damage": 14,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "gohan_s1",
+      "name": "Explosive Wave",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "Gohan plants his feet and lets a ring of ki erupt in every direction.",
+      "animation": "gohan_anim_s1",
+      "startup": 18,
+      "active": 4,
+      "recovery": 36,
+      "duration": 58,
+      "damage": 15,
+      "reach": 1.96,
+      "hitLevel": "low",
+      "hitOffsetX": 1.18,
+      "hitOffsetY": 0.35,
+      "hitRadius": 0.78,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 19,
+      "cooldownTicks": 330,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "zone",
+        "element": "energy",
+        "damage": 70,
+        "speed": 0,
+        "radius": 2.06,
+        "projectileLife": 0,
+        "zoneRadius": 1.8,
+        "zoneDelay": 32,
+        "teleportDistance": 0,
+        "color": "#ffe27a",
+        "accent": "#efc25a",
+        "hits": 1,
+        "variantTag": "energy:zone",
+        "variant": 17
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 18,
+          "end": 21,
+          "offsetX": 1.18,
+          "offsetY": 0.35,
+          "offsetZ": 0,
+          "radius": 0.78,
+          "damage": 15,
+          "hitLevel": "low",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "gohan_s2",
+      "name": "Burst Rush",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A blur of straight punches and elbow turns that ends in a spinning kick.",
+      "animation": "gohan_anim_s2",
+      "startup": 12,
+      "active": 16,
+      "recovery": 18,
+      "duration": 46,
+      "damage": 78,
+      "reach": 1.36,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.94,
+      "hitOffsetY": 1.38,
+      "hitRadius": 0.42,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 16,
+      "cooldownTicks": 290,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "rush",
+        "element": "energy",
+        "damage": 78,
+        "speed": 26,
+        "radius": 0.38,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffe27a",
+        "accent": "#efc25a",
+        "hits": 4,
+        "variantTag": "energy:rush",
+        "variant": 15
+      },
+      "motion": "barrage",
+      "totalHits": 4,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 8,
+        "speed": 29.5,
+        "ticks": 22,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 13,
+          "offsetX": 0.94,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.42,
+          "damage": 14,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "offsetX": 0.97,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.42,
+          "damage": 14,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 20,
+          "end": 21,
+          "offsetX": 1,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.42,
+          "damage": 14,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "offsetX": 1.03,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.54,
+          "damage": 36,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "gohan_s3",
+      "name": "Kamehameha",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "Cupped hands echo his father’s stance, released in a brighter, tighter wave.",
+      "animation": "gohan_anim_s3",
+      "startup": 20,
+      "active": 4,
+      "recovery": 35,
+      "duration": 59,
+      "damage": 20,
+      "reach": 1.35,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.96,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.39,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 4,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 34,
+      "cooldownTicks": 410,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "energy",
+        "damage": 122,
+        "speed": 25,
+        "radius": 0.35,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffe27a",
+        "accent": "#efc25a",
+        "hits": 1,
+        "variantTag": "energy:beam",
+        "variant": 11
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 20,
+          "end": 23,
+          "offsetX": 0.96,
+          "offsetY": 1.44,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 20,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "gohan_ult",
+      "name": "Special Beam Cannon",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "Two fingers gather a spiraling drill of light that bores a clean line through the arena.",
+      "animation": "gohan_ult_finish",
+      "startup": 335,
+      "active": 1,
+      "recovery": 204,
+      "duration": 540,
+      "damage": 410,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "energy",
+        "damage": 410,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffe27a",
+        "accent": "#efc25a",
+        "hits": 1,
+        "variantTag": "beam",
+        "variant": 1
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 335,
+          "end": 335,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 410,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Super Saiyan",
+      "shortName": "SSJ",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.14,
+        "defense": 1.03,
+        "speed": 1.09
+      },
+      "upgradedSpecial": "gohan_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#ffd75c",
+      "vfxTags": [
+        "aura",
+        "lightning",
+        "goldKi"
+      ],
+      "appearance": {
+        "hairColor": "#ffd75c",
+        "eyeColor": "#7ff0ff",
+        "accent": "#fff0b0"
+      }
+    },
+    {
+      "name": "Super Saiyan 2",
+      "shortName": "SSJ2",
+      "unlockMastery": 14,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.24,
+        "defense": 1.06,
+        "speed": 1.14
+      },
+      "upgradedSpecial": "gohan_s3",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#ffe45c",
+      "vfxTags": [
+        "aura",
+        "lightning",
+        "crackle"
+      ],
+      "appearance": {
+        "hairColor": "#ffe45c",
+        "eyeColor": "#9ff6ff",
+        "accent": "#8fe8ff"
+      }
+    },
+    {
+      "name": "Ultimate",
+      "shortName": "ULT",
+      "unlockMastery": 32,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.36,
+        "defense": 1.12,
+        "speed": 1.18
+      },
+      "upgradedSpecial": "gohan_s1",
+      "meterCost": 50,
+      "durationTicks": 690,
+      "aura": "#f4f7ff",
+      "vfxTags": [
+        "aura",
+        "ultimate",
+        "whiteKi"
+      ],
+      "appearance": {
+        "hairColor": "#1a1620",
+        "eyeColor": "#e8fbff",
+        "accent": "#ffd36b"
+      }
+    },
+    {
+      "name": "Beast",
+      "shortName": "BEAST",
+      "unlockMastery": 58,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.5,
+        "defense": 1.1,
+        "speed": 1.24
+      },
+      "upgradedSpecial": "gohan_s3",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#f3f0ff",
+      "vfxTags": [
+        "aura",
+        "beast",
+        "crimsonLightning",
+        "whiteKi"
+      ],
+      "appearance": {
+        "hairColor": "#e8e6f0",
+        "eyeColor": "#ff3d6e",
+        "accent": "#ff3d6e"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Finish a winning round with Special Beam Cannon.",
+    "metric": "ultimate",
+    "target": 1,
+    "rewardXp": 650,
+    "rewardCurrency": 200
+  },
+  "unlockCost": 650
+}

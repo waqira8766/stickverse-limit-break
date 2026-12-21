@@ -1,0 +1,63 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+[validate] SKIP: res://data/ai_benchmark_report.json absent (optional report)
+[validate] SKIP: res://data/sim_report.json absent (optional report)
+
+=== Stickverse data validation (CHECK) ===
+Files scanned: 53 under res://data
+PASS  res://data/balance_report.json
+PASS  res://data/cinematics/aizen.json
+PASS  res://data/cinematics/broly.json
+PASS  res://data/cinematics/byakuya.json
+PASS  res://data/cinematics/diavolo.json
+PASS  res://data/cinematics/dio.json
+PASS  res://data/cinematics/frieza.json
+PASS  res://data/cinematics/giorno.json
+PASS  res://data/cinematics/gohan.json
+PASS  res://data/cinematics/goku.json
+PASS  res://data/cinematics/ichigo.json
+PASS  res://data/cinematics/josuke.json
+PASS  res://data/cinematics/jotaro.json
+PASS  res://data/cinematics/kakashi.json
+PASS  res://data/cinematics/kenpachi.json
+PASS  res://data/cinematics/law.json
+PASS  res://data/cinematics/luffy.json
+PASS  res://data/cinematics/madara.json
+PASS  res://data/cinematics/naruto.json
+PASS  res://data/cinematics/obito.json
+PASS  res://data/cinematics/sanji.json
+PASS  res://data/cinematics/sasuke.json
+PASS  res://data/cinematics/shanks.json
+PASS  res://data/cinematics/vegeta.json
+PASS  res://data/cinematics/yamamoto.json
+PASS  res://data/cinematics/zoro.json
+PASS  res://data/fighters/aizen.json
+PASS  res://data/fighters/broly.json
+PASS  res://data/fighters/byakuya.json
+PASS  res://data/fighters/diavolo.json
+PASS  res://data/fighters/dio.json
+PASS  res://data/fighters/frieza.json
+PASS  res://data/fighters/giorno.json
+PASS  res://data/fighters/gohan.json
+PASS  res://data/fighters/goku.json
+PASS  res://data/fighters/ichigo.json
+PASS  res://data/fighters/josuke.json
+PASS  res://data/fighters/jotaro.json
+PASS  res://data/fighters/kakashi.json
+PASS  res://data/fighters/kenpachi.json
+PASS  res://data/fighters/law.json
+PASS  res://data/fighters/luffy.json
+PASS  res://data/fighters/madara.json
+PASS  res://data/fighters/naruto.json
+PASS  res://data/fighters/obito.json
+PASS  res://data/fighters/sanji.json
+PASS  res://data/fighters/sasuke.json
+PASS  res://data/fighters/shanks.json
+PASS  res://data/fighters/vegeta.json
+PASS  res://data/fighters/yamamoto.json
+PASS  res://data/fighters/zoro.json
+PASS  res://data/roster_manifest.json
+PASS  res://data/stages.json
+
+Failures: 0
+Completed in 1240 ms

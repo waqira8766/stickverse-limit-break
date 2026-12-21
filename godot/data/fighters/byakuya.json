@@ -1,0 +1,1155 @@
+{
+  "id": "byakuya",
+  "universe": "bleach",
+  "name": "Byakuya",
+  "archetype": "speed",
+  "stats": {
+    "maxHealth": 950,
+    "walkSpeed": 7,
+    "runSpeed": 8.2,
+    "airSpeed": 6.9,
+    "jumpVelocity": 11.9,
+    "jumpSpeed": 11.9,
+    "weight": 0.96,
+    "damageMultiplier": 1,
+    "meterGainMultiplier": 1.06,
+    "energyRegen": 0.053
+  },
+  "style": {
+    "bulk": 0.95,
+    "hairType": "long",
+    "outfit": "captain",
+    "weapon": "katana",
+    "palette": {
+      "primary": "#101018",
+      "secondary": "#ece7db",
+      "accent": "#d98aa6",
+      "skin": "#1a1620",
+      "hair": "#0e0c14",
+      "energy": "#ffb7d0"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "byakuya_n0",
+      "byakuya_n1",
+      "byakuya_n2"
+    ],
+    "heavy": "byakuya_n3",
+    "forwardHeavy": "byakuya_n4",
+    "downHeavy": "byakuya_n5",
+    "airLight": "byakuya_n6",
+    "airHeavy": "byakuya_n7"
+  },
+  "specials": [
+    "byakuya_s0",
+    "byakuya_s1",
+    "byakuya_s2",
+    "byakuya_s3"
+  ],
+  "ultimate": "byakuya_ult",
+  "moves": [
+    {
+      "id": "byakuya_n0",
+      "name": "Petal Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A crisp jab thrown with the blade still sheathed, precise as a court bow.",
+      "animation": "byakuya_anim_n0",
+      "startup": 3,
+      "active": 4,
+      "recovery": 8,
+      "duration": 15,
+      "damage": 31,
+      "reach": 1.29,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.81,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.48,
+      "hitstun": 15,
+      "blockstun": 13,
+      "hitstop": 4,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.21,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "byakuya_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        15
+      ],
+      "lunge": {
+        "tick": 1,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 6,
+          "offsetX": 0.81,
+          "offsetY": 1.41,
+          "offsetZ": 0.01,
+          "radius": 0.48,
+          "damage": 31,
+          "hitLevel": "mid",
+          "hitstun": 15,
+          "blockstun": 13,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.21,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_n1",
+      "name": "Sleeve Flick",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A sleeve-weighted palm that redirects the opponent’s center of gravity.",
+      "animation": "byakuya_anim_n1",
+      "startup": 4,
+      "active": 3,
+      "recovery": 9,
+      "duration": 16,
+      "damage": 37,
+      "reach": 1.27,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.79,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.48,
+      "hitstun": 17,
+      "blockstun": 14,
+      "hitstop": 5,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.36,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "byakuya_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "byakuya_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        16
+      ],
+      "lunge": {
+        "tick": 2,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 6,
+          "offsetX": 0.79,
+          "offsetY": 1.39,
+          "offsetZ": 0.03,
+          "radius": 0.48,
+          "damage": 37,
+          "hitLevel": "mid",
+          "hitstun": 17,
+          "blockstun": 14,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.36,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_n2",
+      "name": "Rising Bloom",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A rising cut that opens the guard like a flower forced into bloom.",
+      "animation": "byakuya_anim_n2",
+      "startup": 6,
+      "active": 4,
+      "recovery": 13,
+      "duration": 23,
+      "damage": 46,
+      "reach": 1.23,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.76,
+      "hitOffsetY": 1.43,
+      "hitRadius": 0.47,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.32,
+        "y": 9.87
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "byakuya_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "byakuya_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        5,
+        23
+      ],
+      "lunge": {
+        "tick": 4,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.76,
+          "offsetY": 1.43,
+          "offsetZ": 0.03,
+          "radius": 0.47,
+          "damage": 46,
+          "hitLevel": "mid",
+          "hitstun": 24,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.32,
+            "y": 9.87
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_n3",
+      "name": "Whip Cut",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A long horizontal cut that bends the air into a ribbon of displaced petals.",
+      "animation": "byakuya_anim_n3",
+      "startup": 10,
+      "active": 6,
+      "recovery": 18,
+      "duration": 34,
+      "damage": 73,
+      "reach": 1.72,
+      "hitLevel": "mid",
+      "hitOffsetX": 1.09,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.63,
+      "hitstun": 27,
+      "blockstun": 20,
+      "hitstop": 7,
+      "guardDamage": 19,
+      "knockback": {
+        "x": 6.51,
+        "y": 4.38
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "byakuya_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "whip",
+      "totalHits": 1,
+      "chainWindow": [
+        9,
+        34
+      ],
+      "lunge": {
+        "tick": 6,
+        "speed": 5.7,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 15,
+          "offsetX": 1.09,
+          "offsetY": 1.37,
+          "offsetZ": 0.01,
+          "radius": 0.63,
+          "damage": 73,
+          "hitLevel": "mid",
+          "hitstun": 27,
+          "blockstun": 20,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.51,
+            "y": 4.38
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 19,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_n4",
+      "name": "Crescent Step",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A single step and a descending cut that arrives before the step is finished.",
+      "animation": "byakuya_anim_n4",
+      "startup": 9,
+      "active": 5,
+      "recovery": 17,
+      "duration": 31,
+      "damage": 56,
+      "reach": 1.57,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.98,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.59,
+      "hitstun": 22,
+      "blockstun": 17,
+      "hitstop": 6,
+      "guardDamage": 15,
+      "knockback": {
+        "x": 3.86,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "weaponSlash",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 10.2,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.98,
+          "offsetY": 1.41,
+          "offsetZ": -0.03,
+          "radius": 0.59,
+          "damage": 56,
+          "hitLevel": "overhead",
+          "hitstun": 22,
+          "blockstun": 17,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.86,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 15,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_n5",
+      "name": "Falling Petal",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A low sweep disguised as a turn, polite until it reaches the ankles.",
+      "animation": "byakuya_anim_n5",
+      "startup": 8,
+      "active": 6,
+      "recovery": 15,
+      "duration": 29,
+      "damage": 40,
+      "reach": 1.57,
+      "hitLevel": "low",
+      "hitOffsetX": 0.99,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.58,
+      "hitstun": 19,
+      "blockstun": 16,
+      "hitstop": 6,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 5.92,
+        "y": 4.12
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 13,
+          "offsetX": 0.99,
+          "offsetY": 0.26,
+          "offsetZ": 0.03,
+          "radius": 0.58,
+          "damage": 40,
+          "hitLevel": "low",
+          "hitstun": 19,
+          "blockstun": 16,
+          "hitstop": 6,
+          "knockback": {
+            "x": 5.92,
+            "y": 4.12
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 10,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_n6",
+      "name": "Air Petal",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A light airborne kick that keeps him at the exact distance he prefers.",
+      "animation": "byakuya_anim_n6",
+      "startup": 3,
+      "active": 5,
+      "recovery": 7,
+      "duration": 15,
+      "damage": 39,
+      "reach": 1.26,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.79,
+      "hitOffsetY": 1.13,
+      "hitRadius": 0.47,
+      "hitstun": 16,
+      "blockstun": 14,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.41,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "byakuya_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        15
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 7,
+          "offsetX": 0.79,
+          "offsetY": 1.13,
+          "offsetZ": 0.02,
+          "radius": 0.47,
+          "damage": 39,
+          "hitLevel": "mid",
+          "hitstun": 16,
+          "blockstun": 14,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.41,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_n7",
+      "name": "Descending Garden",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A downward cut that scatters the opponent’s guard like wind through a garden.",
+      "animation": "byakuya_anim_n7",
+      "startup": 9,
+      "active": 5,
+      "recovery": 14,
+      "duration": 28,
+      "damage": 66,
+      "reach": 1.19,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.66,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.53,
+      "hitstun": 27,
+      "blockstun": 20,
+      "hitstop": 7,
+      "guardDamage": 17,
+      "knockback": {
+        "x": 6.39,
+        "y": -5.82
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 7,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.66,
+          "offsetY": 0.55,
+          "offsetZ": 0.01,
+          "radius": 0.53,
+          "damage": 66,
+          "hitLevel": "overhead",
+          "hitstun": 27,
+          "blockstun": 20,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.39,
+            "y": -5.82
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 17,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_s0",
+      "name": "Senbonzakura",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "The blade dissolves into a school of petal-thin edges that swim toward the opponent.",
+      "animation": "byakuya_anim_s0",
+      "startup": 10,
+      "active": 3,
+      "recovery": 27,
+      "duration": 40,
+      "damage": 10,
+      "reach": 1.29,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.89,
+      "hitOffsetY": 1.35,
+      "hitRadius": 0.4,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 240,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "projectile",
+        "element": "blade",
+        "damage": 64,
+        "speed": 14,
+        "radius": 0.4,
+        "projectileLife": 74,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffb7d0",
+        "accent": "#d98aa6",
+        "hits": 1,
+        "variantTag": "blade:projectile",
+        "variant": 5
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 12,
+          "offsetX": 0.89,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.4,
+          "damage": 10,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_s1",
+      "name": "Flash Step",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A shunpo so clean that the afterimage finishes the bow for him.",
+      "animation": "byakuya_anim_s1",
+      "startup": 6,
+      "active": 4,
+      "recovery": 34,
+      "duration": 44,
+      "damage": 48,
+      "reach": 1.44,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.95,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.49,
+      "hitstun": 32,
+      "blockstun": 17,
+      "hitstop": 10,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 12,
+      "cooldownTicks": 180,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "teleport",
+        "element": "spirit",
+        "damage": 48,
+        "speed": 0,
+        "radius": 0.49,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 4.2,
+        "color": "#ffb7d0",
+        "accent": "#d98aa6",
+        "hits": 1,
+        "variantTag": "spirit:teleport",
+        "variant": 41
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": [
+        2,
+        4
+      ],
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.95,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.49,
+          "damage": 48,
+          "hitLevel": "mid",
+          "hitstun": 32,
+          "blockstun": 17,
+          "hitstop": 10,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_s2",
+      "name": "Petal Shield",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "The petals gather into a spinning wall; the attacker’s momentum becomes their punishment.",
+      "animation": "byakuya_anim_s2",
+      "startup": 16,
+      "active": 4,
+      "recovery": 21,
+      "duration": 41,
+      "damage": 56,
+      "reach": 1.42,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.9,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.52,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 300,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "counter",
+        "element": "blade",
+        "damage": 56,
+        "speed": 0,
+        "radius": 2.2,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffb7d0",
+        "accent": "#d98aa6",
+        "hits": 1,
+        "variantTag": "blade:counter",
+        "variant": 4
+      },
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": [
+        4,
+        14
+      ],
+      "hits": [
+        {
+          "start": 16,
+          "end": 19,
+          "offsetX": 0.9,
+          "offsetY": 1.4,
+          "offsetZ": 0,
+          "radius": 0.52,
+          "damage": 56,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_s3",
+      "name": "Gokei",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "A sphere of petal blades closes from every direction, leaving no elegant way out.",
+      "animation": "byakuya_anim_s3",
+      "startup": 18,
+      "active": 4,
+      "recovery": 48,
+      "duration": 70,
+      "damage": 27,
+      "reach": 1.99,
+      "hitLevel": "low",
+      "hitOffsetX": 1.23,
+      "hitOffsetY": 0.37,
+      "hitRadius": 0.76,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 5,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 35,
+      "cooldownTicks": 420,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "zone",
+        "element": "blade",
+        "damage": 122,
+        "speed": 0,
+        "radius": 2.6,
+        "projectileLife": 0,
+        "zoneRadius": 1.8,
+        "zoneDelay": 32,
+        "teleportDistance": 0,
+        "color": "#ffb7d0",
+        "accent": "#d98aa6",
+        "hits": 1,
+        "variantTag": "blade:zone",
+        "variant": 7
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 18,
+          "end": 21,
+          "offsetX": 1.23,
+          "offsetY": 0.37,
+          "offsetZ": 0,
+          "radius": 0.76,
+          "damage": 27,
+          "hitLevel": "low",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 5,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "byakuya_ult",
+      "name": "Shukei Hakuteiken",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "Every petal condenses into a single white blade and a single perfect line.",
+      "animation": "byakuya_ult_finish",
+      "startup": 342,
+      "active": 1,
+      "recovery": 197,
+      "duration": 540,
+      "damage": 400,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "blade",
+        "damage": 400,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffb7d0",
+        "accent": "#d98aa6",
+        "hits": 1,
+        "variantTag": "beam",
+        "variant": 1
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 342,
+          "end": 342,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 400,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Shikai",
+      "shortName": "SHIKAI",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.1,
+        "defense": 1.02,
+        "speed": 1.05
+      },
+      "upgradedSpecial": "byakuya_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#ff9ec4",
+      "vfxTags": [
+        "aura",
+        "petals",
+        "shikai"
+      ],
+      "appearance": {
+        "hairColor": "#0e0c14",
+        "eyeColor": "#9fb2d8",
+        "accent": "#ffe8f1"
+      }
+    },
+    {
+      "name": "Bankai",
+      "shortName": "BANKAI",
+      "unlockMastery": 15,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.24,
+        "defense": 1.08,
+        "speed": 1.12
+      },
+      "upgradedSpecial": "byakuya_s0",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#ff6f9e",
+      "vfxTags": [
+        "aura",
+        "petals",
+        "bankai",
+        "twoRows"
+      ],
+      "appearance": {
+        "hairColor": "#0e0c14",
+        "eyeColor": "#b9a7d8",
+        "accent": "#e8ddf2"
+      }
+    },
+    {
+      "name": "Senkei",
+      "shortName": "SENKEI",
+      "unlockMastery": 38,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.38,
+        "defense": 1.14,
+        "speed": 1.18
+      },
+      "upgradedSpecial": "byakuya_s3",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#ff4f86",
+      "vfxTags": [
+        "petals",
+        "bladeRows",
+        "crimsonPetals"
+      ],
+      "appearance": {
+        "hairColor": "#0e0c14",
+        "eyeColor": "#ff9ec4",
+        "accent": "#f8ecff"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Land a 12-hit combo in a single round.",
+    "metric": "combo",
+    "target": 12,
+    "rewardXp": 600,
+    "rewardCurrency": 200
+  },
+  "unlockCost": 750
+}

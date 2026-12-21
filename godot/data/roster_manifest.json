@@ -1,0 +1,236 @@
+{
+  "starters": [
+    "goku",
+    "luffy",
+    "naruto",
+    "jotaro",
+    "ichigo"
+  ],
+  "fighters": [
+    {
+      "id": "goku",
+      "universe": "dragonball",
+      "name": "Goku",
+      "archetype": "balanced",
+      "unlockCost": 0,
+      "formCount": 6,
+      "moveCount": 13
+    },
+    {
+      "id": "vegeta",
+      "universe": "dragonball",
+      "name": "Vegeta",
+      "archetype": "rushdown",
+      "unlockCost": 500,
+      "formCount": 5,
+      "moveCount": 13
+    },
+    {
+      "id": "broly",
+      "universe": "dragonball",
+      "name": "Broly",
+      "archetype": "grappler",
+      "unlockCost": 900,
+      "formCount": 3,
+      "moveCount": 13
+    },
+    {
+      "id": "gohan",
+      "universe": "dragonball",
+      "name": "Gohan",
+      "archetype": "speed",
+      "unlockCost": 650,
+      "formCount": 4,
+      "moveCount": 13
+    },
+    {
+      "id": "frieza",
+      "universe": "dragonball",
+      "name": "Frieza",
+      "archetype": "zoner",
+      "unlockCost": 800,
+      "formCount": 3,
+      "moveCount": 13
+    },
+    {
+      "id": "luffy",
+      "universe": "onepiece",
+      "name": "Luffy",
+      "archetype": "rushdown",
+      "unlockCost": 0,
+      "formCount": 5,
+      "moveCount": 13
+    },
+    {
+      "id": "zoro",
+      "universe": "onepiece",
+      "name": "Zoro",
+      "archetype": "weapon",
+      "unlockCost": 550,
+      "formCount": 3,
+      "moveCount": 13
+    },
+    {
+      "id": "sanji",
+      "universe": "onepiece",
+      "name": "Sanji",
+      "archetype": "speed",
+      "unlockCost": 600,
+      "formCount": 2,
+      "moveCount": 13
+    },
+    {
+      "id": "shanks",
+      "universe": "onepiece",
+      "name": "Shanks",
+      "archetype": "balanced",
+      "unlockCost": 850,
+      "formCount": 1,
+      "moveCount": 13
+    },
+    {
+      "id": "law",
+      "universe": "onepiece",
+      "name": "Law",
+      "archetype": "trickster",
+      "unlockCost": 750,
+      "formCount": 2,
+      "moveCount": 13
+    },
+    {
+      "id": "naruto",
+      "universe": "naruto",
+      "name": "Naruto",
+      "archetype": "rushdown",
+      "unlockCost": 0,
+      "formCount": 4,
+      "moveCount": 13
+    },
+    {
+      "id": "sasuke",
+      "universe": "naruto",
+      "name": "Sasuke",
+      "archetype": "speed",
+      "unlockCost": 650,
+      "formCount": 4,
+      "moveCount": 13
+    },
+    {
+      "id": "madara",
+      "universe": "naruto",
+      "name": "Madara",
+      "archetype": "tank",
+      "unlockCost": 1000,
+      "formCount": 3,
+      "moveCount": 13
+    },
+    {
+      "id": "kakashi",
+      "universe": "naruto",
+      "name": "Kakashi",
+      "archetype": "balanced",
+      "unlockCost": 600,
+      "formCount": 3,
+      "moveCount": 13
+    },
+    {
+      "id": "obito",
+      "universe": "naruto",
+      "name": "Obito",
+      "archetype": "trickster",
+      "unlockCost": 700,
+      "formCount": 3,
+      "moveCount": 13
+    },
+    {
+      "id": "jotaro",
+      "universe": "jojo",
+      "name": "Jotaro",
+      "archetype": "rushdown",
+      "unlockCost": 0,
+      "formCount": 2,
+      "moveCount": 13
+    },
+    {
+      "id": "dio",
+      "universe": "jojo",
+      "name": "DIO",
+      "archetype": "zoner",
+      "unlockCost": 900,
+      "formCount": 1,
+      "moveCount": 13
+    },
+    {
+      "id": "giorno",
+      "universe": "jojo",
+      "name": "Giorno",
+      "archetype": "trickster",
+      "unlockCost": 800,
+      "formCount": 1,
+      "moveCount": 13
+    },
+    {
+      "id": "josuke",
+      "universe": "jojo",
+      "name": "Josuke",
+      "archetype": "stand",
+      "unlockCost": 600,
+      "formCount": 1,
+      "moveCount": 13
+    },
+    {
+      "id": "diavolo",
+      "universe": "jojo",
+      "name": "Diavolo",
+      "archetype": "speed",
+      "unlockCost": 850,
+      "formCount": 1,
+      "moveCount": 13
+    },
+    {
+      "id": "ichigo",
+      "universe": "bleach",
+      "name": "Ichigo",
+      "archetype": "rushdown",
+      "unlockCost": 0,
+      "formCount": 6,
+      "moveCount": 13
+    },
+    {
+      "id": "aizen",
+      "universe": "bleach",
+      "name": "Aizen",
+      "archetype": "trickster",
+      "unlockCost": 1000,
+      "formCount": 3,
+      "moveCount": 13
+    },
+    {
+      "id": "kenpachi",
+      "universe": "bleach",
+      "name": "Kenpachi",
+      "archetype": "tank",
+      "unlockCost": 700,
+      "formCount": 3,
+      "moveCount": 13
+    },
+    {
+      "id": "byakuya",
+      "universe": "bleach",
+      "name": "Byakuya",
+      "archetype": "speed",
+      "unlockCost": 750,
+      "formCount": 3,
+      "moveCount": 13
+    },
+    {
+      "id": "yamamoto",
+      "universe": "bleach",
+      "name": "Yamamoto",
+      "archetype": "zoner",
+      "unlockCost": 950,
+      "formCount": 2,
+      "moveCount": 13
+    }
+  ]
+}

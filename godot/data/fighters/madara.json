@@ -1,0 +1,1177 @@
+{
+  "id": "madara",
+  "universe": "naruto",
+  "name": "Madara",
+  "archetype": "tank",
+  "stats": {
+    "maxHealth": 1140,
+    "walkSpeed": 5.9,
+    "runSpeed": 7.1,
+    "airSpeed": 5.8,
+    "jumpVelocity": 10.8,
+    "jumpSpeed": 10.8,
+    "weight": 1.14,
+    "damageMultiplier": 1.07,
+    "meterGainMultiplier": 0.96,
+    "energyRegen": 0.048
+  },
+  "style": {
+    "bulk": 1.08,
+    "hairType": "long",
+    "outfit": "armor",
+    "weapon": "gunbai",
+    "palette": {
+      "primary": "#8f1f2b",
+      "secondary": "#3b1118",
+      "accent": "#d4a24c",
+      "skin": "#dcae8a",
+      "hair": "#141219",
+      "energy": "#ff5a3c"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "madara_n0",
+      "madara_n1",
+      "madara_n2"
+    ],
+    "heavy": "madara_n3",
+    "forwardHeavy": "madara_n4",
+    "downHeavy": "madara_n5",
+    "airLight": "madara_n6",
+    "airHeavy": "madara_n7"
+  },
+  "specials": [
+    "madara_s0",
+    "madara_s1",
+    "madara_s2",
+    "madara_s3"
+  ],
+  "ultimate": "madara_ult",
+  "moves": [
+    {
+      "id": "madara_n0",
+      "name": "Iron Knuckle",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "An armored knuckle jab that feels less like a poke and more like a verdict.",
+      "animation": "madara_anim_n0",
+      "startup": 4,
+      "active": 4,
+      "recovery": 9,
+      "duration": 17,
+      "damage": 38,
+      "reach": 1.17,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.72,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.45,
+      "hitstun": 18,
+      "blockstun": 15,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.39,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "madara_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        17
+      ],
+      "lunge": {
+        "tick": 2,
+        "speed": 3.1,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 7,
+          "offsetX": 0.72,
+          "offsetY": 1.44,
+          "offsetZ": 0.01,
+          "radius": 0.45,
+          "damage": 38,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 15,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.39,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "madara_n1",
+      "name": "Gunbai Backhand",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A wide fan backhand that controls space with pure mass.",
+      "animation": "madara_anim_n1",
+      "startup": 7,
+      "active": 5,
+      "recovery": 17,
+      "duration": 29,
+      "damage": 49,
+      "reach": 1.49,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.96,
+      "hitOffsetY": 1.35,
+      "hitRadius": 0.53,
+      "hitstun": 26,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.67,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "madara_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "madara_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "weaponSlash",
+      "totalHits": 1,
+      "chainWindow": [
+        6,
+        29
+      ],
+      "lunge": {
+        "tick": 5,
+        "speed": 3.1,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 7,
+          "end": 11,
+          "offsetX": 0.96,
+          "offsetY": 1.35,
+          "offsetZ": -0.01,
+          "radius": 0.53,
+          "damage": 49,
+          "hitLevel": "mid",
+          "hitstun": 26,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.67,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "madara_n2",
+      "name": "Rising War Fan",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "The gunbai scoops upward and launches the opponent into artillery range.",
+      "animation": "madara_anim_n2",
+      "startup": 8,
+      "active": 4,
+      "recovery": 17,
+      "duration": 29,
+      "damage": 58,
+      "reach": 1.22,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.75,
+      "hitOffsetY": 1.43,
+      "hitRadius": 0.47,
+      "hitstun": 28,
+      "blockstun": 20,
+      "hitstop": 6,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 3.56,
+        "y": 10.26
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "madara_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "madara_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        7,
+        29
+      ],
+      "lunge": {
+        "tick": 6,
+        "speed": 3.1,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 11,
+          "offsetX": 0.75,
+          "offsetY": 1.43,
+          "offsetZ": 0.03,
+          "radius": 0.47,
+          "damage": 58,
+          "hitLevel": "mid",
+          "hitstun": 28,
+          "blockstun": 20,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.56,
+            "y": 10.26
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 12,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "madara_n3",
+      "name": "Crimson Crush",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A planted armor stomp that shakes the floor and ends standing pressure.",
+      "animation": "madara_anim_n3",
+      "startup": 16,
+      "active": 6,
+      "recovery": 21,
+      "duration": 43,
+      "damage": 96,
+      "reach": 1.48,
+      "hitLevel": "low",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.56,
+      "hitstun": 43,
+      "blockstun": 22,
+      "hitstop": 9,
+      "guardDamage": 25,
+      "knockback": {
+        "x": 6.93,
+        "y": 1.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [
+        {
+          "target": "madara_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "stomp",
+      "totalHits": 1,
+      "chainWindow": [
+        15,
+        43
+      ],
+      "lunge": {
+        "tick": 12,
+        "speed": 4.8,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 16,
+          "end": 21,
+          "offsetX": 0.92,
+          "offsetY": 0.26,
+          "offsetZ": -0.02,
+          "radius": 0.56,
+          "damage": 96,
+          "hitLevel": "low",
+          "hitstun": 43,
+          "blockstun": 22,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.93,
+            "y": 1.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 25,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "madara_n4",
+      "name": "Fan-Edge Overhead",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A deliberate fan-edge chop that beats crouch guard from max range.",
+      "animation": "madara_anim_n4",
+      "startup": 12,
+      "active": 6,
+      "recovery": 25,
+      "duration": 43,
+      "damage": 70,
+      "reach": 1.7,
+      "hitLevel": "overhead",
+      "hitOffsetX": 1.03,
+      "hitOffsetY": 1.26,
+      "hitRadius": 0.67,
+      "hitstun": 33,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 18,
+      "knockback": {
+        "x": 4.22,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "greatSlash",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 8,
+        "speed": 8.7,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 17,
+          "offsetX": 1.03,
+          "offsetY": 1.26,
+          "offsetZ": 0.01,
+          "radius": 0.67,
+          "damage": 70,
+          "hitLevel": "overhead",
+          "hitstun": 33,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 4.22,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 18,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "madara_n5",
+      "name": "Armor Sweep",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A heavy low sweep that forces a reaction even from a turtling opponent.",
+      "animation": "madara_anim_n5",
+      "startup": 12,
+      "active": 6,
+      "recovery": 19,
+      "duration": 37,
+      "damage": 53,
+      "reach": 1.56,
+      "hitLevel": "low",
+      "hitOffsetX": 0.98,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.58,
+      "hitstun": 20,
+      "blockstun": 16,
+      "hitstop": 6,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 6.15,
+        "y": 4.22
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 9,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 17,
+          "offsetX": 0.98,
+          "offsetY": 0.26,
+          "offsetZ": -0.01,
+          "radius": 0.58,
+          "damage": 53,
+          "hitLevel": "low",
+          "hitstun": 20,
+          "blockstun": 16,
+          "hitstop": 6,
+          "knockback": {
+            "x": 6.15,
+            "y": 4.22
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 14,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "madara_n6",
+      "name": "Falling Fan",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A descending fan strike that trades a little speed for a lot of air control.",
+      "animation": "madara_anim_n6",
+      "startup": 5,
+      "active": 5,
+      "recovery": 11,
+      "duration": 21,
+      "damage": 49,
+      "reach": 1.34,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.84,
+      "hitOffsetY": 1.09,
+      "hitRadius": 0.5,
+      "hitstun": 25,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.67,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "madara_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        21
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 9,
+          "offsetX": 0.84,
+          "offsetY": 1.09,
+          "offsetZ": -0.01,
+          "radius": 0.5,
+          "damage": 49,
+          "hitLevel": "mid",
+          "hitstun": 25,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.67,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "madara_n7",
+      "name": "Meteor Drop",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A straight-down two-handed smash that leaves a crater and no wake-up.",
+      "animation": "madara_anim_n7",
+      "startup": 12,
+      "active": 6,
+      "recovery": 16,
+      "duration": 34,
+      "damage": 85,
+      "reach": 1.2,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.65,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.55,
+      "hitstun": 39,
+      "blockstun": 22,
+      "hitstop": 9,
+      "guardDamage": 22,
+      "knockback": {
+        "x": 6.73,
+        "y": -6.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 10,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 17,
+          "offsetX": 0.65,
+          "offsetY": 0.55,
+          "offsetZ": -0.02,
+          "radius": 0.55,
+          "damage": 85,
+          "hitLevel": "overhead",
+          "hitstun": 39,
+          "blockstun": 22,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.73,
+            "y": -6.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 22,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "madara_s0",
+      "name": "Fire Style",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "A fan-wide fireball spreads into three burning lanes and forces a commitment.",
+      "animation": "madara_anim_s0",
+      "startup": 10,
+      "active": 3,
+      "recovery": 40,
+      "duration": 53,
+      "damage": 14,
+      "reach": 1.27,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.88,
+      "hitOffsetY": 1.35,
+      "hitRadius": 0.39,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 22,
+      "cooldownTicks": 280,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "projectile",
+        "element": "fire",
+        "damage": 90,
+        "speed": 14,
+        "radius": 0.42,
+        "projectileLife": 74,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ff5a3c",
+        "accent": "#d4a24c",
+        "hits": 1,
+        "variantTag": "fire:projectile",
+        "variant": 23
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 12,
+          "offsetX": 0.88,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 14,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "madara_s1",
+      "name": "Wood Style",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "Roots erupt under the opponent, bind the legs, and drag them into the follow-up.",
+      "animation": "madara_anim_s1",
+      "startup": 8,
+      "active": 14,
+      "recovery": 48,
+      "duration": 70,
+      "damage": 96,
+      "reach": 1.12,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.69,
+      "hitOffsetY": 1.27,
+      "hitRadius": 0.43,
+      "hitstun": 18,
+      "blockstun": 9,
+      "hitstop": 5,
+      "guardDamage": 19,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 26,
+      "cooldownTicks": 330,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "grab",
+        "element": "spirit",
+        "damage": 96,
+        "speed": 6,
+        "radius": 0.49,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ff5a3c",
+        "accent": "#d4a24c",
+        "hits": 2,
+        "variantTag": "spirit:grab",
+        "variant": 40
+      },
+      "motion": "grab",
+      "totalHits": 2,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 8,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 10,
+          "offsetX": 0.69,
+          "offsetY": 1.27,
+          "offsetZ": 0,
+          "radius": 0.43,
+          "damage": 29,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 9,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "heavy"
+        },
+        {
+          "start": 18,
+          "end": 21,
+          "offsetX": 0.84,
+          "offsetY": 0.9,
+          "offsetZ": 0,
+          "radius": 0.53,
+          "damage": 67,
+          "hitLevel": "overhead",
+          "hitstun": 32,
+          "blockstun": 16,
+          "hitstop": 10,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 13,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "madara_s2",
+      "name": "Susanoo",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A crimson ribcage catches the hit, then a spectral fan sweeps the stage.",
+      "animation": "madara_anim_s2",
+      "startup": 16,
+      "active": 4,
+      "recovery": 50,
+      "duration": 70,
+      "damage": 112,
+      "reach": 1.5,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.93,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.57,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 22,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 34,
+      "cooldownTicks": 400,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "counter",
+        "element": "spirit",
+        "damage": 112,
+        "speed": 0,
+        "radius": 0.57,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ff5a3c",
+        "accent": "#d4a24c",
+        "hits": 1,
+        "variantTag": "spirit:counter",
+        "variant": 39
+      },
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": [
+        4,
+        14
+      ],
+      "hits": [
+        {
+          "start": 16,
+          "end": 19,
+          "offsetX": 0.93,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.57,
+          "damage": 112,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 22,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "madara_s3",
+      "name": "Limbo",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "Shadow copies slide out of phase and strike from angles the eye cannot follow.",
+      "animation": "madara_anim_s3",
+      "startup": 14,
+      "active": 4,
+      "recovery": 32,
+      "duration": 50,
+      "damage": 17,
+      "reach": 1.58,
+      "hitLevel": "mid",
+      "hitOffsetX": 1.08,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.5,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 26,
+      "cooldownTicks": 340,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "clone",
+        "element": "void",
+        "damage": 78,
+        "speed": 16,
+        "radius": 0.5,
+        "projectileLife": 40,
+        "zoneRadius": 1.2,
+        "zoneDelay": 14,
+        "teleportDistance": 0,
+        "color": "#ff5a3c",
+        "accent": "#d4a24c",
+        "hits": 1,
+        "variantTag": "void:clone",
+        "variant": 52
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 14,
+          "end": 17,
+          "offsetX": 1.08,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.5,
+          "damage": 17,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "madara_ult",
+      "name": "Tengai Shinsei",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "A hand seal pulls a mountain-sized meteor through the clouds and drops it on the arena.",
+      "animation": "madara_ult_finish",
+      "startup": 392,
+      "active": 1,
+      "recovery": 207,
+      "duration": 600,
+      "damage": 450,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "gravity",
+        "damage": 450,
+        "speed": 0,
+        "radius": 0.71,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ff5a3c",
+        "accent": "#d4a24c",
+        "hits": 1,
+        "variantTag": "meteor",
+        "variant": 35
+      },
+      "motion": "stomp",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 392,
+          "end": 392,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 450,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Eternal Mangekyo",
+      "shortName": "EMS",
+      "unlockMastery": 4,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.12,
+        "defense": 1.08,
+        "speed": 1.04
+      },
+      "upgradedSpecial": "madara_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#c81f2e",
+      "vfxTags": [
+        "aura",
+        "mangekyo",
+        "straightTomoe"
+      ],
+      "appearance": {
+        "hairColor": "#141219",
+        "eyeColor": "#ff2f44",
+        "accent": "#ff9a6b"
+      }
+    },
+    {
+      "name": "Rinnegan",
+      "shortName": "RINNEGAN",
+      "unlockMastery": 18,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.24,
+        "defense": 1.14,
+        "speed": 1.1
+      },
+      "upgradedSpecial": "madara_s3",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#8b5cff",
+      "vfxTags": [
+        "aura",
+        "rinnegan",
+        "limboShadows"
+      ],
+      "appearance": {
+        "hairColor": "#141219",
+        "eyeColor": "#c3b0ff",
+        "accent": "#d8c6ff"
+      }
+    },
+    {
+      "name": "Ten-Tails Jinchuriki",
+      "shortName": "TEN-TAILS",
+      "unlockMastery": 42,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.42,
+        "defense": 1.24,
+        "speed": 1.16
+      },
+      "upgradedSpecial": "madara_s2",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#6d2bb3",
+      "vfxTags": [
+        "aura",
+        "tenTails",
+        "truthOrbs"
+      ],
+      "appearance": {
+        "hairColor": "#ded6e6",
+        "eyeColor": "#ff3b3b",
+        "accent": "#ffcf5a"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Deal 900 damage in a single match.",
+    "metric": "damage",
+    "target": 900,
+    "rewardXp": 800,
+    "rewardCurrency": 250
+  },
+  "unlockCost": 1000
+}

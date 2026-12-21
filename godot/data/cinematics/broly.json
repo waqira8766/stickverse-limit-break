@@ -1,0 +1,730 @@
+{
+	"accent": "#b3ff66",
+	"archetype": "grappler",
+	"beats": [
+		{
+			"kind": "announce",
+			"payload": {
+				"sub": "DRAGONBALL // GRAPPLER",
+				"text": "GIGANTIC CATASTROPHE",
+				"tone": "triumph"
+			},
+			"tick": 0
+		},
+		{
+			"kind": "letterbox",
+			"payload": {
+				"amount": 1.0
+			},
+			"tick": 1
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 40.36,
+				"roll": 0.0,
+				"shot": "low_hero"
+			},
+			"tick": 2
+		},
+		{
+			"kind": "animation",
+			"payload": {
+				"clip": "broly_ult_charge",
+				"layer": 0
+			},
+			"tick": 4
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "ultimate_start",
+				"pitch": 1.04,
+				"volume": 1.0
+			},
+			"tick": 6
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_aura_start",
+				"scale": 2.0,
+				"x": -3.1,
+				"y": 1.0,
+				"z": 0.0
+			},
+			"tick": 9
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.15
+			},
+			"tick": 11
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 32.08,
+				"roll": -4.49,
+				"shot": "low_hero"
+			},
+			"tick": 27
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.29
+			},
+			"tick": 28
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.62
+			},
+			"tick": 29
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "domain_ring",
+				"scale": 1.01,
+				"x": 2.2,
+				"y": 1.01,
+				"z": 0.0
+			},
+			"tick": 30
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 0.94,
+				"volume": 0.7
+			},
+			"tick": 31
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.18
+			},
+			"tick": 32
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 28.04,
+				"roll": -2.87,
+				"shot": "over_shoulder"
+			},
+			"tick": 48
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.17
+			},
+			"tick": 49
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 33.74,
+				"roll": -0.82,
+				"shot": "low_hero"
+			},
+			"tick": 71
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.31
+			},
+			"tick": 72
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.64
+			},
+			"tick": 73
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_ground_burst",
+				"scale": 0.94,
+				"x": 1.85,
+				"y": 1.42,
+				"z": 0.0
+			},
+			"tick": 74
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 0.95,
+				"volume": 0.7
+			},
+			"tick": 75
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 30.9,
+				"roll": -5.48,
+				"shot": "low_hero"
+			},
+			"tick": 97
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 35.04,
+				"roll": -1.72,
+				"shot": "low_hero"
+			},
+			"tick": 115
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.26
+			},
+			"tick": 116
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.73
+			},
+			"tick": 117
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_hit",
+				"scale": 1.31,
+				"x": 2.54,
+				"y": 1.29,
+				"z": 0.0
+			},
+			"tick": 118
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 0.96,
+				"volume": 0.7
+			},
+			"tick": 119
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.13
+			},
+			"tick": 120
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 41.68,
+				"roll": 4.43,
+				"shot": "low_hero"
+			},
+			"tick": 139
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.14
+			},
+			"tick": 140
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 30.09,
+				"roll": -0.34,
+				"shot": "over_shoulder"
+			},
+			"tick": 159
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 32.09,
+				"roll": 0.36,
+				"shot": "slam_down"
+			},
+			"tick": 176
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.2
+			},
+			"tick": 177
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 36.27,
+				"roll": -4.19,
+				"shot": "slam_down"
+			},
+			"tick": 191
+		},
+		{
+			"kind": "hold",
+			"payload": {
+				"ticks": 17
+			},
+			"tick": 192
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 36.83,
+				"roll": -2.81,
+				"shot": "low_hero"
+			},
+			"tick": 216
+		},
+		{
+			"kind": "domain_color",
+			"payload": {
+				"color": "#b78cff",
+				"strength": 0.55
+			},
+			"tick": 250
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_ground_burst",
+				"scale": 2.35,
+				"x": 0.2,
+				"y": 1.08,
+				"z": 0.0
+			},
+			"tick": 252
+		},
+		{
+			"kind": "hold",
+			"payload": {
+				"ticks": 36
+			},
+			"tick": 256
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 40.44,
+				"roll": 1.82,
+				"shot": "low_hero"
+			},
+			"tick": 260
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.22
+			},
+			"tick": 262
+		},
+		{
+			"kind": "animation",
+			"payload": {
+				"clip": "broly_ult_barrage",
+				"layer": 0
+			},
+			"tick": 297
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 24.02,
+				"roll": -0.6,
+				"shot": "slam_down"
+			},
+			"tick": 299
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.3
+			},
+			"tick": 300
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.51
+			},
+			"tick": 301
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "domain_ring",
+				"scale": 1.0,
+				"x": 2.41,
+				"y": 1.14,
+				"z": 0.0
+			},
+			"tick": 302
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 0.9,
+				"volume": 0.7
+			},
+			"tick": 303
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 25.62,
+				"roll": -1.0,
+				"shot": "close_face"
+			},
+			"tick": 309
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 20.26,
+				"roll": 5.93,
+				"shot": "slam_down"
+			},
+			"tick": 314
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.41
+			},
+			"tick": 315
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.69
+			},
+			"tick": 316
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "domain_ring",
+				"scale": 1.29,
+				"x": 1.95,
+				"y": 1.0,
+				"z": 0.0
+			},
+			"tick": 317
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.04,
+				"volume": 0.7
+			},
+			"tick": 318
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 30.41,
+				"roll": 4.11,
+				"shot": "close_face"
+			},
+			"tick": 322
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 20.91,
+				"roll": 4.86,
+				"shot": "slam_down"
+			},
+			"tick": 329
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.53
+			},
+			"tick": 330
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.91
+			},
+			"tick": 331
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "domain_ring",
+				"scale": 1.57,
+				"x": 2.13,
+				"y": 1.29,
+				"z": 0.0
+			},
+			"tick": 332
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.19,
+				"volume": 0.7
+			},
+			"tick": 333
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 24.29,
+				"roll": -3.63,
+				"shot": "close_face"
+			},
+			"tick": 337
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 21.84,
+				"roll": -3.13,
+				"shot": "close_face"
+			},
+			"tick": 344
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.64
+			},
+			"tick": 345
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.8
+			},
+			"tick": 346
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_ground_burst",
+				"scale": 1.86,
+				"x": 2.67,
+				"y": 1.6,
+				"z": 0.0
+			},
+			"tick": 347
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.33,
+				"volume": 0.7
+			},
+			"tick": 348
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 31.62,
+				"roll": 1.91,
+				"shot": "close_face"
+			},
+			"tick": 353
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.7
+			},
+			"tick": 354
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.91
+			},
+			"tick": 355
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_ground_burst",
+				"scale": 2.0,
+				"x": 2.27,
+				"y": 1.73,
+				"z": 0.0
+			},
+			"tick": 356
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.4,
+				"volume": 0.7
+			},
+			"tick": 357
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": true,
+				"strength": 0.9
+			},
+			"tick": 394
+		},
+		{
+			"kind": "flash",
+			"payload": {
+				"color": "#ffffff",
+				"opacity": 0.9
+			},
+			"tick": 395
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.95
+			},
+			"tick": 396
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 1.0
+			},
+			"tick": 397
+		},
+		{
+			"kind": "animation",
+			"payload": {
+				"clip": "broly_ult_finish",
+				"layer": 0
+			},
+			"tick": 412
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 30.01,
+				"roll": 1.18,
+				"shot": "slam_down"
+			},
+			"tick": 414
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_ground_burst",
+				"scale": 3.0,
+				"x": 2.6,
+				"y": 0.1,
+				"z": 0.0
+			},
+			"tick": 417
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.95
+			},
+			"tick": 419
+		},
+		{
+			"kind": "hold",
+			"payload": {
+				"ticks": 17
+			},
+			"tick": 421
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "ultimate_finish",
+				"pitch": 0.96,
+				"volume": 1.2
+			},
+			"tick": 423
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_finish",
+				"scale": 3.0,
+				"x": 0.2,
+				"y": 1.28,
+				"z": 0.0
+			},
+			"tick": 425
+		},
+		{
+			"kind": "flash",
+			"payload": {
+				"color": "#ffffff",
+				"opacity": 0.95
+			},
+			"tick": 427
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 1.0
+			},
+			"tick": 429
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.8
+			},
+			"tick": 431
+		},
+		{
+			"kind": "damage",
+			"payload": {
+				"amount": 464,
+				"unblockable": true
+			},
+			"tick": 480
+		}
+	],
+	"color": "#b78cff",
+	"duration_ticks": 480,
+	"id": "broly",
+	"source": "generated",
+	"subtitle": "DRAGONBALL // GRAPPLER",
+	"title": "GIGANTIC CATASTROPHE",
+	"tone": "triumph",
+	"version": 1
+}

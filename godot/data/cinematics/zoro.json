@@ -1,0 +1,765 @@
+{
+	"accent": "#8fe36b",
+	"archetype": "weapon",
+	"beats": [
+		{
+			"kind": "announce",
+			"payload": {
+				"sub": "ONEPIECE // WEAPON",
+				"text": "KING OF HELL THREE-SWORD SERPENT",
+				"tone": "hero"
+			},
+			"tick": 0
+		},
+		{
+			"kind": "letterbox",
+			"payload": {
+				"amount": 1.0
+			},
+			"tick": 1
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 31.12,
+				"roll": 0.0,
+				"shot": "wide_establish"
+			},
+			"tick": 2
+		},
+		{
+			"kind": "animation",
+			"payload": {
+				"clip": "zoro_ult_charge",
+				"layer": 0
+			},
+			"tick": 4
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "ultimate_start",
+				"pitch": 0.98,
+				"volume": 1.0
+			},
+			"tick": 6
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_aura_start",
+				"scale": 2.0,
+				"x": -3.1,
+				"y": 1.0,
+				"z": 0.0
+			},
+			"tick": 9
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.12
+			},
+			"tick": 11
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 28.74,
+				"roll": -0.34,
+				"shot": "spin_orbit"
+			},
+			"tick": 23
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.51
+			},
+			"tick": 24
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.44
+			},
+			"tick": 25
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_hit",
+				"scale": 1.22,
+				"x": 1.93,
+				"y": 1.1,
+				"z": 0.0
+			},
+			"tick": 26
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.12,
+				"volume": 0.7
+			},
+			"tick": 27
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 24.21,
+				"roll": -2.94,
+				"shot": "low_hero"
+			},
+			"tick": 41
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.25
+			},
+			"tick": 42
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 32.14,
+				"roll": -5.9,
+				"shot": "low_hero"
+			},
+			"tick": 61
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.33
+			},
+			"tick": 62
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.5
+			},
+			"tick": 63
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_slash",
+				"scale": 1.39,
+				"x": 2.13,
+				"y": 1.72,
+				"z": 0.0
+			},
+			"tick": 64
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 0.93,
+				"volume": 0.7
+			},
+			"tick": 65
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 36.69,
+				"roll": -5.76,
+				"shot": "over_shoulder"
+			},
+			"tick": 85
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.34
+			},
+			"tick": 86
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 30.52,
+				"roll": -8.58,
+				"shot": "close_face"
+			},
+			"tick": 98
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.32
+			},
+			"tick": 99
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.48
+			},
+			"tick": 100
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_slash",
+				"scale": 1.5,
+				"x": 2.19,
+				"y": 1.24,
+				"z": 0.0
+			},
+			"tick": 101
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.13,
+				"volume": 0.7
+			},
+			"tick": 102
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.26
+			},
+			"tick": 103
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 29.18,
+				"roll": -11.23,
+				"shot": "over_shoulder"
+			},
+			"tick": 120
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.35
+			},
+			"tick": 121
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 24.89,
+				"roll": -11.59,
+				"shot": "spin_orbit"
+			},
+			"tick": 133
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.43
+			},
+			"tick": 134
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.54
+			},
+			"tick": 135
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_teleport",
+				"scale": 1.31,
+				"x": 2.41,
+				"y": 1.3,
+				"z": 0.0
+			},
+			"tick": 136
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.04,
+				"volume": 0.7
+			},
+			"tick": 137
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 26.61,
+				"roll": 11.26,
+				"shot": "spin_orbit"
+			},
+			"tick": 150
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.2
+			},
+			"tick": 151
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 36.19,
+				"roll": 4.47,
+				"shot": "low_hero"
+			},
+			"tick": 171
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 26.84,
+				"roll": 10.91,
+				"shot": "close_face"
+			},
+			"tick": 183
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 30.88,
+				"roll": 7.65,
+				"shot": "over_shoulder"
+			},
+			"tick": 201
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.31
+			},
+			"tick": 202
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 34.18,
+				"roll": -11.83,
+				"shot": "low_hero"
+			},
+			"tick": 214
+		},
+		{
+			"kind": "hold",
+			"payload": {
+				"ticks": 13
+			},
+			"tick": 215
+		},
+		{
+			"kind": "domain_color",
+			"payload": {
+				"color": "#ff4f74",
+				"strength": 0.52
+			},
+			"tick": 281
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_slash",
+				"scale": 2.96,
+				"x": 0.2,
+				"y": 1.33,
+				"z": 0.0
+			},
+			"tick": 283
+		},
+		{
+			"kind": "hold",
+			"payload": {
+				"ticks": 33
+			},
+			"tick": 286
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 35.84,
+				"roll": -9.14,
+				"shot": "spin_orbit"
+			},
+			"tick": 288
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.24
+			},
+			"tick": 290
+		},
+		{
+			"kind": "animation",
+			"payload": {
+				"clip": "zoro_ult_barrage",
+				"layer": 0
+			},
+			"tick": 334
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 19.4,
+				"roll": -2.83,
+				"shot": "impact_push"
+			},
+			"tick": 336
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.3
+			},
+			"tick": 337
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.6
+			},
+			"tick": 338
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_slash",
+				"scale": 1.0,
+				"x": 2.54,
+				"y": 1.67,
+				"z": 0.0
+			},
+			"tick": 339
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 0.9,
+				"volume": 0.7
+			},
+			"tick": 340
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 28.58,
+				"roll": -0.94,
+				"shot": "close_face"
+			},
+			"tick": 345
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 18.26,
+				"roll": 7.57,
+				"shot": "spin_orbit"
+			},
+			"tick": 348
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.41
+			},
+			"tick": 349
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.62
+			},
+			"tick": 350
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_slash",
+				"scale": 1.29,
+				"x": 2.49,
+				"y": 1.13,
+				"z": 0.0
+			},
+			"tick": 351
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.04,
+				"volume": 0.7
+			},
+			"tick": 352
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 18.51,
+				"roll": 5.99,
+				"shot": "close_face"
+			},
+			"tick": 357
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 23.63,
+				"roll": 11.27,
+				"shot": "close_face"
+			},
+			"tick": 360
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.53
+			},
+			"tick": 361
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.52
+			},
+			"tick": 362
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_teleport",
+				"scale": 1.57,
+				"x": 2.07,
+				"y": 1.77,
+				"z": 0.0
+			},
+			"tick": 363
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.19,
+				"volume": 0.7
+			},
+			"tick": 364
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 18.78,
+				"roll": 7.32,
+				"shot": "spin_orbit"
+			},
+			"tick": 367
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 23.99,
+				"roll": -11.94,
+				"shot": "impact_push"
+			},
+			"tick": 371
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.64
+			},
+			"tick": 372
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.62
+			},
+			"tick": 373
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_slash",
+				"scale": 1.86,
+				"x": 2.63,
+				"y": 1.15,
+				"z": 0.0
+			},
+			"tick": 374
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.33,
+				"volume": 0.7
+			},
+			"tick": 375
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 22.58,
+				"roll": 5.85,
+				"shot": "close_face"
+			},
+			"tick": 379
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.7
+			},
+			"tick": 380
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.42
+			},
+			"tick": 381
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_hit",
+				"scale": 2.0,
+				"x": 2.34,
+				"y": 1.18,
+				"z": 0.0
+			},
+			"tick": 382
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.4,
+				"volume": 0.7
+			},
+			"tick": 383
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": true,
+				"strength": 0.9
+			},
+			"tick": 443
+		},
+		{
+			"kind": "flash",
+			"payload": {
+				"color": "#ffffff",
+				"opacity": 0.9
+			},
+			"tick": 444
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.8
+			},
+			"tick": 445
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 1.0
+			},
+			"tick": 446
+		},
+		{
+			"kind": "animation",
+			"payload": {
+				"clip": "zoro_ult_finish",
+				"layer": 0
+			},
+			"tick": 464
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 20.47,
+				"roll": -5.35,
+				"shot": "impact_push"
+			},
+			"tick": 466
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "ultimate_finish",
+				"pitch": 1.05,
+				"volume": 1.2
+			},
+			"tick": 468
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_finish",
+				"scale": 3.0,
+				"x": 0.2,
+				"y": 1.51,
+				"z": 0.0
+			},
+			"tick": 470
+		},
+		{
+			"kind": "flash",
+			"payload": {
+				"color": "#ffffff",
+				"opacity": 0.95
+			},
+			"tick": 472
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 1.0
+			},
+			"tick": 474
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.8
+			},
+			"tick": 476
+		},
+		{
+			"kind": "damage",
+			"payload": {
+				"amount": 389,
+				"unblockable": true
+			},
+			"tick": 540
+		}
+	],
+	"color": "#ff4f74",
+	"duration_ticks": 540,
+	"id": "zoro",
+	"source": "generated",
+	"subtitle": "ONEPIECE // WEAPON",
+	"title": "KING OF HELL THREE-SWORD SERPENT",
+	"tone": "hero",
+	"version": 1
+}

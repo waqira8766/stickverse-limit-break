@@ -1,0 +1,187 @@
+# CI for the Godot 4.8 rebuild (verification only).
+#
+# APPROVAL GATE: this workflow verifies and builds artifacts ONLY.
+# It never deploys, publishes, or uploads to any host. Per AGENTS.md,
+# no deployment (GitHub Pages or otherwise) may happen without explicit
+# user approval — any deploy step must live in a separate, manually
+# triggered (workflow_dispatch / environment-protected) workflow.
+#
+# Triggers are path-filtered so the Godot jobs run only when the Godot
+# project changes, and the browser job only when browser sources change.
+
+name: godot-verify
+
+on:
+  push:
+    paths:
+      - 'godot/**'
+      - '.github/workflows/godot.yml'
+  pull_request:
+    paths:
+      - 'godot/**'
+      - '.github/workflows/godot.yml'
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_ZIP: Godot_v4.8-stable_linux.x86_64.zip
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+
+jobs:
+  godot-verify:
+    name: Godot 4.8 headless verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Godot 4.8-stable headless
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/godot-bin
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Install Godot headless
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/godot-bin
+          if [ ! -x "/tmp/godot-bin/godot" ]; then
+            echo "Downloading $GODOT_URL"
+            curl -fL --retry 3 -o "/tmp/$GODOT_ZIP" "$GODOT_URL"
+            unzip -o "/tmp/$GODOT_ZIP" -d /tmp/godot-bin
+            mv "/tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64" /tmp/godot-bin/godot
+            chmod +x /tmp/godot-bin/godot
+          fi
+          /tmp/godot-bin/godot --version
+
+      - name: Import project (headless)
+        run: /tmp/godot-bin/godot --headless --path godot --import
+
+      - name: Run orchestrator test suite
+        run: |
+          set -euo pipefail
+          /tmp/godot-bin/godot --headless --path godot -s tests/run_tests.gd
+
+      - name: Run every SceneTree test script
+        run: |
+          set -uo pipefail
+          # Each tests/*_test.gd is a standalone `extends SceneTree` script;
+          # run them all and collect results. A non-zero exit marks a failure,
+          # but we keep going so the summary lists every suite.
+          total=0
+          failed=0
+          failed_names=""
+          for f in godot/tests/*_test.gd; do
+            [ -e "$f" ] || continue
+            if ! grep -q '^extends SceneTree' "$f"; then
+              echo "SKIP (not a SceneTree script): $f"
+              continue
+            fi
+            total=$((total + 1))
+            echo "=== RUN: $f ==="
+            if /tmp/godot-bin/godot --headless --path godot -s "${f#godot/}"; then
+              echo "PASS: $f"
+            else
+              echo "FAIL: $f"
+              failed=$((failed + 1))
+              failed_names="$failed_names $f"
+            fi
+          done
+          echo "Test suites: $total total, $failed failed"
+          [ -n "$failed_names" ] && echo "Failed:$failed_names"
+          # Fail the job (and collect_results) if any suite failed.
+          exit "$([ "$failed" -eq 0 ] && echo 0 || echo 1)"
+
+      - name: Collect verification results
+        if: always()
+        run: |
+          {
+            echo "## Godot verify summary"
+            echo "- Import: headless --import completed (job result above)"
+            echo "- Orchestrator: tests/run_tests.gd"
+            echo "- Suites: every godot/tests/*_test.gd with \`extends SceneTree\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  godot-export-linux:
+    name: Export Linux Desktop build (artifact only)
+    needs: godot-verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Godot 4.8-stable headless
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/godot-bin
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Install Godot headless
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/godot-bin
+          if [ ! -x "/tmp/godot-bin/godot" ]; then
+            curl -fL --retry 3 -o "/tmp/$GODOT_ZIP" "$GODOT_URL"
+            unzip -o "/tmp/$GODOT_ZIP" -d /tmp/godot-bin
+            mv "/tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64" /tmp/godot-bin/godot
+            chmod +x /tmp/godot-bin/godot
+          fi
+          /tmp/godot-bin/godot --version
+
+      - name: Install export templates
+        run: |
+          set -euo pipefail
+          TPL_ZIP="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          curl -fL --retry 3 -o "/tmp/$TPL_ZIP" \
+            "https://github.com/godotengine/godot/releases/download/4.8-stable/$TPL_ZIP"
+          mkdir -p ~/.local/share/godot/export_templates
+          unzip -o "/tmp/$TPL_ZIP" -d /tmp/tpl
+          cp -r /tmp/tpl/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}/
+
+      - name: Export release (Linux Desktop preset)
+        # Artifact-only: the binary is uploaded below, never published/deployed.
+        run: |
+          set -euo pipefail
+          mkdir -p godot/builds/linux
+          /tmp/godot-bin/godot --headless --path godot \
+            --export-release "Linux Desktop" godot/builds/linux/stickverse.x86_64
+
+      - name: Upload export artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-linux-desktop-release
+          path: godot/builds/linux/stickverse.x86_64
+          if-no-files-found: error
+          retention-days: 14
+
+  # Browser gates: typecheck + unit tests + build only.
+  # Playwright E2E is deliberately NOT run here (slow/flaky in CI). To enable
+  # it, run it manually via workflow_dispatch in a dedicated workflow.
+  browser-verify:
+    name: Browser gates (typecheck, test, build)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit/integration tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build

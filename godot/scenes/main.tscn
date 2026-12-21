@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3 uid="uid://stickverse_main"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[sub_resource type="Environment" id="Environment_scaffold"]
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.3, 0.42, 1)
+ambient_light_energy = 1.2
+background_mode = 1
+background_color = Color(0.05, 0.047, 0.078, 1)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_scaffold")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 8, -6)
+light_color = Color(1, 0.96, 0.9, 1)
+shadow_enabled = true
+
+[node name="DebugLabel" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 900.0
+offset_bottom = 68.0
+theme_override_font_sizes/font_size = 28

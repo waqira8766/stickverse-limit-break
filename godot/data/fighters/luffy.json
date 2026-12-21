@@ -1,0 +1,1424 @@
+{
+  "id": "luffy",
+  "universe": "onepiece",
+  "name": "Luffy",
+  "archetype": "rushdown",
+  "stats": {
+    "maxHealth": 1000,
+    "walkSpeed": 6.8,
+    "runSpeed": 8.4,
+    "airSpeed": 6.9,
+    "jumpVelocity": 11.8,
+    "jumpSpeed": 11.8,
+    "weight": 0.96,
+    "damageMultiplier": 1,
+    "meterGainMultiplier": 1.06,
+    "energyRegen": 0.053
+  },
+  "style": {
+    "bulk": 0.98,
+    "hairType": "spiky",
+    "outfit": "vest",
+    "weapon": "none",
+    "palette": {
+      "primary": "#d9382f",
+      "secondary": "#2b5fae",
+      "accent": "#f6d365",
+      "skin": "#9a6444",
+      "hair": "#171318",
+      "energy": "#ffe9a8"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "luffy_n0",
+      "luffy_n1",
+      "luffy_n2"
+    ],
+    "heavy": "luffy_n3",
+    "forwardHeavy": "luffy_n4",
+    "downHeavy": "luffy_n5",
+    "airLight": "luffy_n6",
+    "airHeavy": "luffy_n7"
+  },
+  "specials": [
+    "luffy_s0",
+    "luffy_s1",
+    "luffy_s2",
+    "luffy_s3"
+  ],
+  "ultimate": "luffy_ult",
+  "moves": [
+    {
+      "id": "luffy_n0",
+      "name": "Rubber Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A straight arm snaps out like a released slingshot.",
+      "animation": "luffy_anim_n0",
+      "startup": 4,
+      "active": 3,
+      "recovery": 8,
+      "duration": 15,
+      "damage": 32,
+      "reach": 1.39,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.87,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.52,
+      "hitstun": 22,
+      "blockstun": 16,
+      "hitstop": 4,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.23,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "luffy_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        15
+      ],
+      "lunge": {
+        "tick": 2,
+        "speed": 3.7,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 6,
+          "offsetX": 0.87,
+          "offsetY": 1.44,
+          "offsetZ": 0.03,
+          "radius": 0.52,
+          "damage": 32,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 16,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.23,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "luffy_n1",
+      "name": "Coil Whip",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A wind-up backhand that whips around the raised guard.",
+      "animation": "luffy_anim_n1",
+      "startup": 5,
+      "active": 6,
+      "recovery": 14,
+      "duration": 25,
+      "damage": 36,
+      "reach": 1.47,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.95,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.52,
+      "hitstun": 23,
+      "blockstun": 18,
+      "hitstop": 4,
+      "guardDamage": 7,
+      "knockback": {
+        "x": 3.34,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "slash",
+      "chains": [
+        {
+          "target": "luffy_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "luffy_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "whip",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        25
+      ],
+      "lunge": {
+        "tick": 3,
+        "speed": 3.7,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 10,
+          "offsetX": 0.95,
+          "offsetY": 1.37,
+          "offsetZ": -0.01,
+          "radius": 0.52,
+          "damage": 36,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 18,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.34,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "luffy_n2",
+      "name": "Spring Uppercut",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "Compressed legs release into a spiraling rising fist.",
+      "animation": "luffy_anim_n2",
+      "startup": 6,
+      "active": 5,
+      "recovery": 13,
+      "duration": 24,
+      "damage": 50,
+      "reach": 1.35,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.84,
+      "hitOffsetY": 1.47,
+      "hitRadius": 0.51,
+      "hitstun": 27,
+      "blockstun": 20,
+      "hitstop": 5,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.4,
+        "y": 10
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "luffy_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "luffy_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        5,
+        24
+      ],
+      "lunge": {
+        "tick": 4,
+        "speed": 3.7,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 10,
+          "offsetX": 0.84,
+          "offsetY": 1.47,
+          "offsetZ": 0.02,
+          "radius": 0.51,
+          "damage": 50,
+          "hitLevel": "mid",
+          "hitstun": 27,
+          "blockstun": 20,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.4,
+            "y": 10
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "luffy_n3",
+      "name": "Anchor Stomp",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A rubber heel crashes down with the weight of a dropped anchor.",
+      "animation": "luffy_anim_n3",
+      "startup": 11,
+      "active": 6,
+      "recovery": 19,
+      "duration": 36,
+      "damage": 77,
+      "reach": 1.41,
+      "hitLevel": "low",
+      "hitOffsetX": 0.86,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.55,
+      "hitstun": 37,
+      "blockstun": 22,
+      "hitstop": 8,
+      "guardDamage": 15,
+      "knockback": {
+        "x": 6.59,
+        "y": 1.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [
+        {
+          "target": "luffy_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "stomp",
+      "totalHits": 1,
+      "chainWindow": [
+        10,
+        36
+      ],
+      "lunge": {
+        "tick": 7,
+        "speed": 5.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 11,
+          "end": 16,
+          "offsetX": 0.86,
+          "offsetY": 0.26,
+          "offsetZ": 0.03,
+          "radius": 0.55,
+          "damage": 77,
+          "hitLevel": "low",
+          "hitstun": 37,
+          "blockstun": 22,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.59,
+            "y": 1.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 15,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "luffy_n4",
+      "name": "Rocket Headbutt",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A slingshot lunge that leads with the crown of his hat.",
+      "animation": "luffy_anim_n4",
+      "startup": 9,
+      "active": 4,
+      "recovery": 14,
+      "duration": 27,
+      "damage": 59,
+      "reach": 1.62,
+      "hitLevel": "overhead",
+      "hitOffsetX": 1.02,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.6,
+      "hitstun": 29,
+      "blockstun": 20,
+      "hitstop": 7,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 3.93,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 10,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 12,
+          "offsetX": 1.02,
+          "offsetY": 1.44,
+          "offsetZ": -0.02,
+          "radius": 0.6,
+          "damage": 59,
+          "hitLevel": "overhead",
+          "hitstun": 29,
+          "blockstun": 20,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.93,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 12,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "luffy_n5",
+      "name": "Tide Sweep",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A low, stretching leg sweep that clips the ankles.",
+      "animation": "luffy_anim_n5",
+      "startup": 6,
+      "active": 6,
+      "recovery": 16,
+      "duration": 28,
+      "damage": 46,
+      "reach": 1.6,
+      "hitLevel": "low",
+      "hitOffsetX": 1.03,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.57,
+      "hitstun": 29,
+      "blockstun": 21,
+      "hitstop": 6,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 6.03,
+        "y": 4.17
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 3,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 11,
+          "offsetX": 1.03,
+          "offsetY": 0.26,
+          "offsetZ": 0.03,
+          "radius": 0.57,
+          "damage": 46,
+          "hitLevel": "low",
+          "hitstun": 29,
+          "blockstun": 21,
+          "hitstop": 6,
+          "knockback": {
+            "x": 6.03,
+            "y": 4.17
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 9,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "luffy_n6",
+      "name": "Sky Snap",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "An airborne snap kick that retracts as fast as it fires.",
+      "animation": "luffy_anim_n6",
+      "startup": 3,
+      "active": 4,
+      "recovery": 8,
+      "duration": 15,
+      "damage": 40,
+      "reach": 1.36,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.86,
+      "hitOffsetY": 1.12,
+      "hitRadius": 0.5,
+      "hitstun": 23,
+      "blockstun": 17,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.44,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "luffy_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        15
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 6,
+          "offsetX": 0.86,
+          "offsetY": 1.12,
+          "offsetZ": -0.02,
+          "radius": 0.5,
+          "damage": 40,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 17,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.44,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "luffy_n7",
+      "name": "Meteor Axe",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A rubber axe kick that folds the opponent toward the floor.",
+      "animation": "luffy_anim_n7",
+      "startup": 8,
+      "active": 5,
+      "recovery": 17,
+      "duration": 30,
+      "damage": 71,
+      "reach": 1.24,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.74,
+      "hitOffsetY": 1.2,
+      "hitRadius": 0.5,
+      "hitstun": 35,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 6.48,
+        "y": 4.37
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "axeKick",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 12,
+          "offsetX": 0.74,
+          "offsetY": 1.2,
+          "offsetZ": 0.02,
+          "radius": 0.5,
+          "damage": 71,
+          "hitLevel": "overhead",
+          "hitstun": 35,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.48,
+            "y": 4.37
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 14,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "luffy_s0",
+      "name": "Gum-Gum Pistol",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "A fist fires across the arena on a rubber tether, then snaps back to guard.",
+      "animation": "luffy_anim_s0",
+      "startup": 8,
+      "active": 3,
+      "recovery": 42,
+      "duration": 53,
+      "damage": 12,
+      "reach": 1.27,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.89,
+      "hitOffsetY": 1.33,
+      "hitRadius": 0.38,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 240,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "projectile",
+        "element": "energy",
+        "damage": 72,
+        "speed": 14,
+        "radius": 0.39,
+        "projectileLife": 74,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffe9a8",
+        "accent": "#f6d365",
+        "hits": 1,
+        "variantTag": "energy:projectile",
+        "variant": 14
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 10,
+          "offsetX": 0.89,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 12,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "luffy_s1",
+      "name": "Gum-Gum Gatling",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "Hundreds of stretched punches blur into a wall of knuckles.",
+      "animation": "luffy_anim_s1",
+      "startup": 10,
+      "active": 22,
+      "recovery": 9,
+      "duration": 41,
+      "damage": 96,
+      "reach": 1.32,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.93,
+      "hitOffsetY": 1.38,
+      "hitRadius": 0.39,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 19,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 28,
+      "cooldownTicks": 300,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "barrage",
+        "element": "energy",
+        "damage": 96,
+        "speed": 20,
+        "radius": 0.38,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffe9a8",
+        "accent": "#f6d365",
+        "hits": 7,
+        "variantTag": "energy:barrage",
+        "variant": 10
+      },
+      "motion": "barrage",
+      "totalHits": 7,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 24.7,
+        "ticks": 20,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 11,
+          "offsetX": 0.93,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 9,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "offsetX": 0.96,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 9,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "offsetX": 0.99,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 9,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "offsetX": 1.02,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 9,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "offsetX": 1.05,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 9,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 25,
+          "end": 26,
+          "offsetX": 1.08,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 9,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 28,
+          "end": 31,
+          "offsetX": 1.11,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.51,
+          "damage": 42,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 8,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "luffy_s2",
+      "name": "Red Hawk",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A hardened fist ignites from friction and tears through the gap.",
+      "animation": "luffy_anim_s2",
+      "startup": 10,
+      "active": 16,
+      "recovery": 20,
+      "duration": 46,
+      "damage": 104,
+      "reach": 1.35,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.9,
+      "hitOffsetY": 1.35,
+      "hitRadius": 0.45,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 21,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 25,
+      "cooldownTicks": 330,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "rush",
+        "element": "fire",
+        "damage": 104,
+        "speed": 26,
+        "radius": 0.44,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffe9a8",
+        "accent": "#f6d365",
+        "hits": 4,
+        "variantTag": "fire:rush",
+        "variant": 24
+      },
+      "motion": "barrage",
+      "totalHits": 4,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 28.9,
+        "ticks": 22,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 11,
+          "offsetX": 0.9,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.45,
+          "damage": 19,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "fist"
+        },
+        {
+          "start": 14,
+          "end": 15,
+          "offsetX": 0.93,
+          "offsetY": 1.3,
+          "offsetZ": 0,
+          "radius": 0.45,
+          "damage": 19,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "fist"
+        },
+        {
+          "start": 18,
+          "end": 19,
+          "offsetX": 0.96,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.45,
+          "damage": 19,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "fist"
+        },
+        {
+          "start": 22,
+          "end": 25,
+          "offsetX": 0.99,
+          "offsetY": 1.3,
+          "offsetZ": 0,
+          "radius": 0.57,
+          "damage": 47,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "luffy_s3",
+      "name": "Kong Gun",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "A compressed arm unloads point-blank and drags the target into the blast.",
+      "animation": "luffy_anim_s3",
+      "startup": 14,
+      "active": 14,
+      "recovery": 16,
+      "duration": 44,
+      "damage": 118,
+      "reach": 1.2,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.75,
+      "hitOffsetY": 1.28,
+      "hitRadius": 0.45,
+      "hitstun": 18,
+      "blockstun": 9,
+      "hitstop": 5,
+      "guardDamage": 24,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 30,
+      "cooldownTicks": 360,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "grab",
+        "element": "energy",
+        "damage": 118,
+        "speed": 6,
+        "radius": 0.46,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffe9a8",
+        "accent": "#f6d365",
+        "hits": 2,
+        "variantTag": "energy:grab",
+        "variant": 13
+      },
+      "motion": "grab",
+      "totalHits": 2,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 12,
+        "speed": 8,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 14,
+          "end": 16,
+          "offsetX": 0.75,
+          "offsetY": 1.28,
+          "offsetZ": 0,
+          "radius": 0.45,
+          "damage": 35,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 9,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "heavy"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "offsetX": 0.9,
+          "offsetY": 0.9,
+          "offsetZ": 0,
+          "radius": 0.55,
+          "damage": 83,
+          "hitLevel": "overhead",
+          "hitstun": 32,
+          "blockstun": 16,
+          "hitstop": 10,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 17,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "luffy_ult",
+      "name": "Bajrang Gun",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "A giant haki-clad fist falls out of the sky and turns the arena into a crater.",
+      "animation": "luffy_ult_finish",
+      "startup": 356,
+      "active": 1,
+      "recovery": 183,
+      "duration": 540,
+      "damage": 400,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "haki",
+        "damage": 400,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffe9a8",
+        "accent": "#f6d365",
+        "hits": 1,
+        "variantTag": "meteor",
+        "variant": 35
+      },
+      "motion": "stomp",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 356,
+          "end": 356,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 400,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Gear 2",
+      "shortName": "G2",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.1,
+        "defense": 0.98,
+        "speed": 1.2
+      },
+      "upgradedSpecial": "luffy_s0",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#ff4d4d",
+      "vfxTags": [
+        "steam",
+        "afterimage",
+        "pulse"
+      ],
+      "appearance": {
+        "hairColor": "#171318",
+        "eyeColor": "#ffd36b",
+        "accent": "#ffd9a0"
+      }
+    },
+    {
+      "name": "Gear 3",
+      "shortName": "G3",
+      "unlockMastery": 10,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.26,
+        "defense": 1.12,
+        "speed": 0.94
+      },
+      "upgradedSpecial": "luffy_s3",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#ff7a1a",
+      "vfxTags": [
+        "boneInflate",
+        "dust",
+        "heavyFist"
+      ],
+      "appearance": {
+        "hairColor": "#171318",
+        "eyeColor": "#ffd36b",
+        "accent": "#ffd36b"
+      }
+    },
+    {
+      "name": "Gear 4 Boundman",
+      "shortName": "BOUND",
+      "unlockMastery": 22,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.36,
+        "defense": 1.16,
+        "speed": 1.02
+      },
+      "upgradedSpecial": "luffy_s1",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#e23b32",
+      "vfxTags": [
+        "tension",
+        "steam",
+        "compressed"
+      ],
+      "appearance": {
+        "hairColor": "#171318",
+        "eyeColor": "#ffd36b",
+        "accent": "#2a1526"
+      }
+    },
+    {
+      "name": "Gear 4 Snakeman",
+      "shortName": "SNAKE",
+      "unlockMastery": 36,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.3,
+        "defense": 1.04,
+        "speed": 1.28
+      },
+      "upgradedSpecial": "luffy_s1",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#ff2f5e",
+      "vfxTags": [
+        "tension",
+        "seeking",
+        "afterimage"
+      ],
+      "appearance": {
+        "hairColor": "#171318",
+        "eyeColor": "#ffd36b",
+        "accent": "#ffb36b"
+      }
+    },
+    {
+      "name": "Gear 5",
+      "shortName": "G5",
+      "unlockMastery": 55,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.5,
+        "defense": 1.22,
+        "speed": 1.32
+      },
+      "upgradedSpecial": "luffy_s0",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#f7f2e8",
+      "vfxTags": [
+        "cartoon",
+        "white",
+        "rings",
+        "freedom"
+      ],
+      "appearance": {
+        "hairColor": "#f7f2e8",
+        "eyeColor": "#ff4a3d",
+        "accent": "#ff5a3d"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Land Bajrang Gun in a winning round.",
+    "metric": "ultimate",
+    "target": 1,
+    "rewardXp": 500,
+    "rewardCurrency": 150
+  },
+  "unlockCost": 0
+}

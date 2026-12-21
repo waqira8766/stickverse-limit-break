@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://stickverse_ui_service"]
+
+[ext_resource type="Script" path="res://scripts/ui/ui_service.gd" id="1_service"]
+
+[node name="UiService" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_service")

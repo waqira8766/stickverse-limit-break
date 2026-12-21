@@ -1,0 +1,1241 @@
+{
+  "id": "naruto",
+  "universe": "naruto",
+  "name": "Naruto",
+  "archetype": "rushdown",
+  "stats": {
+    "maxHealth": 1030,
+    "walkSpeed": 6.7,
+    "runSpeed": 8.1,
+    "airSpeed": 6.5,
+    "jumpVelocity": 11.6,
+    "jumpSpeed": 11.6,
+    "weight": 1.03,
+    "damageMultiplier": 1,
+    "meterGainMultiplier": 1.06,
+    "energyRegen": 0.053
+  },
+  "style": {
+    "bulk": 1.02,
+    "hairType": "spiky",
+    "outfit": "gi",
+    "weapon": "none",
+    "palette": {
+      "primary": "#f28a22",
+      "secondary": "#17151d",
+      "accent": "#6f8cff",
+      "skin": "#e8b48c",
+      "hair": "#f2c94c",
+      "energy": "#ffd34d"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "naruto_n0",
+      "naruto_n1",
+      "naruto_n2"
+    ],
+    "heavy": "naruto_n3",
+    "forwardHeavy": "naruto_n4",
+    "downHeavy": "naruto_n5",
+    "airLight": "naruto_n6",
+    "airHeavy": "naruto_n7"
+  },
+  "specials": [
+    "naruto_s0",
+    "naruto_s1",
+    "naruto_s2",
+    "naruto_s3"
+  ],
+  "ultimate": "naruto_ult",
+  "moves": [
+    {
+      "id": "naruto_n0",
+      "name": "Seal-Breaker Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A short snapping jab that tests guard and starts the clone chain.",
+      "animation": "naruto_anim_n0",
+      "startup": 3,
+      "active": 3,
+      "recovery": 9,
+      "duration": 15,
+      "damage": 31,
+      "reach": 1.07,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.63,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.44,
+      "hitstun": 18,
+      "blockstun": 14,
+      "hitstop": 4,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.21,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "naruto_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        15
+      ],
+      "lunge": {
+        "tick": 1,
+        "speed": 3.7,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 5,
+          "offsetX": 0.63,
+          "offsetY": 1.4,
+          "offsetZ": -0.01,
+          "radius": 0.44,
+          "damage": 31,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 14,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.21,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "naruto_n1",
+      "name": "Whirl Palm",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A pivoting palm strike that carries the shoulder through the target.",
+      "animation": "naruto_anim_n1",
+      "startup": 4,
+      "active": 4,
+      "recovery": 10,
+      "duration": 18,
+      "damage": 39,
+      "reach": 1.17,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.72,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.45,
+      "hitstun": 23,
+      "blockstun": 17,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.41,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "naruto_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "naruto_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        18
+      ],
+      "lunge": {
+        "tick": 2,
+        "speed": 3.7,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 7,
+          "offsetX": 0.72,
+          "offsetY": 1.39,
+          "offsetZ": -0.02,
+          "radius": 0.45,
+          "damage": 39,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 17,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.41,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "naruto_n2",
+      "name": "Rising Spirit Knee",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A driving knee that pops the opponent up for air routing.",
+      "animation": "naruto_anim_n2",
+      "startup": 6,
+      "active": 4,
+      "recovery": 15,
+      "duration": 25,
+      "damage": 50,
+      "reach": 1.1,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.66,
+      "hitOffsetY": 1.46,
+      "hitRadius": 0.44,
+      "hitstun": 26,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.4,
+        "y": 10
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "naruto_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "naruto_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        5,
+        25
+      ],
+      "lunge": {
+        "tick": 4,
+        "speed": 3.7,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.66,
+          "offsetY": 1.46,
+          "offsetZ": -0.01,
+          "radius": 0.44,
+          "damage": 50,
+          "hitLevel": "mid",
+          "hitstun": 26,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.4,
+            "y": 10
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "naruto_n3",
+      "name": "Toad Flip Kick",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A full-body flip kick that trades speed for hard knockdown pressure.",
+      "animation": "naruto_anim_n3",
+      "startup": 11,
+      "active": 6,
+      "recovery": 17,
+      "duration": 34,
+      "damage": 79,
+      "reach": 1.44,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.87,
+      "hitOffsetY": 1.23,
+      "hitRadius": 0.57,
+      "hitstun": 38,
+      "blockstun": 22,
+      "hitstop": 8,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 6.62,
+        "y": 4.43
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "naruto_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "kick",
+      "totalHits": 1,
+      "chainWindow": [
+        10,
+        34
+      ],
+      "lunge": {
+        "tick": 7,
+        "speed": 5.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 11,
+          "end": 16,
+          "offsetX": 0.87,
+          "offsetY": 1.23,
+          "offsetZ": 0.02,
+          "radius": 0.57,
+          "damage": 79,
+          "hitLevel": "mid",
+          "hitstun": 38,
+          "blockstun": 22,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.62,
+            "y": 4.43
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 16,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "naruto_n4",
+      "name": "Clone Step Elbow",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "An elbow thrown from a clone afterimage, breaking overhead guard.",
+      "animation": "naruto_anim_n4",
+      "startup": 8,
+      "active": 5,
+      "recovery": 13,
+      "duration": 26,
+      "damage": 57,
+      "reach": 1.39,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.85,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.54,
+      "hitstun": 28,
+      "blockstun": 20,
+      "hitstop": 6,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 3.88,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 4,
+        "speed": 9.9,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 12,
+          "offsetX": 0.85,
+          "offsetY": 1.44,
+          "offsetZ": -0.01,
+          "radius": 0.54,
+          "damage": 57,
+          "hitLevel": "overhead",
+          "hitstun": 28,
+          "blockstun": 20,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.88,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "naruto_n5",
+      "name": "Leaf Sweep",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A low spinning sweep that clips the ankles and steals turn order.",
+      "animation": "naruto_anim_n5",
+      "startup": 8,
+      "active": 6,
+      "recovery": 15,
+      "duration": 29,
+      "damage": 44,
+      "reach": 1.41,
+      "hitLevel": "low",
+      "hitOffsetX": 0.87,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.54,
+      "hitstun": 20,
+      "blockstun": 16,
+      "hitstop": 6,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 5.99,
+        "y": 4.15
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 13,
+          "offsetX": 0.87,
+          "offsetY": 0.26,
+          "offsetZ": 0.02,
+          "radius": 0.54,
+          "damage": 44,
+          "hitLevel": "low",
+          "hitstun": 20,
+          "blockstun": 16,
+          "hitstop": 6,
+          "knockback": {
+            "x": 5.99,
+            "y": 4.15
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 9,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "naruto_n6",
+      "name": "Cloud Spin",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A compact air spin that keeps juggles alive without overcommitting.",
+      "animation": "naruto_anim_n6",
+      "startup": 3,
+      "active": 5,
+      "recovery": 9,
+      "duration": 17,
+      "damage": 42,
+      "reach": 1.19,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.73,
+      "hitOffsetY": 1.13,
+      "hitRadius": 0.46,
+      "hitstun": 23,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.49,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "naruto_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        17
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 7,
+          "offsetX": 0.73,
+          "offsetY": 1.13,
+          "offsetZ": 0.02,
+          "radius": 0.46,
+          "damage": 42,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.49,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "naruto_n7",
+      "name": "Descending Toad",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A two-fist diving hammer that spikes airborne foes into the floor.",
+      "animation": "naruto_anim_n7",
+      "startup": 9,
+      "active": 5,
+      "recovery": 12,
+      "duration": 26,
+      "damage": 69,
+      "reach": 1.15,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.6,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.55,
+      "hitstun": 35,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 6.44,
+        "y": -5.88
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 7,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.6,
+          "offsetY": 0.55,
+          "offsetZ": -0.02,
+          "radius": 0.55,
+          "damage": 69,
+          "hitLevel": "overhead",
+          "hitstun": 35,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.44,
+            "y": -5.88
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 14,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "naruto_s0",
+      "name": "Shadow Clone",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "Two clones burst from the afterimage and stagger their strikes to pin the guard.",
+      "animation": "naruto_anim_s0",
+      "startup": 14,
+      "active": 4,
+      "recovery": 31,
+      "duration": 49,
+      "damage": 15,
+      "reach": 1.59,
+      "hitLevel": "mid",
+      "hitOffsetX": 1.06,
+      "hitOffsetY": 1.35,
+      "hitRadius": 0.53,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 300,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "clone",
+        "element": "clone",
+        "damage": 68,
+        "speed": 16,
+        "radius": 0.53,
+        "projectileLife": 40,
+        "zoneRadius": 1.2,
+        "zoneDelay": 14,
+        "teleportDistance": 0,
+        "color": "#ffd34d",
+        "accent": "#6f8cff",
+        "hits": 1,
+        "variantTag": "clone:clone",
+        "variant": 8
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 14,
+          "end": 17,
+          "offsetX": 1.06,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.53,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "naruto_s1",
+      "name": "Rasengan",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A spiraling sphere grinds forward on a body-check rush and detonates at contact.",
+      "animation": "naruto_anim_s1",
+      "startup": 9,
+      "active": 16,
+      "recovery": 22,
+      "duration": 47,
+      "damage": 80,
+      "reach": 1.35,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.93,
+      "hitOffsetY": 1.33,
+      "hitRadius": 0.42,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 280,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "rush",
+        "element": "energy",
+        "damage": 80,
+        "speed": 26,
+        "radius": 0.38,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffd34d",
+        "accent": "#6f8cff",
+        "hits": 4,
+        "variantTag": "energy:rush",
+        "variant": 15
+      },
+      "motion": "barrage",
+      "totalHits": 4,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 29.5,
+        "ticks": 22,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 10,
+          "offsetX": 0.93,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.42,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "offsetX": 0.96,
+          "offsetY": 1.28,
+          "offsetZ": 0,
+          "radius": 0.42,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 17,
+          "end": 18,
+          "offsetX": 0.99,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.42,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 21,
+          "end": 24,
+          "offsetX": 1.02,
+          "offsetY": 1.28,
+          "offsetZ": 0,
+          "radius": 0.54,
+          "damage": 35,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 7,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "naruto_s2",
+      "name": "Rasenshuriken",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A screaming wind disk cuts a straight lane and shreds anything caught in it.",
+      "animation": "naruto_anim_s2",
+      "startup": 12,
+      "active": 3,
+      "recovery": 37,
+      "duration": 52,
+      "damage": 15,
+      "reach": 1.23,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.85,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.38,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 30,
+      "cooldownTicks": 380,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "projectile",
+        "element": "wind",
+        "damage": 96,
+        "speed": 14,
+        "radius": 0.38,
+        "projectileLife": 74,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffd34d",
+        "accent": "#6f8cff",
+        "hits": 1,
+        "variantTag": "wind:projectile",
+        "variant": 56
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 14,
+          "offsetX": 0.85,
+          "offsetY": 1.39,
+          "offsetZ": 0,
+          "radius": 0.38,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "naruto_s3",
+      "name": "Tailed Beast Bomb",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "Compressed chakra drops as a slow, dense sphere that erases the neutral game.",
+      "animation": "naruto_anim_s3",
+      "startup": 20,
+      "active": 4,
+      "recovery": 42,
+      "duration": 66,
+      "damage": 24,
+      "reach": 1.39,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.83,
+      "hitOffsetY": 1.51,
+      "hitRadius": 0.56,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 5,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 35,
+      "cooldownTicks": 420,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "bomb",
+        "element": "spirit",
+        "damage": 150,
+        "speed": 9,
+        "radius": 0.58,
+        "projectileLife": 92,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffd34d",
+        "accent": "#6f8cff",
+        "hits": 1,
+        "variantTag": "spirit:bomb",
+        "variant": 37
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 20,
+          "end": 23,
+          "offsetX": 0.83,
+          "offsetY": 1.51,
+          "offsetZ": 0,
+          "radius": 0.56,
+          "damage": 24,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 5,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "naruto_ult",
+      "name": "Six Paths Barrage",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "A cinematic limit break: clone after clone crashes in from every angle before the real Naruto lands the final Rasengan.",
+      "animation": "naruto_ult_finish",
+      "startup": 336,
+      "active": 1,
+      "recovery": 203,
+      "duration": 540,
+      "damage": 360,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "spirit",
+        "damage": 360,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffd34d",
+        "accent": "#6f8cff",
+        "hits": 1,
+        "variantTag": "barrage",
+        "variant": 0
+      },
+      "motion": "barrage",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 336,
+          "end": 336,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 360,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Sage Mode",
+      "shortName": "SAGE",
+      "unlockMastery": 3,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.1,
+        "defense": 1.04,
+        "speed": 1.05
+      },
+      "upgradedSpecial": "naruto_s1",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#ff9a2e",
+      "vfxTags": [
+        "aura",
+        "sageMarkings",
+        "toadEyes"
+      ],
+      "appearance": {
+        "hairColor": "#f2c94c",
+        "eyeColor": "#ffd75e",
+        "accent": "#ffe2a3"
+      }
+    },
+    {
+      "name": "Kurama Chakra Mode",
+      "shortName": "KCM",
+      "unlockMastery": 12,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.18,
+        "defense": 1.07,
+        "speed": 1.12
+      },
+      "upgradedSpecial": "naruto_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#ffcf3f",
+      "vfxTags": [
+        "aura",
+        "bijuCloak",
+        "chakraArms"
+      ],
+      "appearance": {
+        "hairColor": "#ffd84d",
+        "eyeColor": "#ffb320",
+        "accent": "#fff2b8"
+      }
+    },
+    {
+      "name": "Six Paths Sage Mode",
+      "shortName": "SIX PATHS",
+      "unlockMastery": 30,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.3,
+        "defense": 1.13,
+        "speed": 1.16
+      },
+      "upgradedSpecial": "naruto_s2",
+      "meterCost": 50,
+      "durationTicks": 700,
+      "aura": "#ffb020",
+      "vfxTags": [
+        "aura",
+        "truthOrbs",
+        "sixPathsMarkings"
+      ],
+      "appearance": {
+        "hairColor": "#f7d76a",
+        "eyeColor": "#ffd75e",
+        "accent": "#8f7bff"
+      }
+    },
+    {
+      "name": "Baryon Mode",
+      "shortName": "BARYON",
+      "unlockMastery": 55,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.46,
+        "defense": 1.2,
+        "speed": 1.28
+      },
+      "upgradedSpecial": "naruto_s3",
+      "meterCost": 50,
+      "durationTicks": 540,
+      "aura": "#ff3b2f",
+      "vfxTags": [
+        "aura",
+        "baryonEmbers",
+        "lifeDrain"
+      ],
+      "appearance": {
+        "hairColor": "#ff7a3c",
+        "eyeColor": "#ff4a3c",
+        "accent": "#ffb36b"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Win a round after entering Sage Mode.",
+    "metric": "form",
+    "target": 1,
+    "rewardXp": 500,
+    "rewardCurrency": 150
+  },
+  "unlockCost": 0
+}

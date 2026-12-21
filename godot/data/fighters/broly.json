@@ -1,0 +1,1318 @@
+{
+  "id": "broly",
+  "universe": "dragonball",
+  "name": "Broly",
+  "archetype": "grappler",
+  "stats": {
+    "maxHealth": 1080,
+    "walkSpeed": 5.9,
+    "runSpeed": 7,
+    "airSpeed": 5.8,
+    "jumpVelocity": 11,
+    "jumpSpeed": 11,
+    "weight": 1.22,
+    "damageMultiplier": 1.08,
+    "meterGainMultiplier": 0.96,
+    "energyRegen": 0.048
+  },
+  "style": {
+    "bulk": 1.2,
+    "hairType": "wild",
+    "outfit": "vest",
+    "weapon": "none",
+    "palette": {
+      "primary": "#5b2c8c",
+      "secondary": "#26143f",
+      "accent": "#d8a542",
+      "skin": "#241a20",
+      "hair": "#86c96a",
+      "energy": "#b3ff66"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "broly_n0",
+      "broly_n1",
+      "broly_n2"
+    ],
+    "heavy": "broly_n3",
+    "forwardHeavy": "broly_n4",
+    "downHeavy": "broly_n5",
+    "airLight": "broly_n6",
+    "airHeavy": "broly_n7"
+  },
+  "specials": [
+    "broly_s0",
+    "broly_s1",
+    "broly_s2",
+    "broly_s3"
+  ],
+  "ultimate": "broly_ult",
+  "moves": [
+    {
+      "id": "broly_n0",
+      "name": "Waking Hammer",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A sleepy forward fist that lands like a falling girder.",
+      "animation": "broly_anim_n0",
+      "startup": 6,
+      "active": 3,
+      "recovery": 10,
+      "duration": 19,
+      "damage": 42,
+      "reach": 1.23,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.75,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.48,
+      "hitstun": 25,
+      "blockstun": 18,
+      "hitstop": 6,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.49,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "broly_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        5,
+        19
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 8,
+          "offsetX": 0.75,
+          "offsetY": 1.41,
+          "offsetZ": 0.02,
+          "radius": 0.48,
+          "damage": 42,
+          "hitLevel": "mid",
+          "hitstun": 25,
+          "blockstun": 18,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.49,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "broly_n1",
+      "name": "Clubbing Palm",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "One open hand swats the opponent’s guard aside.",
+      "animation": "broly_anim_n1",
+      "startup": 7,
+      "active": 4,
+      "recovery": 12,
+      "duration": 23,
+      "damage": 53,
+      "reach": 1.28,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.81,
+      "hitOffsetY": 1.38,
+      "hitRadius": 0.47,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 3.78,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "broly_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "broly_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": [
+        6,
+        23
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 7,
+          "end": 10,
+          "offsetX": 0.81,
+          "offsetY": 1.38,
+          "offsetZ": 0.01,
+          "radius": 0.47,
+          "damage": 53,
+          "hitLevel": "mid",
+          "hitstun": 24,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.78,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "broly_n2",
+      "name": "Rising Shoulder",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A shoulder-first launch that folds the opponent over Broly’s frame.",
+      "animation": "broly_anim_n2",
+      "startup": 10,
+      "active": 4,
+      "recovery": 15,
+      "duration": 29,
+      "damage": 64,
+      "reach": 1.11,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.65,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.46,
+      "hitstun": 30,
+      "blockstun": 21,
+      "hitstop": 6,
+      "guardDamage": 13,
+      "knockback": {
+        "x": 3.68,
+        "y": 10.45
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "broly_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "broly_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        9,
+        29
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 13,
+          "offsetX": 0.65,
+          "offsetY": 1.44,
+          "offsetZ": 0.01,
+          "radius": 0.46,
+          "damage": 64,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 21,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.68,
+            "y": 10.45
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 13,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "broly_n3",
+      "name": "Ground Splitter",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A heel driven into the floor sends a shockwave through the arena.",
+      "animation": "broly_anim_n3",
+      "startup": 15,
+      "active": 6,
+      "recovery": 20,
+      "duration": 41,
+      "damage": 97,
+      "reach": 1.42,
+      "hitLevel": "low",
+      "hitOffsetX": 0.86,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.56,
+      "hitstun": 43,
+      "blockstun": 22,
+      "hitstop": 10,
+      "guardDamage": 19,
+      "knockback": {
+        "x": 6.95,
+        "y": 1.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [
+        {
+          "target": "broly_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "stomp",
+      "totalHits": 1,
+      "chainWindow": [
+        14,
+        41
+      ],
+      "lunge": {
+        "tick": 11,
+        "speed": 5.2,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 15,
+          "end": 20,
+          "offsetX": 0.86,
+          "offsetY": 0.26,
+          "offsetZ": -0.01,
+          "radius": 0.56,
+          "damage": 97,
+          "hitLevel": "low",
+          "hitstun": 43,
+          "blockstun": 22,
+          "hitstop": 10,
+          "knockback": {
+            "x": 6.95,
+            "y": 1.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 19,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "broly_n4",
+      "name": "Freight Lariat",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A charging forearm sweep that treats the opponent like a locked gate.",
+      "animation": "broly_anim_n4",
+      "startup": 15,
+      "active": 4,
+      "recovery": 17,
+      "duration": 36,
+      "damage": 84,
+      "reach": 1.57,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.98,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.59,
+      "hitstun": 30,
+      "blockstun": 21,
+      "hitstop": 9,
+      "guardDamage": 17,
+      "knockback": {
+        "x": 4.58,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 11,
+        "speed": 9.4,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 15,
+          "end": 18,
+          "offsetX": 0.98,
+          "offsetY": 1.36,
+          "offsetZ": -0.03,
+          "radius": 0.59,
+          "damage": 84,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 21,
+          "hitstop": 9,
+          "knockback": {
+            "x": 4.58,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 17,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "broly_n5",
+      "name": "Pit Sweep",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A low, lazy arm sweep that still uproots a standing fighter.",
+      "animation": "broly_anim_n5",
+      "startup": 12,
+      "active": 6,
+      "recovery": 17,
+      "duration": 35,
+      "damage": 56,
+      "reach": 1.49,
+      "hitLevel": "low",
+      "hitOffsetX": 0.94,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.55,
+      "hitstun": 34,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 6.21,
+        "y": 4.25
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 9,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 17,
+          "offsetX": 0.94,
+          "offsetY": 0.26,
+          "offsetZ": -0.03,
+          "radius": 0.55,
+          "damage": 56,
+          "hitLevel": "low",
+          "hitstun": 34,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.21,
+            "y": 4.25
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 11,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "broly_n6",
+      "name": "Aerial Crush",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A falling knee that turns a jump into a demolition drop.",
+      "animation": "broly_anim_n6",
+      "startup": 5,
+      "active": 5,
+      "recovery": 9,
+      "duration": 19,
+      "damage": 51,
+      "reach": 1.23,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.75,
+      "hitOffsetY": 1.15,
+      "hitRadius": 0.48,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.73,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "broly_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        19
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 9,
+          "offsetX": 0.75,
+          "offsetY": 1.15,
+          "offsetZ": -0.01,
+          "radius": 0.48,
+          "damage": 51,
+          "hitLevel": "mid",
+          "hitstun": 24,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.73,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "broly_n7",
+      "name": "Meteor Drop",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "Both fists come down like a meteor with a grudge.",
+      "animation": "broly_anim_n7",
+      "startup": 12,
+      "active": 6,
+      "recovery": 17,
+      "duration": 35,
+      "damage": 90,
+      "reach": 1.17,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.62,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.55,
+      "hitstun": 40,
+      "blockstun": 22,
+      "hitstop": 9,
+      "guardDamage": 18,
+      "knockback": {
+        "x": 6.82,
+        "y": -6.3
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 10,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 17,
+          "offsetX": 0.62,
+          "offsetY": 0.55,
+          "offsetZ": -0.02,
+          "radius": 0.55,
+          "damage": 90,
+          "hitLevel": "overhead",
+          "hitstun": 40,
+          "blockstun": 22,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.82,
+            "y": -6.3
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 18,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "broly_s0",
+      "name": "Eraser Cannon",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "A green sphere compresses in one palm and fires as a world-erasing line.",
+      "animation": "broly_anim_s0",
+      "startup": 20,
+      "active": 4,
+      "recovery": 35,
+      "duration": 59,
+      "damage": 18,
+      "reach": 1.33,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.97,
+      "hitOffsetY": 1.43,
+      "hitRadius": 0.36,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 4,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 28,
+      "cooldownTicks": 280,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "energy",
+        "damage": 110,
+        "speed": 25,
+        "radius": 0.34,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#b3ff66",
+        "accent": "#d8a542",
+        "hits": 1,
+        "variantTag": "energy:beam",
+        "variant": 11
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 20,
+          "end": 23,
+          "offsetX": 0.97,
+          "offsetY": 1.43,
+          "offsetZ": 0,
+          "radius": 0.36,
+          "damage": 18,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "broly_s1",
+      "name": "Gigantic Charge",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "Broly lowers his head and becomes a runaway wall of muscle and ki.",
+      "animation": "broly_anim_s1",
+      "startup": 12,
+      "active": 16,
+      "recovery": 18,
+      "duration": 46,
+      "damage": 86,
+      "reach": 1.35,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.43,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 17,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 22,
+      "cooldownTicks": 260,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "rush",
+        "element": "gravity",
+        "damage": 86,
+        "speed": 26,
+        "radius": 0.42,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#b3ff66",
+        "accent": "#d8a542",
+        "hits": 4,
+        "variantTag": "gravity:rush",
+        "variant": 28
+      },
+      "motion": "barrage",
+      "totalHits": 4,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 8,
+        "speed": 28.5,
+        "ticks": 22,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 13,
+          "offsetX": 0.92,
+          "offsetY": 1.4,
+          "offsetZ": 0,
+          "radius": 0.43,
+          "damage": 16,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "offsetX": 0.95,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.43,
+          "damage": 16,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 20,
+          "end": 21,
+          "offsetX": 0.98,
+          "offsetY": 1.4,
+          "offsetZ": 0,
+          "radius": 0.43,
+          "damage": 16,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "offsetX": 1.01,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.55,
+          "damage": 38,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "broly_s2",
+      "name": "Gigantic Slam",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A single hand pins the opponent while the other drives them through the floor.",
+      "animation": "broly_anim_s2",
+      "startup": 28,
+      "active": 5,
+      "recovery": 27,
+      "duration": 60,
+      "damage": 128,
+      "reach": 2.42,
+      "hitLevel": "overhead",
+      "hitOffsetX": 1.09,
+      "hitOffsetY": 0.32,
+      "hitRadius": 1.33,
+      "hitstun": 32,
+      "blockstun": 17,
+      "hitstop": 10,
+      "guardDamage": 26,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 32,
+      "cooldownTicks": 390,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "slam",
+        "element": "gravity",
+        "damage": 128,
+        "speed": 0,
+        "radius": 1.33,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#b3ff66",
+        "accent": "#d8a542",
+        "hits": 1,
+        "variantTag": "gravity:slam",
+        "variant": 29
+      },
+      "motion": "stomp",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 4,
+        "speed": 5.8,
+        "ticks": 8,
+        "vertical": 15.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 28,
+          "end": 32,
+          "offsetX": 1.09,
+          "offsetY": 0.32,
+          "offsetZ": 0,
+          "radius": 1.33,
+          "damage": 128,
+          "hitLevel": "overhead",
+          "hitstun": 32,
+          "blockstun": 17,
+          "hitstop": 10,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 26,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "broly_s3",
+      "name": "Blaster Meteor",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "A roar becomes a sky full of green bolts that fall without mercy.",
+      "animation": "broly_anim_s3",
+      "startup": 10,
+      "active": 19,
+      "recovery": 24,
+      "duration": 53,
+      "damage": 95,
+      "reach": 1.27,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.91,
+      "hitOffsetY": 1.38,
+      "hitRadius": 0.36,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 19,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 38,
+      "cooldownTicks": 450,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "barrage",
+        "element": "energy",
+        "damage": 95,
+        "speed": 20,
+        "radius": 0.38,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#b3ff66",
+        "accent": "#d8a542",
+        "hits": 6,
+        "variantTag": "energy:barrage",
+        "variant": 10
+      },
+      "motion": "barrage",
+      "totalHits": 6,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 24.2,
+        "ticks": 20,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 11,
+          "offsetX": 0.91,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.36,
+          "damage": 10,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "offsetX": 0.94,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.36,
+          "damage": 10,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "offsetX": 0.97,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.36,
+          "damage": 10,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "offsetX": 1,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.36,
+          "damage": 10,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "offsetX": 1.03,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.36,
+          "damage": 10,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 25,
+          "end": 28,
+          "offsetX": 1.06,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.48,
+          "damage": 45,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 9,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "broly_ult",
+      "name": "Gigantic Catastrophe",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "A cinematic bull-rush that drags the opponent across the arena before one final, ground-breaking slam.",
+      "animation": "broly_ult_finish",
+      "startup": 285,
+      "active": 1,
+      "recovery": 194,
+      "duration": 480,
+      "damage": 430,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "gravity",
+        "damage": 430,
+        "speed": 0,
+        "radius": 0.72,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#b3ff66",
+        "accent": "#d8a542",
+        "hits": 1,
+        "variantTag": "rush",
+        "variant": 36
+      },
+      "motion": "barrage",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 285,
+          "end": 285,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 430,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Wrathful",
+      "shortName": "WRATH",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.18,
+        "defense": 1.1,
+        "speed": 1.04
+      },
+      "upgradedSpecial": "broly_s1",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#9bff5f",
+      "vfxTags": [
+        "aura",
+        "greenKi",
+        "rage"
+      ],
+      "appearance": {
+        "hairColor": "#7fc95a",
+        "eyeColor": "#f6ff7a",
+        "accent": "#e3ff9e"
+      }
+    },
+    {
+      "name": "Super Saiyan",
+      "shortName": "SSJ",
+      "unlockMastery": 16,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.3,
+        "defense": 1.16,
+        "speed": 1.07
+      },
+      "upgradedSpecial": "broly_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#d4ff4d",
+      "vfxTags": [
+        "aura",
+        "greenKi",
+        "lightning",
+        "rage"
+      ],
+      "appearance": {
+        "hairColor": "#d9f05a",
+        "eyeColor": "#b8fff0",
+        "accent": "#f8ffc2"
+      }
+    },
+    {
+      "name": "Full Power",
+      "shortName": "FP",
+      "unlockMastery": 38,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.44,
+        "defense": 1.28,
+        "speed": 1.08
+      },
+      "upgradedSpecial": "broly_s2",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#7dff3d",
+      "vfxTags": [
+        "aura",
+        "greenKi",
+        "massive",
+        "shockwave"
+      ],
+      "appearance": {
+        "hairColor": "#b9ef4b",
+        "eyeColor": "#e8fff8",
+        "accent": "#efff8a"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Deal 380 damage in one round as Broly.",
+    "metric": "damage",
+    "target": 380,
+    "rewardXp": 600,
+    "rewardCurrency": 220
+  },
+  "unlockCost": 900
+}

@@ -1,0 +1,1236 @@
+{
+  "id": "diavolo",
+  "universe": "jojo",
+  "name": "Diavolo",
+  "archetype": "speed",
+  "stats": {
+    "maxHealth": 890,
+    "walkSpeed": 7.1,
+    "runSpeed": 8.6,
+    "airSpeed": 6.8,
+    "jumpVelocity": 11.7,
+    "jumpSpeed": 11.7,
+    "weight": 0.94,
+    "damageMultiplier": 1.11,
+    "meterGainMultiplier": 1.07,
+    "energyRegen": 0.0535
+  },
+  "style": {
+    "bulk": 1,
+    "hairType": "wild",
+    "outfit": "suit",
+    "weapon": "none",
+    "palette": {
+      "primary": "#2c1622",
+      "secondary": "#140b12",
+      "accent": "#f06292",
+      "skin": "#2a1b22",
+      "hair": "#f06292",
+      "energy": "#ff7a9c"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "diavolo_n0",
+      "diavolo_n1",
+      "diavolo_n2"
+    ],
+    "heavy": "diavolo_n3",
+    "forwardHeavy": "diavolo_n4",
+    "downHeavy": "diavolo_n5",
+    "airLight": "diavolo_n6",
+    "airHeavy": "diavolo_n7"
+  },
+  "specials": [
+    "diavolo_s0",
+    "diavolo_s1",
+    "diavolo_s2",
+    "diavolo_s3"
+  ],
+  "ultimate": "diavolo_ult",
+  "moves": [
+    {
+      "id": "diavolo_n0",
+      "name": "Erased Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A jab that seems to skip its own startup and simply exist at the jaw.",
+      "animation": "diavolo_anim_n0",
+      "startup": 3,
+      "active": 3,
+      "recovery": 9,
+      "duration": 15,
+      "damage": 32,
+      "reach": 1.12,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.66,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.46,
+      "hitstun": 17,
+      "blockstun": 14,
+      "hitstop": 4,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.23,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "diavolo_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        15
+      ],
+      "lunge": {
+        "tick": 1,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 5,
+          "offsetX": 0.66,
+          "offsetY": 1.39,
+          "offsetZ": 0.02,
+          "radius": 0.46,
+          "damage": 32,
+          "hitLevel": "mid",
+          "hitstun": 17,
+          "blockstun": 14,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.23,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_n1",
+      "name": "Crimson Cross",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A cross that arrives from the angle the opponent decided not to watch.",
+      "animation": "diavolo_anim_n1",
+      "startup": 3,
+      "active": 4,
+      "recovery": 11,
+      "duration": 18,
+      "damage": 41,
+      "reach": 1.24,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.75,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.49,
+      "hitstun": 19,
+      "blockstun": 15,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.47,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "diavolo_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "diavolo_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        18
+      ],
+      "lunge": {
+        "tick": 1,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 6,
+          "offsetX": 0.75,
+          "offsetY": 1.37,
+          "offsetZ": 0.02,
+          "radius": 0.49,
+          "damage": 41,
+          "hitLevel": "mid",
+          "hitstun": 19,
+          "blockstun": 15,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.47,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_n2",
+      "name": "Fate Knee",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A knee introduced into a future the opponent never agreed to.",
+      "animation": "diavolo_anim_n2",
+      "startup": 5,
+      "active": 4,
+      "recovery": 14,
+      "duration": 23,
+      "damage": 51,
+      "reach": 1.08,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.64,
+      "hitOffsetY": 1.47,
+      "hitRadius": 0.44,
+      "hitstun": 27,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.42,
+        "y": 10.03
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "diavolo_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "diavolo_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        23
+      ],
+      "lunge": {
+        "tick": 3,
+        "speed": 3.8,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 8,
+          "offsetX": 0.64,
+          "offsetY": 1.47,
+          "offsetZ": 0.01,
+          "radius": 0.44,
+          "damage": 51,
+          "hitLevel": "mid",
+          "hitstun": 27,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.42,
+            "y": 10.03
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_n3",
+      "name": "Emperor Kick",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A straight kick delivered with the calm of a verdict already written.",
+      "animation": "diavolo_anim_n3",
+      "startup": 10,
+      "active": 5,
+      "recovery": 16,
+      "duration": 31,
+      "damage": 79,
+      "reach": 1.41,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.87,
+      "hitOffsetY": 1.22,
+      "hitRadius": 0.54,
+      "hitstun": 37,
+      "blockstun": 22,
+      "hitstop": 8,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 6.62,
+        "y": 4.43
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "diavolo_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "kick",
+      "totalHits": 1,
+      "chainWindow": [
+        9,
+        31
+      ],
+      "lunge": {
+        "tick": 6,
+        "speed": 5.7,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 14,
+          "offsetX": 0.87,
+          "offsetY": 1.22,
+          "offsetZ": 0.01,
+          "radius": 0.54,
+          "damage": 79,
+          "hitLevel": "mid",
+          "hitstun": 37,
+          "blockstun": 22,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.62,
+            "y": 4.43
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 16,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_n4",
+      "name": "Crown Splitter",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A chopping palm that descends through the crown of a crouching guard.",
+      "animation": "diavolo_anim_n4",
+      "startup": 6,
+      "active": 4,
+      "recovery": 12,
+      "duration": 22,
+      "damage": 58,
+      "reach": 1.36,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.83,
+      "hitOffsetY": 1.46,
+      "hitRadius": 0.53,
+      "hitstun": 27,
+      "blockstun": 19,
+      "hitstop": 6,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 3.91,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 2,
+        "speed": 10.1,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.83,
+          "offsetY": 1.46,
+          "offsetZ": 0.03,
+          "radius": 0.53,
+          "damage": 58,
+          "hitLevel": "overhead",
+          "hitstun": 27,
+          "blockstun": 19,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.91,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 12,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_n5",
+      "name": "Low Verdict",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A sweeping leg that erases the floor from under a standing defense.",
+      "animation": "diavolo_anim_n5",
+      "startup": 6,
+      "active": 5,
+      "recovery": 15,
+      "duration": 26,
+      "damage": 45,
+      "reach": 1.38,
+      "hitLevel": "low",
+      "hitOffsetX": 0.85,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.53,
+      "hitstun": 29,
+      "blockstun": 21,
+      "hitstop": 6,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 6.01,
+        "y": 4.16
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 3,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 10,
+          "offsetX": 0.85,
+          "offsetY": 0.26,
+          "offsetZ": -0.01,
+          "radius": 0.53,
+          "damage": 45,
+          "hitLevel": "low",
+          "hitstun": 29,
+          "blockstun": 21,
+          "hitstop": 6,
+          "knockback": {
+            "x": 6.01,
+            "y": 4.16
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 9,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_n6",
+      "name": "Silent Air Kick",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A noiseless air kick that lands before the jump is even noticed.",
+      "animation": "diavolo_anim_n6",
+      "startup": 3,
+      "active": 4,
+      "recovery": 7,
+      "duration": 14,
+      "damage": 42,
+      "reach": 1.15,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.69,
+      "hitOffsetY": 1.13,
+      "hitRadius": 0.46,
+      "hitstun": 23,
+      "blockstun": 17,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.49,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "diavolo_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        2,
+        14
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 3,
+          "end": 6,
+          "offsetX": 0.69,
+          "offsetY": 1.13,
+          "offsetZ": -0.03,
+          "radius": 0.46,
+          "damage": 42,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 17,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.49,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_n7",
+      "name": "Meteor Sentence",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A downward slam that pins the moment and everything inside it to the floor.",
+      "animation": "diavolo_anim_n7",
+      "startup": 7,
+      "active": 6,
+      "recovery": 13,
+      "duration": 26,
+      "damage": 72,
+      "reach": 1.08,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.55,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.53,
+      "hitstun": 34,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 6.5,
+        "y": -5.94
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 7,
+          "end": 12,
+          "offsetX": 0.55,
+          "offsetY": 0.55,
+          "offsetZ": -0.02,
+          "radius": 0.53,
+          "damage": 72,
+          "hitLevel": "overhead",
+          "hitstun": 34,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.5,
+            "y": -5.94
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 14,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_s0",
+      "name": "King Crimson Barrage",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "King Crimson tears through a stretch of time, leaving only the aftermath of its fists.",
+      "animation": "diavolo_anim_s0",
+      "startup": 6,
+      "active": 22,
+      "recovery": 14,
+      "duration": 42,
+      "damage": 82,
+      "reach": 1.28,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.87,
+      "hitOffsetY": 1.38,
+      "hitRadius": 0.41,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 290,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "barrage",
+        "element": "stand",
+        "damage": 82,
+        "speed": 20,
+        "radius": 0.36,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ff7a9c",
+        "accent": "#f06292",
+        "hits": 7,
+        "variantTag": "stand:barrage",
+        "variant": 44
+      },
+      "motion": "barrage",
+      "totalHits": 7,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 2,
+        "speed": 26.1,
+        "ticks": 20,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 7,
+          "offsetX": 0.87,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.41,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "offsetX": 0.9,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.41,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "offsetX": 0.93,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.41,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 15,
+          "end": 16,
+          "offsetX": 0.96,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.41,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 18,
+          "end": 19,
+          "offsetX": 0.99,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.41,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 21,
+          "end": 22,
+          "offsetX": 1.02,
+          "offsetY": 1.33,
+          "offsetZ": 0,
+          "radius": 0.41,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "offsetX": 1.05,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.53,
+          "damage": 34,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 7,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_s1",
+      "name": "Epitaph",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A second face glimpses the next few seconds, and Diavolo simply refuses to be there.",
+      "animation": "diavolo_anim_s1",
+      "startup": 6,
+      "active": 3,
+      "recovery": 61,
+      "duration": 70,
+      "damage": 8,
+      "reach": 1.61,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 1.37,
+      "hitRadius": 0.69,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 12,
+      "cooldownTicks": 260,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "buff",
+        "element": "spirit",
+        "damage": 0,
+        "speed": 0,
+        "radius": 0.47,
+        "projectileLife": 0,
+        "zoneRadius": 1.4,
+        "zoneDelay": 8,
+        "teleportDistance": 0,
+        "color": "#ff7a9c",
+        "accent": "#f06292",
+        "hits": 1,
+        "variantTag": "spirit:buff",
+        "variant": 38
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 8,
+          "offsetX": 0.92,
+          "offsetY": 1.37,
+          "offsetZ": 0,
+          "radius": 0.69,
+          "damage": 8,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_s2",
+      "name": "Time Erasure",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "The arena stutters. Diavolo is elsewhere, and the space between is already forgotten.",
+      "animation": "diavolo_anim_s2",
+      "startup": 6,
+      "active": 4,
+      "recovery": 60,
+      "duration": 70,
+      "damage": 48,
+      "reach": 1.44,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.95,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.49,
+      "hitstun": 32,
+      "blockstun": 17,
+      "hitstop": 10,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 25,
+      "cooldownTicks": 360,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "teleport",
+        "element": "void",
+        "damage": 48,
+        "speed": 0,
+        "radius": 0.49,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 6.5,
+        "color": "#ff7a9c",
+        "accent": "#f06292",
+        "hits": 1,
+        "variantTag": "void:teleport",
+        "variant": 54
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": [
+        2,
+        4
+      ],
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.95,
+          "offsetY": 1.39,
+          "offsetZ": 0,
+          "radius": 0.49,
+          "damage": 48,
+          "hitLevel": "mid",
+          "hitstun": 32,
+          "blockstun": 17,
+          "hitstop": 10,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_s3",
+      "name": "Fate Counter",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "The incoming blow is allowed to happen, then edited out of the final cut.",
+      "animation": "diavolo_anim_s3",
+      "startup": 6,
+      "active": 4,
+      "recovery": 30,
+      "duration": 40,
+      "damage": 88,
+      "reach": 1.48,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.95,
+      "hitOffsetY": 1.42,
+      "hitRadius": 0.53,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 18,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 18,
+      "cooldownTicks": 300,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "counter",
+        "element": "void",
+        "damage": 88,
+        "speed": 0,
+        "radius": 0.53,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ff7a9c",
+        "accent": "#f06292",
+        "hits": 1,
+        "variantTag": "void:counter",
+        "variant": 53
+      },
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": [
+        4,
+        6
+      ],
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.95,
+          "offsetY": 1.42,
+          "offsetZ": 0,
+          "radius": 0.53,
+          "damage": 88,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 18,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "diavolo_ult",
+      "name": "Crimson Fate",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "Ten seconds vanish in a red haze, and only Diavolo remembers where the bodies were standing.",
+      "animation": "diavolo_ult_finish",
+      "startup": 338,
+      "active": 1,
+      "recovery": 201,
+      "duration": 540,
+      "damage": 380,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "void",
+        "damage": 380,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ff7a9c",
+        "accent": "#f06292",
+        "hits": 1,
+        "variantTag": "domain",
+        "variant": 9
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 338,
+          "end": 338,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 380,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "King Crimson Overdrive",
+      "shortName": "KCO",
+      "unlockMastery": 40,
+      "cost": 60,
+      "multipliers": {
+        "damage": 1.32,
+        "defense": 1.08,
+        "speed": 1.16
+      },
+      "upgradedSpecial": "diavolo_s2",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#ff4d6d",
+      "vfxTags": [
+        "standAura",
+        "timeErase",
+        "epitaph",
+        "crimson"
+      ],
+      "appearance": {
+        "hairColor": "#ff6f91",
+        "eyeColor": "#9ef0c8",
+        "accent": "#b48cff"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Finish a round with Crimson Fate.",
+    "metric": "ultimate",
+    "target": 1,
+    "rewardXp": 540,
+    "rewardCurrency": 180
+  },
+  "unlockCost": 850
+}

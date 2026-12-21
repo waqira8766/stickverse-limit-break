@@ -1,0 +1,76 @@
+{
+  "all_pass": false,
+  "checks": {
+    "draw_calls_p95_le_budget": {
+      "budget": 400.0,
+      "note": "desktop 400 / mobile 120",
+      "pass": true,
+      "value": 24.0
+    },
+    "fps_p50_ge_budget": {
+      "budget": 60.0,
+      "note": "software GL skews this; see docs/PERFORMANCE.md",
+      "pass": false,
+      "value": 13.0
+    },
+    "no_node_leak": {
+      "budget": 0.0,
+      "note": "recursive root children delta",
+      "pass": true,
+      "value": 0.0
+    },
+    "no_object_growth": {
+      "budget": 0.5,
+      "note": "objects/sec trend",
+      "pass": true,
+      "value": -0.000000000000461958093549915
+    },
+    "no_vram_growth": {
+      "budget": 64.0,
+      "note": "KiB/sec trend",
+      "pass": true,
+      "value": -0.00000000000739132949679863
+    }
+  },
+  "draw_calls": {
+    "max": 24.0,
+    "p50": 24.0,
+    "p95": 24.0
+  },
+  "fps": {
+    "p05": 5.0,
+    "p50": 13.0,
+    "p95": 16.0
+  },
+  "frame_ms": {
+    "p50": 69.068,
+    "p95": 108.095333333333,
+    "p99": 122.545333333333,
+    "worst": 134.042
+  },
+  "frame_spikes": {
+    "count": 0,
+    "threshold_ms": 172.67
+  },
+  "mode": "placeholders",
+  "node_count": {
+    "end": 29,
+    "start": 29
+  },
+  "objects": {
+    "end": 1603,
+    "slope_per_sec": -0.000000000000461958093549915,
+    "start": 1603
+  },
+  "renderer": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "samples": 66,
+  "seconds": 5.0,
+  "software_gl_likely": true,
+  "tool": "soak_test.gd",
+  "video_mem_kib": {
+    "end": 29116,
+    "slope_per_sec": -0.00000000000739132949679863,
+    "start": 29116
+  },
+  "warmup_s": 0.5
+}

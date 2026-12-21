@@ -1,0 +1,1277 @@
+{
+  "id": "goku",
+  "universe": "dragonball",
+  "name": "Goku",
+  "archetype": "balanced",
+  "stats": {
+    "maxHealth": 1000,
+    "walkSpeed": 6.5,
+    "runSpeed": 7.8,
+    "airSpeed": 6.4,
+    "jumpVelocity": 11.5,
+    "jumpSpeed": 11.5,
+    "weight": 1,
+    "damageMultiplier": 1.02,
+    "meterGainMultiplier": 1.05,
+    "energyRegen": 0.0525
+  },
+  "style": {
+    "bulk": 1.02,
+    "hairType": "spiky",
+    "outfit": "gi",
+    "weapon": "none",
+    "palette": {
+      "primary": "#e8541e",
+      "secondary": "#173f8c",
+      "accent": "#ffb21f",
+      "skin": "#1a1620",
+      "hair": "#14121a",
+      "energy": "#ffd34d"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "goku_n0",
+      "goku_n1",
+      "goku_n2"
+    ],
+    "heavy": "goku_n3",
+    "forwardHeavy": "goku_n4",
+    "downHeavy": "goku_n5",
+    "airLight": "goku_n6",
+    "airHeavy": "goku_n7"
+  },
+  "specials": [
+    "goku_s0",
+    "goku_s1",
+    "goku_s2",
+    "goku_s3"
+  ],
+  "ultimate": "goku_ult",
+  "moves": [
+    {
+      "id": "goku_n0",
+      "name": "Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A piston jab that starts the martial-arts chain.",
+      "animation": "goku_anim_n0",
+      "startup": 4,
+      "active": 3,
+      "recovery": 8,
+      "duration": 15,
+      "damage": 32,
+      "reach": 1.06,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.63,
+      "hitOffsetY": 1.42,
+      "hitRadius": 0.43,
+      "hitstun": 22,
+      "blockstun": 16,
+      "hitstop": 4,
+      "guardDamage": 6,
+      "knockback": {
+        "x": 3.23,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "goku_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        15
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 6,
+          "offsetX": 0.63,
+          "offsetY": 1.42,
+          "offsetZ": 0,
+          "radius": 0.43,
+          "damage": 32,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 16,
+          "hitstop": 4,
+          "knockback": {
+            "x": 3.23,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "goku_n1",
+      "name": "Reverse Palm",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A snapping backfist that turns the hips into the blow.",
+      "animation": "goku_anim_n1",
+      "startup": 6,
+      "active": 3,
+      "recovery": 9,
+      "duration": 18,
+      "damage": 40,
+      "reach": 1.15,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.69,
+      "hitOffsetY": 1.42,
+      "hitRadius": 0.46,
+      "hitstun": 24,
+      "blockstun": 17,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.44,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "goku_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "goku_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "palm",
+      "totalHits": 1,
+      "chainWindow": [
+        5,
+        18
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 8,
+          "offsetX": 0.69,
+          "offsetY": 1.42,
+          "offsetZ": -0.02,
+          "radius": 0.46,
+          "damage": 40,
+          "hitLevel": "mid",
+          "hitstun": 24,
+          "blockstun": 17,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.44,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "goku_n2",
+      "name": "Rising Knee",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A driving knee that lifts the opponent into the air.",
+      "animation": "goku_anim_n2",
+      "startup": 7,
+      "active": 4,
+      "recovery": 15,
+      "duration": 26,
+      "damage": 49,
+      "reach": 1.07,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.63,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.44,
+      "hitstun": 27,
+      "blockstun": 19,
+      "hitstop": 5,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.38,
+        "y": 9.97
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "goku_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "goku_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        6,
+        26
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 7,
+          "end": 10,
+          "offsetX": 0.63,
+          "offsetY": 1.44,
+          "offsetZ": 0,
+          "radius": 0.44,
+          "damage": 49,
+          "hitLevel": "mid",
+          "hitstun": 27,
+          "blockstun": 19,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.38,
+            "y": 9.97
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "goku_n3",
+      "name": "Meteor Crash",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A flying roundhouse powered by a full-body twist.",
+      "animation": "goku_anim_n3",
+      "startup": 12,
+      "active": 5,
+      "recovery": 17,
+      "duration": 34,
+      "damage": 80,
+      "reach": 1.44,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.88,
+      "hitOffsetY": 1.23,
+      "hitRadius": 0.56,
+      "hitstun": 38,
+      "blockstun": 22,
+      "hitstop": 8,
+      "guardDamage": 16,
+      "knockback": {
+        "x": 6.64,
+        "y": 4.44
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "goku_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "kick",
+      "totalHits": 1,
+      "chainWindow": [
+        11,
+        34
+      ],
+      "lunge": {
+        "tick": 8,
+        "speed": 5.1,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 16,
+          "offsetX": 0.88,
+          "offsetY": 1.23,
+          "offsetZ": -0.01,
+          "radius": 0.56,
+          "damage": 80,
+          "hitLevel": "mid",
+          "hitstun": 38,
+          "blockstun": 22,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.64,
+            "y": 4.44
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 16,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "goku_n4",
+      "name": "Cross Counter",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A forward-leaning counter elbow that hits like a battering ram.",
+      "animation": "goku_anim_n4",
+      "startup": 9,
+      "active": 4,
+      "recovery": 16,
+      "duration": 29,
+      "damage": 57,
+      "reach": 1.36,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.82,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.54,
+      "hitstun": 29,
+      "blockstun": 20,
+      "hitstop": 7,
+      "guardDamage": 11,
+      "knockback": {
+        "x": 3.88,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 9.2,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 12,
+          "offsetX": 0.82,
+          "offsetY": 1.44,
+          "offsetZ": 0,
+          "radius": 0.54,
+          "damage": 57,
+          "hitLevel": "overhead",
+          "hitstun": 29,
+          "blockstun": 20,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.88,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 11,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "goku_n5",
+      "name": "Low Kick",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A stinging low kick that ignores standing guard.",
+      "animation": "goku_anim_n5",
+      "startup": 8,
+      "active": 5,
+      "recovery": 15,
+      "duration": 28,
+      "damage": 47,
+      "reach": 1.4,
+      "hitLevel": "low",
+      "hitOffsetX": 0.86,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.54,
+      "hitstun": 30,
+      "blockstun": 21,
+      "hitstop": 6,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 6.05,
+        "y": 4.18
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "kick",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "sweep",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 5,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 12,
+          "offsetX": 0.86,
+          "offsetY": 0.26,
+          "offsetZ": -0.02,
+          "radius": 0.54,
+          "damage": 47,
+          "hitLevel": "low",
+          "hitstun": 30,
+          "blockstun": 21,
+          "hitstop": 6,
+          "knockback": {
+            "x": 6.05,
+            "y": 4.18
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 9,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "goku_n6",
+      "name": "Air Combo",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A compact air kick that keeps the juggle alive.",
+      "animation": "goku_anim_n6",
+      "startup": 4,
+      "active": 5,
+      "recovery": 8,
+      "duration": 17,
+      "damage": 41,
+      "reach": 1.16,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.69,
+      "hitOffsetY": 1.15,
+      "hitRadius": 0.47,
+      "hitstun": 23,
+      "blockstun": 18,
+      "hitstop": 5,
+      "guardDamage": 8,
+      "knockback": {
+        "x": 3.47,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "goku_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        3,
+        17
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 4,
+          "end": 8,
+          "offsetX": 0.69,
+          "offsetY": 1.15,
+          "offsetZ": -0.01,
+          "radius": 0.47,
+          "damage": 41,
+          "hitLevel": "mid",
+          "hitstun": 23,
+          "blockstun": 18,
+          "hitstop": 5,
+          "knockback": {
+            "x": 3.47,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 8,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "goku_n7",
+      "name": "Meteor Smash",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "A downward two-fist hammer that spikes airborne opponents.",
+      "animation": "goku_anim_n7",
+      "startup": 9,
+      "active": 5,
+      "recovery": 15,
+      "duration": 29,
+      "damage": 72,
+      "reach": 1.1,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.58,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.52,
+      "hitstun": 35,
+      "blockstun": 22,
+      "hitstop": 7,
+      "guardDamage": 14,
+      "knockback": {
+        "x": 6.5,
+        "y": -5.94
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 7,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 9,
+          "end": 13,
+          "offsetX": 0.58,
+          "offsetY": 0.55,
+          "offsetZ": 0.02,
+          "radius": 0.52,
+          "damage": 72,
+          "hitLevel": "overhead",
+          "hitstun": 35,
+          "blockstun": 22,
+          "hitstop": 7,
+          "knockback": {
+            "x": 6.5,
+            "y": -5.94
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 14,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "goku_s0",
+      "name": "Kamehameha",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "Cupped hands gather azure ki, then release a piercing wave.",
+      "animation": "goku_anim_s0",
+      "startup": 20,
+      "active": 4,
+      "recovery": 34,
+      "duration": 58,
+      "damage": 15,
+      "reach": 1.31,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.94,
+      "hitOffsetY": 1.44,
+      "hitRadius": 0.37,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 25,
+      "cooldownTicks": 240,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "energy",
+        "damage": 92,
+        "speed": 25,
+        "radius": 0.34,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffd34d",
+        "accent": "#ffb21f",
+        "hits": 1,
+        "variantTag": "energy:beam",
+        "variant": 11
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 20,
+          "end": 23,
+          "offsetX": 0.94,
+          "offsetY": 1.44,
+          "offsetZ": 0,
+          "radius": 0.37,
+          "damage": 15,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "goku_s1",
+      "name": "Dragon Rush",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "A blitz of afterimages ending in a rising dragon uppercut.",
+      "animation": "goku_anim_s1",
+      "startup": 12,
+      "active": 16,
+      "recovery": 18,
+      "duration": 46,
+      "damage": 74,
+      "reach": 1.34,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.95,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.39,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 15,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 300,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "rush",
+        "element": "energy",
+        "damage": 74,
+        "speed": 26,
+        "radius": 0.4,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffd34d",
+        "accent": "#ffb21f",
+        "hits": 4,
+        "variantTag": "energy:rush",
+        "variant": 15
+      },
+      "motion": "barrage",
+      "totalHits": 4,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 8,
+        "speed": 28.6,
+        "ticks": 22,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 13,
+          "offsetX": 0.95,
+          "offsetY": 1.4,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 14,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "offsetX": 0.98,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 14,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 20,
+          "end": 21,
+          "offsetX": 1.01,
+          "offsetY": 1.4,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 14,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "offsetX": 1.04,
+          "offsetY": 1.35,
+          "offsetZ": 0,
+          "radius": 0.51,
+          "damage": 32,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "goku_s2",
+      "name": "Instant Transmission",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "A two-finger salute, a vanished silhouette, and a palm at the spine.",
+      "animation": "goku_anim_s2",
+      "startup": 12,
+      "active": 4,
+      "recovery": 26,
+      "duration": 42,
+      "damage": 58,
+      "reach": 1.44,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.95,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.49,
+      "hitstun": 32,
+      "blockstun": 17,
+      "hitstop": 10,
+      "guardDamage": 12,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [],
+      "energyCost": 15,
+      "cooldownTicks": 240,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "teleport",
+        "element": "energy",
+        "damage": 58,
+        "speed": 0,
+        "radius": 0.49,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 3.6,
+        "color": "#ffd34d",
+        "accent": "#ffb21f",
+        "hits": 1,
+        "variantTag": "energy:teleport",
+        "variant": 16
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": [
+        4,
+        10
+      ],
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 15,
+          "offsetX": 0.95,
+          "offsetY": 1.39,
+          "offsetZ": 0,
+          "radius": 0.49,
+          "damage": 58,
+          "hitLevel": "mid",
+          "hitstun": 32,
+          "blockstun": 17,
+          "hitstop": 10,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 12,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "goku_s3",
+      "name": "Spirit Bomb",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "Borrow the sky’s energy and drop a slow, catastrophic sphere.",
+      "animation": "goku_anim_s3",
+      "startup": 24,
+      "active": 4,
+      "recovery": 36,
+      "duration": 64,
+      "damage": 24,
+      "reach": 1.31,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.79,
+      "hitOffsetY": 1.51,
+      "hitRadius": 0.52,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 5,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 35,
+      "cooldownTicks": 420,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "bomb",
+        "element": "spirit",
+        "damage": 150,
+        "speed": 9,
+        "radius": 0.62,
+        "projectileLife": 92,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffd34d",
+        "accent": "#ffb21f",
+        "hits": 1,
+        "variantTag": "spirit:bomb",
+        "variant": 37
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 24,
+          "end": 27,
+          "offsetX": 0.79,
+          "offsetY": 1.51,
+          "offsetZ": 0,
+          "radius": 0.52,
+          "damage": 24,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 5,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "goku_ult",
+      "name": "Supreme Kamehameha",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "A cinematic limit break that gathers the whole horizon into one blue-white line.",
+      "animation": "goku_ult_finish",
+      "startup": 330,
+      "active": 1,
+      "recovery": 209,
+      "duration": 540,
+      "damage": 370,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "energy",
+        "damage": 370,
+        "speed": 0,
+        "radius": 0.7,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#ffd34d",
+        "accent": "#ffb21f",
+        "hits": 1,
+        "variantTag": "beam",
+        "variant": 1
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 330,
+          "end": 330,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 370,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Super Saiyan",
+      "shortName": "SSJ",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.12,
+        "defense": 1.03,
+        "speed": 1.06
+      },
+      "upgradedSpecial": "goku_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#ffd84d",
+      "vfxTags": [
+        "aura",
+        "lightning"
+      ],
+      "appearance": {
+        "hairColor": "#ffd84d",
+        "eyeColor": "#67e8ff",
+        "accent": "#fff3c4"
+      }
+    },
+    {
+      "name": "Super Saiyan 2",
+      "shortName": "SSJ2",
+      "unlockMastery": 10,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.2,
+        "defense": 1.05,
+        "speed": 1.1
+      },
+      "upgradedSpecial": "goku_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#ffe36a",
+      "vfxTags": [
+        "aura",
+        "lightning",
+        "crackle"
+      ],
+      "appearance": {
+        "hairColor": "#ffe36a",
+        "eyeColor": "#8ff2ff",
+        "accent": "#9bd8ff"
+      }
+    },
+    {
+      "name": "Super Saiyan 3",
+      "shortName": "SSJ3",
+      "unlockMastery": 25,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.3,
+        "defense": 1.08,
+        "speed": 1.13
+      },
+      "upgradedSpecial": "goku_s0",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#ffdf4d",
+      "vfxTags": [
+        "aura",
+        "lightning",
+        "longHair"
+      ],
+      "appearance": {
+        "hairColor": "#ffd84d",
+        "eyeColor": "#7ff7ff",
+        "accent": "#fff2b0"
+      }
+    },
+    {
+      "name": "Super Saiyan God",
+      "shortName": "GOD",
+      "unlockMastery": 40,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.34,
+        "defense": 1.12,
+        "speed": 1.12
+      },
+      "upgradedSpecial": "goku_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#ff4d6d",
+      "vfxTags": [
+        "aura",
+        "godKi"
+      ],
+      "appearance": {
+        "hairColor": "#e0453d",
+        "eyeColor": "#ff9c8f",
+        "accent": "#ffb06b"
+      }
+    },
+    {
+      "name": "Super Saiyan Blue",
+      "shortName": "BLUE",
+      "unlockMastery": 60,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.4,
+        "defense": 1.14,
+        "speed": 1.16
+      },
+      "upgradedSpecial": "goku_s0",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#49b9ff",
+      "vfxTags": [
+        "aura",
+        "godKi",
+        "blueLightning"
+      ],
+      "appearance": {
+        "hairColor": "#2dc4ff",
+        "eyeColor": "#b6f5ff",
+        "accent": "#b8f0ff"
+      }
+    },
+    {
+      "name": "Ultra Instinct",
+      "shortName": "UI",
+      "unlockMastery": 80,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.48,
+        "defense": 1.2,
+        "speed": 1.22
+      },
+      "upgradedSpecial": "goku_s0",
+      "meterCost": 50,
+      "durationTicks": 600,
+      "aura": "#d8e8ff",
+      "vfxTags": [
+        "aura",
+        "autonomous",
+        "silver"
+      ],
+      "appearance": {
+        "hairColor": "#d6dbe8",
+        "eyeColor": "#c9ecff",
+        "accent": "#9ee7ff"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Land Supreme Kamehameha in a winning round.",
+    "metric": "ultimate",
+    "target": 1,
+    "rewardXp": 500,
+    "rewardCurrency": 150
+  },
+  "unlockCost": 0
+}

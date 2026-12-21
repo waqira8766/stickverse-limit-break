@@ -1,0 +1,820 @@
+{
+	"accent": "#ffe27a",
+	"archetype": "trickster",
+	"beats": [
+		{
+			"kind": "announce",
+			"payload": {
+				"sub": "JOJO // TRICKSTER",
+				"text": "RETURN TO ZERO",
+				"tone": "void"
+			},
+			"tick": 0
+		},
+		{
+			"kind": "letterbox",
+			"payload": {
+				"amount": 1.0
+			},
+			"tick": 1
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 27.97,
+				"roll": 0.0,
+				"shot": "wide_establish"
+			},
+			"tick": 2
+		},
+		{
+			"kind": "animation",
+			"payload": {
+				"clip": "giorno_ult_charge",
+				"layer": 0
+			},
+			"tick": 4
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "ultimate_start",
+				"pitch": 1.02,
+				"volume": 1.0
+			},
+			"tick": 6
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_aura_start",
+				"scale": 2.0,
+				"x": 3.1,
+				"y": 1.0,
+				"z": 0.0
+			},
+			"tick": 9
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.15
+			},
+			"tick": 11
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 39.77,
+				"roll": 7.84,
+				"shot": "over_shoulder"
+			},
+			"tick": 22
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.33
+			},
+			"tick": 23
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.48
+			},
+			"tick": 24
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_teleport",
+				"scale": 1.07,
+				"x": -2.0,
+				"y": 1.72,
+				"z": 0.0
+			},
+			"tick": 25
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.04,
+				"volume": 0.7
+			},
+			"tick": 26
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.29
+			},
+			"tick": 27
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 26.33,
+				"roll": -8.53,
+				"shot": "close_face"
+			},
+			"tick": 43
+		},
+		{
+			"kind": "hold",
+			"payload": {
+				"ticks": 20
+			},
+			"tick": 44
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 22.16,
+				"roll": -13.61,
+				"shot": "close_face"
+			},
+			"tick": 54
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.29
+			},
+			"tick": 55
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.51
+			},
+			"tick": 56
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_hit",
+				"scale": 1.35,
+				"x": -2.11,
+				"y": 1.25,
+				"z": 0.0
+			},
+			"tick": 57
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 0.91,
+				"volume": 0.7
+			},
+			"tick": 58
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.29
+			},
+			"tick": 59
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 29.84,
+				"roll": -6.71,
+				"shot": "low_hero"
+			},
+			"tick": 69
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.22
+			},
+			"tick": 70
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 41.11,
+				"roll": 10.14,
+				"shot": "close_face"
+			},
+			"tick": 84
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.55
+			},
+			"tick": 85
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.39
+			},
+			"tick": 86
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_teleport",
+				"scale": 1.43,
+				"x": -2.24,
+				"y": 1.11,
+				"z": 0.0
+			},
+			"tick": 87
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.17,
+				"volume": 0.7
+			},
+			"tick": 88
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 37.13,
+				"roll": 15.61,
+				"shot": "over_shoulder"
+			},
+			"tick": 99
+		},
+		{
+			"kind": "hold",
+			"payload": {
+				"ticks": 13
+			},
+			"tick": 100
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 43.19,
+				"roll": 9.26,
+				"shot": "close_face"
+			},
+			"tick": 116
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 29.95,
+				"roll": -3.62,
+				"shot": "spin_orbit"
+			},
+			"tick": 125
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.17
+			},
+			"tick": 126
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 38.2,
+				"roll": 9.09,
+				"shot": "low_hero"
+			},
+			"tick": 141
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 28.01,
+				"roll": 1.65,
+				"shot": "close_face"
+			},
+			"tick": 150
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.25
+			},
+			"tick": 151
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 36.07,
+				"roll": 10.26,
+				"shot": "low_hero"
+			},
+			"tick": 161
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.22
+			},
+			"tick": 162
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 33.69,
+				"roll": 13.23,
+				"shot": "low_hero"
+			},
+			"tick": 171
+		},
+		{
+			"kind": "domain_color",
+			"payload": {
+				"color": "#9d8dff",
+				"strength": 0.62
+			},
+			"tick": 313
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_pull",
+				"scale": 2.12,
+				"x": -0.2,
+				"y": 1.27,
+				"z": 0.0
+			},
+			"tick": 315
+		},
+		{
+			"kind": "hold",
+			"payload": {
+				"ticks": 39
+			},
+			"tick": 317
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 31.92,
+				"roll": 2.32,
+				"shot": "spin_orbit"
+			},
+			"tick": 320
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.29
+			},
+			"tick": 322
+		},
+		{
+			"kind": "flash",
+			"payload": {
+				"color": "#05030c",
+				"opacity": 0.8
+			},
+			"tick": 327
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": true,
+				"strength": 0.65
+			},
+			"tick": 328
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.57
+			},
+			"tick": 329
+		},
+		{
+			"kind": "hold",
+			"payload": {
+				"ticks": 21
+			},
+			"tick": 330
+		},
+		{
+			"kind": "animation",
+			"payload": {
+				"clip": "giorno_ult_barrage",
+				"layer": 0
+			},
+			"tick": 372
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 19.32,
+				"roll": 14.21,
+				"shot": "over_shoulder"
+			},
+			"tick": 374
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.3
+			},
+			"tick": 375
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.2
+			},
+			"tick": 376
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_pull",
+				"scale": 1.0,
+				"x": -2.68,
+				"y": 1.44,
+				"z": 0.0
+			},
+			"tick": 377
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 0.9,
+				"volume": 0.7
+			},
+			"tick": 378
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 24.62,
+				"roll": 8.19,
+				"shot": "over_shoulder"
+			},
+			"tick": 381
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 22.64,
+				"roll": -12.53,
+				"shot": "over_shoulder"
+			},
+			"tick": 384
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.39
+			},
+			"tick": 385
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.2
+			},
+			"tick": 386
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_teleport",
+				"scale": 1.22,
+				"x": -2.54,
+				"y": 1.05,
+				"z": 0.0
+			},
+			"tick": 387
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.01,
+				"volume": 0.7
+			},
+			"tick": 388
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 26.78,
+				"roll": 15.44,
+				"shot": "close_face"
+			},
+			"tick": 392
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 16.79,
+				"roll": -13.5,
+				"shot": "over_shoulder"
+			},
+			"tick": 397
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.48
+			},
+			"tick": 398
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.24
+			},
+			"tick": 399
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_teleport",
+				"scale": 1.44,
+				"x": -1.95,
+				"y": 1.77,
+				"z": 0.0
+			},
+			"tick": 400
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.12,
+				"volume": 0.7
+			},
+			"tick": 401
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 25.76,
+				"roll": 2.99,
+				"shot": "close_face"
+			},
+			"tick": 405
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 21.23,
+				"roll": 0.06,
+				"shot": "close_face"
+			},
+			"tick": 408
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.57
+			},
+			"tick": 409
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.45
+			},
+			"tick": 410
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_teleport",
+				"scale": 1.67,
+				"x": -2.18,
+				"y": 1.7,
+				"z": 0.0
+			},
+			"tick": 411
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.23,
+				"volume": 0.7
+			},
+			"tick": 412
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 16.42,
+				"roll": -11.7,
+				"shot": "impact_push"
+			},
+			"tick": 416
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 19.85,
+				"roll": -1.48,
+				"shot": "over_shoulder"
+			},
+			"tick": 419
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.66
+			},
+			"tick": 420
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.33
+			},
+			"tick": 421
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "ultimate_hit",
+				"scale": 1.89,
+				"x": -2.42,
+				"y": 1.03,
+				"z": 0.0
+			},
+			"tick": 422
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.34,
+				"volume": 0.7
+			},
+			"tick": 423
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 22.65,
+				"roll": 0.84,
+				"shot": "close_face"
+			},
+			"tick": 427
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": false,
+				"strength": 0.7
+			},
+			"tick": 428
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.35
+			},
+			"tick": 429
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "void_pull",
+				"scale": 2.0,
+				"x": -2.67,
+				"y": 1.03,
+				"z": 0.0
+			},
+			"tick": 430
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "cinematic_hit",
+				"pitch": 1.4,
+				"volume": 0.7
+			},
+			"tick": 431
+		},
+		{
+			"kind": "impact_frame",
+			"payload": {
+				"invert": true,
+				"strength": 0.9
+			},
+			"tick": 492
+		},
+		{
+			"kind": "flash",
+			"payload": {
+				"color": "#ffffff",
+				"opacity": 0.9
+			},
+			"tick": 493
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 0.8
+			},
+			"tick": 494
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 1.0
+			},
+			"tick": 495
+		},
+		{
+			"kind": "animation",
+			"payload": {
+				"clip": "giorno_ult_finish",
+				"layer": 0
+			},
+			"tick": 516
+		},
+		{
+			"kind": "camera_cut",
+			"payload": {
+				"fov": 19.58,
+				"roll": -1.59,
+				"shot": "impact_push"
+			},
+			"tick": 518
+		},
+		{
+			"kind": "sfx",
+			"payload": {
+				"id": "ultimate_finish",
+				"pitch": 1.0,
+				"volume": 1.2
+			},
+			"tick": 520
+		},
+		{
+			"kind": "vfx",
+			"payload": {
+				"kind": "black_hole_collapse",
+				"scale": 3.0,
+				"x": -0.2,
+				"y": 1.46,
+				"z": 0.0
+			},
+			"tick": 522
+		},
+		{
+			"kind": "flash",
+			"payload": {
+				"color": "#ffffff",
+				"opacity": 0.95
+			},
+			"tick": 524
+		},
+		{
+			"kind": "shake",
+			"payload": {
+				"trauma": 1.0
+			},
+			"tick": 526
+		},
+		{
+			"kind": "speedlines",
+			"payload": {
+				"strength": 0.8
+			},
+			"tick": 528
+		},
+		{
+			"kind": "damage",
+			"payload": {
+				"amount": 324,
+				"unblockable": true
+			},
+			"tick": 600
+		}
+	],
+	"color": "#9d8dff",
+	"duration_ticks": 600,
+	"id": "giorno",
+	"source": "generated",
+	"subtitle": "JOJO // TRICKSTER",
+	"title": "RETURN TO ZERO",
+	"tone": "void",
+	"version": 1
+}

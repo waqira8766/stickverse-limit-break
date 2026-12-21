@@ -1,0 +1,1264 @@
+{
+  "id": "kenpachi",
+  "universe": "bleach",
+  "name": "Kenpachi",
+  "archetype": "tank",
+  "stats": {
+    "maxHealth": 1180,
+    "walkSpeed": 5.1,
+    "runSpeed": 6.5,
+    "airSpeed": 4.9,
+    "jumpVelocity": 9.4,
+    "jumpSpeed": 9.4,
+    "weight": 1.28,
+    "damageMultiplier": 1.14,
+    "meterGainMultiplier": 0.92,
+    "energyRegen": 0.046
+  },
+  "style": {
+    "bulk": 1.18,
+    "hairType": "wild",
+    "outfit": "captain",
+    "weapon": "nodachi",
+    "palette": {
+      "primary": "#14111a",
+      "secondary": "#e6e0d2",
+      "accent": "#b03a3a",
+      "skin": "#19141a",
+      "hair": "#0e0c12",
+      "energy": "#e8b84a"
+    }
+  },
+  "normalSet": {
+    "lightChain": [
+      "kenpachi_n0",
+      "kenpachi_n1",
+      "kenpachi_n2"
+    ],
+    "heavy": "kenpachi_n3",
+    "forwardHeavy": "kenpachi_n4",
+    "downHeavy": "kenpachi_n5",
+    "airLight": "kenpachi_n6",
+    "airHeavy": "kenpachi_n7"
+  },
+  "specials": [
+    "kenpachi_s0",
+    "kenpachi_s1",
+    "kenpachi_s2",
+    "kenpachi_s3"
+  ],
+  "ultimate": "kenpachi_ult",
+  "moves": [
+    {
+      "id": "kenpachi_n0",
+      "name": "Bone Jab",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT",
+      "description": "A straight punch with no wrist alignment and entirely too much shoulder behind it.",
+      "animation": "kenpachi_anim_n0",
+      "startup": 6,
+      "active": 4,
+      "recovery": 11,
+      "duration": 21,
+      "damage": 43,
+      "reach": 1.19,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.72,
+      "hitOffsetY": 1.42,
+      "hitRadius": 0.47,
+      "hitstun": 18,
+      "blockstun": 15,
+      "hitstop": 6,
+      "guardDamage": 9,
+      "knockback": {
+        "x": 3.52,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [
+        {
+          "target": "kenpachi_n1",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "jab",
+      "totalHits": 1,
+      "chainWindow": [
+        5,
+        21
+      ],
+      "lunge": {
+        "tick": 4,
+        "speed": 3.1,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 6,
+          "end": 9,
+          "offsetX": 0.72,
+          "offsetY": 1.42,
+          "offsetZ": 0.03,
+          "radius": 0.47,
+          "damage": 43,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 15,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.52,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 9,
+          "impact": "fist"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_n1",
+      "name": "Boulder Backhand",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×2",
+      "description": "A backhand that turns the whole torso into a wrecking ball.",
+      "animation": "kenpachi_anim_n1",
+      "startup": 7,
+      "active": 4,
+      "recovery": 14,
+      "duration": 25,
+      "damage": 51,
+      "reach": 1.28,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.79,
+      "hitOffsetY": 1.39,
+      "hitRadius": 0.49,
+      "hitstun": 20,
+      "blockstun": 16,
+      "hitstop": 7,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.73,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "kenpachi_n2",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "kenpachi_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "cross",
+      "totalHits": 1,
+      "chainWindow": [
+        6,
+        25
+      ],
+      "lunge": {
+        "tick": 5,
+        "speed": 3.1,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 7,
+          "end": 10,
+          "offsetX": 0.79,
+          "offsetY": 1.39,
+          "offsetZ": -0.02,
+          "radius": 0.49,
+          "damage": 51,
+          "hitLevel": "mid",
+          "hitstun": 20,
+          "blockstun": 16,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.73,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_n2",
+      "name": "Skull Riser",
+      "kind": "normal",
+      "button": "light",
+      "input": "LIGHT ×3",
+      "description": "A short uppercut that lifts the opponent until their shadow leaves the floor.",
+      "animation": "kenpachi_anim_n2",
+      "startup": 8,
+      "active": 5,
+      "recovery": 15,
+      "duration": 28,
+      "damage": 64,
+      "reach": 1.23,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.74,
+      "hitOffsetY": 1.47,
+      "hitRadius": 0.49,
+      "hitstun": 28,
+      "blockstun": 20,
+      "hitstop": 6,
+      "guardDamage": 13,
+      "knockback": {
+        "x": 3.68,
+        "y": 10.45
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "kenpachi_n3",
+          "requiresForward": false,
+          "requiresDown": false
+        },
+        {
+          "target": "kenpachi_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "uppercut",
+      "totalHits": 1,
+      "chainWindow": [
+        7,
+        28
+      ],
+      "lunge": {
+        "tick": 6,
+        "speed": 3.1,
+        "ticks": 3,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 8,
+          "end": 12,
+          "offsetX": 0.74,
+          "offsetY": 1.47,
+          "offsetZ": -0.01,
+          "radius": 0.49,
+          "damage": 64,
+          "hitLevel": "mid",
+          "hitstun": 28,
+          "blockstun": 20,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.68,
+            "y": 10.45
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 13,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_n3",
+      "name": "Guillotine Chop",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "HEAVY",
+      "description": "A chipped cleaver dropped from shoulder height with the weight of an argument ended.",
+      "animation": "kenpachi_anim_n3",
+      "startup": 17,
+      "active": 6,
+      "recovery": 24,
+      "duration": 47,
+      "damage": 107,
+      "reach": 1.73,
+      "hitLevel": "mid",
+      "hitOffsetX": 1.07,
+      "hitOffsetY": 1.22,
+      "hitRadius": 0.66,
+      "hitstun": 34,
+      "blockstun": 22,
+      "hitstop": 11,
+      "guardDamage": 28,
+      "knockback": {
+        "x": 7.13,
+        "y": 4.66
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "heavy",
+      "chains": [
+        {
+          "target": "kenpachi_n4",
+          "requiresForward": true,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "greatSlash",
+      "totalHits": 1,
+      "chainWindow": [
+        16,
+        47
+      ],
+      "lunge": {
+        "tick": 13,
+        "speed": 4.8,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 17,
+          "end": 22,
+          "offsetX": 1.07,
+          "offsetY": 1.22,
+          "offsetZ": 0,
+          "radius": 0.66,
+          "damage": 107,
+          "hitLevel": "mid",
+          "hitstun": 34,
+          "blockstun": 22,
+          "hitstop": 11,
+          "knockback": {
+            "x": 7.13,
+            "y": 4.66
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 28,
+          "impact": "heavy"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_n4",
+      "name": "Shoulder Breaker",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "FORWARD + HEAVY",
+      "description": "A shoulder-first collision that treats the opponent’s guard as a suggestion.",
+      "animation": "kenpachi_anim_n4",
+      "startup": 13,
+      "active": 6,
+      "recovery": 21,
+      "duration": 40,
+      "damage": 74,
+      "reach": 1.16,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.66,
+      "hitOffsetY": 1.31,
+      "hitRadius": 0.5,
+      "hitstun": 30,
+      "blockstun": 21,
+      "hitstop": 9,
+      "guardDamage": 19,
+      "knockback": {
+        "x": 6.53,
+        "y": 4.39
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "grab",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 9,
+        "speed": 8.8,
+        "ticks": 7,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 13,
+          "end": 18,
+          "offsetX": 0.66,
+          "offsetY": 1.31,
+          "offsetZ": -0.03,
+          "radius": 0.5,
+          "damage": 74,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 21,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.53,
+            "y": 4.39
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 19,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_n5",
+      "name": "Ground Splitter",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "DOWN + HEAVY",
+      "description": "A boot driven into the arena floor, sending a shockwave through the opponent’s ankles.",
+      "animation": "kenpachi_anim_n5",
+      "startup": 12,
+      "active": 6,
+      "recovery": 20,
+      "duration": 38,
+      "damage": 58,
+      "reach": 1.49,
+      "hitLevel": "low",
+      "hitOffsetX": 0.92,
+      "hitOffsetY": 0.26,
+      "hitRadius": 0.57,
+      "hitstun": 22,
+      "blockstun": 17,
+      "hitstop": 8,
+      "guardDamage": 15,
+      "knockback": {
+        "x": 6.24,
+        "y": 1.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": false,
+      "groundOk": true,
+      "ability": null,
+      "motion": "stomp",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 9,
+        "speed": 4.6,
+        "ticks": 4,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 17,
+          "offsetX": 0.92,
+          "offsetY": 0.26,
+          "offsetZ": 0.02,
+          "radius": 0.57,
+          "damage": 58,
+          "hitLevel": "low",
+          "hitstun": 22,
+          "blockstun": 17,
+          "hitstop": 8,
+          "knockback": {
+            "x": 6.24,
+            "y": 1.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 15,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_n6",
+      "name": "Air Knee",
+      "kind": "normal",
+      "button": "light",
+      "input": "AIR + LIGHT",
+      "description": "A blunt airborne knee that keeps the opponent pinned to the ceiling of the combo.",
+      "animation": "kenpachi_anim_n6",
+      "startup": 5,
+      "active": 5,
+      "recovery": 9,
+      "duration": 19,
+      "damage": 51,
+      "reach": 1.16,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.71,
+      "hitOffsetY": 1.12,
+      "hitRadius": 0.45,
+      "hitstun": 18,
+      "blockstun": 15,
+      "hitstop": 6,
+      "guardDamage": 10,
+      "knockback": {
+        "x": 3.73,
+        "y": 0.35
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "kick",
+      "chains": [
+        {
+          "target": "kenpachi_n7",
+          "requiresForward": false,
+          "requiresDown": false
+        }
+      ],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airKick",
+      "totalHits": 1,
+      "chainWindow": [
+        4,
+        19
+      ],
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 5,
+          "end": 9,
+          "offsetX": 0.71,
+          "offsetY": 1.12,
+          "offsetZ": 0.03,
+          "radius": 0.45,
+          "damage": 51,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 15,
+          "hitstop": 6,
+          "knockback": {
+            "x": 3.73,
+            "y": 0.35
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "kick"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_n7",
+      "name": "Meteor Driver",
+      "kind": "normal",
+      "button": "heavy",
+      "input": "AIR + HEAVY",
+      "description": "He catches the opponent in both hands and drives them down like a meteor with a grudge.",
+      "animation": "kenpachi_anim_n7",
+      "startup": 13,
+      "active": 6,
+      "recovery": 16,
+      "duration": 35,
+      "damage": 93,
+      "reach": 1.15,
+      "hitLevel": "overhead",
+      "hitOffsetX": 0.62,
+      "hitOffsetY": 0.55,
+      "hitRadius": 0.53,
+      "hitstun": 32,
+      "blockstun": 22,
+      "hitstop": 9,
+      "guardDamage": 24,
+      "knockback": {
+        "x": 6.87,
+        "y": -6.36
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "slam",
+      "chains": [],
+      "energyCost": 0,
+      "cooldownTicks": 0,
+      "airOk": true,
+      "groundOk": false,
+      "ability": null,
+      "motion": "airSlam",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 11,
+        "speed": 2.2,
+        "ticks": 3,
+        "vertical": -4.5
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 13,
+          "end": 18,
+          "offsetX": 0.62,
+          "offsetY": 0.55,
+          "offsetZ": -0.03,
+          "radius": 0.53,
+          "damage": 93,
+          "hitLevel": "overhead",
+          "hitstun": 32,
+          "blockstun": 22,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.87,
+            "y": -6.36
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 24,
+          "impact": "slam"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_s0",
+      "name": "Spiritual Pressure",
+      "kind": "special",
+      "button": "special1",
+      "input": "SPECIAL I",
+      "description": "He stops suppressing it. The floor remembers, the air flinches, and his eyes never blink.",
+      "animation": "kenpachi_anim_s0",
+      "startup": 12,
+      "active": 3,
+      "recovery": 55,
+      "duration": 70,
+      "damage": 11,
+      "reach": 1.54,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.89,
+      "hitOffsetY": 1.38,
+      "hitRadius": 0.65,
+      "hitstun": 22,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 3,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 20,
+      "cooldownTicks": 420,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "buff",
+        "element": "spirit",
+        "damage": 48,
+        "speed": 0,
+        "radius": 3,
+        "projectileLife": 0,
+        "zoneRadius": 1.4,
+        "zoneDelay": 8,
+        "teleportDistance": 0,
+        "color": "#e8b84a",
+        "accent": "#b03a3a",
+        "hits": 1,
+        "variantTag": "spirit:buff",
+        "variant": 38
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 14,
+          "offsetX": 0.89,
+          "offsetY": 1.38,
+          "offsetZ": 0,
+          "radius": 0.65,
+          "damage": 11,
+          "hitLevel": "mid",
+          "hitstun": 22,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_s1",
+      "name": "Wild Swing",
+      "kind": "special",
+      "button": "special2",
+      "input": "SPECIAL II",
+      "description": "Four unmeasured cleaves that do not care where the first one ends.",
+      "animation": "kenpachi_anim_s1",
+      "startup": 10,
+      "active": 13,
+      "recovery": 17,
+      "duration": 40,
+      "damage": 86,
+      "reach": 1.3,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.93,
+      "hitOffsetY": 1.41,
+      "hitRadius": 0.37,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 17,
+      "knockback": {
+        "x": 6.5,
+        "y": 5.2
+      },
+      "launch": false,
+      "knockdown": true,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 25,
+      "cooldownTicks": 300,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "barrage",
+        "element": "blade",
+        "damage": 86,
+        "speed": 20,
+        "radius": 1.9,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#e8b84a",
+        "accent": "#b03a3a",
+        "hits": 4,
+        "variantTag": "blade:barrage",
+        "variant": 2
+      },
+      "motion": "barrage",
+      "totalHits": 4,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 6,
+        "speed": 23.5,
+        "ticks": 20,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 10,
+          "end": 11,
+          "offsetX": 0.93,
+          "offsetY": 1.41,
+          "offsetZ": 0,
+          "radius": 0.37,
+          "damage": 16,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "offsetX": 0.96,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.37,
+          "damage": 16,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "offsetX": 0.99,
+          "offsetY": 1.41,
+          "offsetZ": 0,
+          "radius": 0.37,
+          "damage": 16,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 3,
+          "impact": "fist"
+        },
+        {
+          "start": 19,
+          "end": 22,
+          "offsetX": 1.02,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.49,
+          "damage": 38,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 6.5,
+            "y": 5.2
+          },
+          "launch": false,
+          "knockdown": true,
+          "guardDamage": 8,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_s2",
+      "name": "Nozarashi Release",
+      "kind": "special",
+      "button": "special3",
+      "input": "SPECIAL III",
+      "description": "The chipped blade remembers its name and becomes a cleaver wide enough to blot out the arena.",
+      "animation": "kenpachi_anim_s2",
+      "startup": 12,
+      "active": 12,
+      "recovery": 23,
+      "duration": 47,
+      "damage": 112,
+      "reach": 1.29,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.9,
+      "hitOffsetY": 1.36,
+      "hitRadius": 0.39,
+      "hitstun": 14,
+      "blockstun": 7,
+      "hitstop": 3,
+      "guardDamage": 22,
+      "knockback": {
+        "x": 4.2,
+        "y": 9.5
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "fist",
+      "chains": [],
+      "energyCost": 30,
+      "cooldownTicks": 360,
+      "airOk": false,
+      "groundOk": true,
+      "ability": {
+        "kind": "rush",
+        "element": "blade",
+        "damage": 112,
+        "speed": 26,
+        "radius": 0.4,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#e8b84a",
+        "accent": "#b03a3a",
+        "hits": 3,
+        "variantTag": "blade:rush",
+        "variant": 6
+      },
+      "motion": "barrage",
+      "totalHits": 3,
+      "chainWindow": null,
+      "lunge": {
+        "tick": 8,
+        "speed": 27.3,
+        "ticks": 22,
+        "vertical": null
+      },
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 12,
+          "end": 13,
+          "offsetX": 0.9,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 31,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "fist"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "offsetX": 0.93,
+          "offsetY": 1.31,
+          "offsetZ": 0,
+          "radius": 0.39,
+          "damage": 31,
+          "hitLevel": "mid",
+          "hitstun": 14,
+          "blockstun": 7,
+          "hitstop": 3,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 6,
+          "impact": "fist"
+        },
+        {
+          "start": 20,
+          "end": 23,
+          "offsetX": 0.96,
+          "offsetY": 1.36,
+          "offsetZ": 0,
+          "radius": 0.51,
+          "damage": 50,
+          "hitLevel": "mid",
+          "hitstun": 30,
+          "blockstun": 15,
+          "hitstop": 9,
+          "knockback": {
+            "x": 4.2,
+            "y": 9.5
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 10,
+          "impact": "slash"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_s3",
+      "name": "Cleaving Wave",
+      "kind": "special",
+      "button": "special4",
+      "input": "SPECIAL IV",
+      "description": "A horizontal cut that keeps traveling long after the sword has stopped.",
+      "animation": "kenpachi_anim_s3",
+      "startup": 16,
+      "active": 4,
+      "recovery": 20,
+      "duration": 40,
+      "damage": 19,
+      "reach": 1.27,
+      "hitLevel": "mid",
+      "hitOffsetX": 0.93,
+      "hitOffsetY": 1.4,
+      "hitRadius": 0.34,
+      "hitstun": 18,
+      "blockstun": 11,
+      "hitstop": 7,
+      "guardDamage": 4,
+      "knockback": {
+        "x": 3.2,
+        "y": 0.4
+      },
+      "launch": false,
+      "knockdown": false,
+      "impact": "energy",
+      "chains": [],
+      "energyCost": 30,
+      "cooldownTicks": 420,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "beam",
+        "element": "blade",
+        "damage": 118,
+        "speed": 25,
+        "radius": 0.34,
+        "projectileLife": 30,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#e8b84a",
+        "accent": "#b03a3a",
+        "hits": 1,
+        "variantTag": "blade:beam",
+        "variant": 3
+      },
+      "motion": "cast",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 16,
+          "end": 19,
+          "offsetX": 0.93,
+          "offsetY": 1.4,
+          "offsetZ": 0,
+          "radius": 0.34,
+          "damage": 19,
+          "hitLevel": "mid",
+          "hitstun": 18,
+          "blockstun": 11,
+          "hitstop": 7,
+          "knockback": {
+            "x": 3.2,
+            "y": 0.4
+          },
+          "launch": false,
+          "knockdown": false,
+          "guardDamage": 4,
+          "impact": "energy"
+        }
+      ]
+    },
+    {
+      "id": "kenpachi_ult",
+      "name": "Bankai Rampage",
+      "kind": "ultimate",
+      "button": "ultimate",
+      "input": "ULTIMATE",
+      "description": "No technique. Just a red silhouette crossing the arena until the arena agrees to end.",
+      "animation": "kenpachi_ult_finish",
+      "startup": 286,
+      "active": 1,
+      "recovery": 193,
+      "duration": 480,
+      "damage": 420,
+      "reach": 0.8,
+      "hitLevel": "unblockable",
+      "hitOffsetX": 0.2,
+      "hitOffsetY": 1.25,
+      "hitRadius": 0.6,
+      "hitstun": 90,
+      "blockstun": 40,
+      "hitstop": 14,
+      "guardDamage": 36,
+      "knockback": {
+        "x": 12,
+        "y": 8
+      },
+      "launch": true,
+      "knockdown": false,
+      "impact": "ultimate",
+      "chains": [],
+      "energyCost": 100,
+      "cooldownTicks": 1500,
+      "airOk": true,
+      "groundOk": true,
+      "ability": {
+        "kind": "ultimate",
+        "element": "blade",
+        "damage": 420,
+        "speed": 0,
+        "radius": 0.72,
+        "projectileLife": 0,
+        "zoneRadius": 0,
+        "zoneDelay": 0,
+        "teleportDistance": 0,
+        "color": "#e8b84a",
+        "accent": "#b03a3a",
+        "hits": 1,
+        "variantTag": "rush",
+        "variant": 36
+      },
+      "motion": "barrage",
+      "totalHits": 1,
+      "chainWindow": null,
+      "lunge": null,
+      "invuln": null,
+      "counterWindow": null,
+      "hits": [
+        {
+          "start": 286,
+          "end": 286,
+          "offsetX": 0.2,
+          "offsetY": 1.25,
+          "offsetZ": 0,
+          "radius": 0.6,
+          "damage": 420,
+          "hitLevel": "unblockable",
+          "hitstun": 90,
+          "blockstun": 40,
+          "hitstop": 14,
+          "knockback": {
+            "x": 12,
+            "y": 8
+          },
+          "launch": true,
+          "knockdown": false,
+          "guardDamage": 36,
+          "impact": "ultimate"
+        }
+      ]
+    }
+  ],
+  "forms": [
+    {
+      "name": "Eyepatch Removed",
+      "shortName": "UNBOUND",
+      "unlockMastery": 2,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.14,
+        "defense": 1.02,
+        "speed": 1.04
+      },
+      "upgradedSpecial": "kenpachi_s1",
+      "meterCost": 50,
+      "durationTicks": 720,
+      "aura": "#f2c14e",
+      "vfxTags": [
+        "aura",
+        "goldenReiatsu",
+        "eyePatchOff"
+      ],
+      "appearance": {
+        "hairColor": "#0e0c12",
+        "eyeColor": "#f2c14e",
+        "accent": "#b03a3a"
+      }
+    },
+    {
+      "name": "Shikai",
+      "shortName": "SHIKAI",
+      "unlockMastery": 15,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.3,
+        "defense": 1.08,
+        "speed": 1.1
+      },
+      "upgradedSpecial": "kenpachi_s2",
+      "meterCost": 50,
+      "durationTicks": 660,
+      "aura": "#e04a3a",
+      "vfxTags": [
+        "aura",
+        "shikai",
+        "redReiatsu"
+      ],
+      "appearance": {
+        "hairColor": "#0e0c12",
+        "eyeColor": "#f2c14e",
+        "accent": "#f2c14e"
+      }
+    },
+    {
+      "name": "Bankai",
+      "shortName": "BANKAI",
+      "unlockMastery": 40,
+      "cost": 50,
+      "multipliers": {
+        "damage": 1.5,
+        "defense": 1.25,
+        "speed": 1.18
+      },
+      "upgradedSpecial": "kenpachi_s2",
+      "meterCost": 50,
+      "durationTicks": 540,
+      "aura": "#c21f2a",
+      "vfxTags": [
+        "aura",
+        "bankai",
+        "redAura",
+        "boneArmor"
+      ],
+      "appearance": {
+        "hairColor": "#0e0c12",
+        "eyeColor": "#ff4a3a",
+        "accent": "#120c0c"
+      }
+    }
+  ],
+  "challenge": {
+    "description": "Deal 850 damage in a single round.",
+    "metric": "damage",
+    "target": 850,
+    "rewardXp": 550,
+    "rewardCurrency": 180
+  },
+  "unlockCost": 700
+}

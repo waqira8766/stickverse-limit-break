@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://stickverse_train"]
+
+[ext_resource type="Script" path="res://scripts/training/training_scene.gd" id="1_training"]
+
+[node name="Training" type="Node3D"]
+script = ExtResource("1_training")

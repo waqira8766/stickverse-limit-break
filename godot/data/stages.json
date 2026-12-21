@@ -1,0 +1,104 @@
+[
+  {
+    "id": "celestial-torii",
+    "name": "Celestial Torii",
+    "universe": "celestial",
+    "description": "Floating shrine island above a sea of sunset clouds.",
+    "palette": {
+      "sky_top": "#2b1a5e",
+      "sky_bottom": "#ff9e5e",
+      "fog": "#e8a06a",
+      "key": "#fff4d6",
+      "fill": "#7a5ac2",
+      "rim": "#ffd27a",
+      "accent": "#e0455e"
+    },
+    "music": "battle",
+    "theme_card_color": "#f2b134"
+  },
+  {
+    "id": "dragonball",
+    "name": "Broken Planet",
+    "universe": "dragonball",
+    "description": "Cratered wasteland ringed by molten energy and floating rubble.",
+    "palette": {
+      "sky_top": "#3a2c8f",
+      "sky_bottom": "#f5a623",
+      "fog": "#c2703d",
+      "key": "#fff0c2",
+      "fill": "#8a5a2b",
+      "rim": "#ffb347",
+      "accent": "#ff5733"
+    },
+    "music": "battle",
+    "theme_card_color": "#ff8c42"
+  },
+  {
+    "id": "onepiece",
+    "name": "Grand Line Harbor",
+    "universe": "onepiece",
+    "description": "Sunlit sea horizon with ship silhouettes and festival pennants.",
+    "palette": {
+      "sky_top": "#1fb5c9",
+      "sky_bottom": "#ffe08a",
+      "fog": "#9fe8dd",
+      "key": "#fffbe6",
+      "fill": "#2a9d8f",
+      "rim": "#ffd700",
+      "accent": "#e63946"
+    },
+    "music": "battle",
+    "theme_card_color": "#2ec4b6"
+  },
+  {
+    "id": "naruto",
+    "name": "Valley of Guardians",
+    "universe": "naruto",
+    "description": "Twin colossal statues behind a storm-fed waterfall.",
+    "palette": {
+      "sky_top": "#2596be",
+      "sky_bottom": "#ffd1a1",
+      "fog": "#7a8b99",
+      "key": "#eef7ff",
+      "fill": "#4a7a5e",
+      "rim": "#7fd4e8",
+      "accent": "#e07b39"
+    },
+    "music": "battle",
+    "theme_card_color": "#4aa3df"
+  },
+  {
+    "id": "jojo",
+    "name": "Morioh Night Carnival",
+    "universe": "jojo",
+    "description": "Ferris wheel silhouette, string lights and floating manga panels.",
+    "palette": {
+      "sky_top": "#4b1f7a",
+      "sky_bottom": "#ff77c8",
+      "fog": "#b04ad6",
+      "key": "#fff0f8",
+      "fill": "#7a3fa8",
+      "rim": "#ff9ede",
+      "accent": "#ffd23f"
+    },
+    "music": "cinematic",
+    "theme_card_color": "#a24bd6"
+  },
+  {
+    "id": "bleach",
+    "name": "Soul Society Rooftops",
+    "universe": "bleach",
+    "description": "White plaster rooftops and towers under a cold moon.",
+    "palette": {
+      "sky_top": "#1a2a52",
+      "sky_bottom": "#bcd7f5",
+      "fog": "#8fa8cc",
+      "key": "#f4faff",
+      "fill": "#31456e",
+      "rim": "#9fc2ff",
+      "accent": "#4a7fd4"
+    },
+    "music": "cinematic",
+    "theme_card_color": "#3d5a9e"
+  }
+]
