@@ -128,7 +128,10 @@ func _attach_lighting() -> void:
 
 
 func _attach_ui() -> void:
-	if not FileAccess.file_exists(UI_SERVICE):
+	# Exports with script_export_mode=2 pack GDScript as .gdc and expose it only
+	# through a remap, so a FileAccess probe on the .gd path fails in a release
+	# build even though the script is present. Ask the ResourceLoader instead.
+	if not ResourceLoader.exists(UI_SERVICE):
 		_boot.append("ui: unavailable")
 		return
 	var script := load(UI_SERVICE) as Script
