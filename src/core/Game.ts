@@ -762,18 +762,18 @@ export class Game {
     this.stages.ringBell(0.8);
   }
 
-  private spawnRagdoll(view: FighterView, sim: FighterSim): void {
-    if (!this.physics?.ready) {
-      this.ragdolls.push({
-        active: true,
-        root: view.group,
-        dispose: () => undefined,
-      } as RagdollHandle);
-      return;
-    }
+  /**
+   * Spawns the KO ragdoll. Returns true only when a physical ragdoll actually
+   * took over the fighter's silhouette; the view keeps its rig visible
+   * otherwise so a defeated fighter can never turn invisible (KO defect).
+   */
+  private spawnRagdoll(view: FighterView, sim: FighterSim): boolean {
+    if (!this.physics?.ready) return false;
     const impulse = new Vector3(-sim.facing * 5, 3.4, 0);
     const ragdoll = this.physics.spawnRagdoll(view.rig, view.definition.style, impulse);
-    if (ragdoll) this.ragdolls.push(ragdoll);
+    if (!ragdoll) return false;
+    this.ragdolls.push(ragdoll);
+    return true;
   }
 
   private finishMatch(winner: 0 | 1 | null): void {

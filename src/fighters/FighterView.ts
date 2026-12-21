@@ -21,7 +21,8 @@ import type { InputFrame } from '../input/InputFrame';
 import { BTN } from '../input/InputFrame';
 
 export interface FighterViewEvents {
-  onKO?: (view: FighterView, sim: FighterSim) => void;
+  /** Returns true when a physical KO visual (ragdoll) took over the silhouette. */
+  onKO?: (view: FighterView, sim: FighterSim) => boolean;
   onAttack?: (view: FighterView, sim: FighterSim) => void;
 }
 
@@ -31,7 +32,7 @@ export interface ViewOptions {
   shadowTexture: Texture;
   outlines: boolean;
   castShadows: boolean;
-  onKO?: (view: FighterView, sim: FighterSim) => void;
+  onKO?: (view: FighterView, sim: FighterSim) => boolean;
   onAttack?: (view: FighterView, sim: FighterSim) => void;
 }
 
@@ -145,15 +146,25 @@ export class FighterView {
       if (!this.koHandled) {
         this.koHandled = true;
         this.animator.clearAction(0);
-        this.rig.root.visible = false;
+        // The rig may only hide once a physical ragdoll has actually taken
+        // over the silhouette. Hiding unconditionally left the defeated
+        // fighter invisible whenever physics was unavailable or the ragdoll
+        // failed to spawn — the KO invisibility defect.
+        const replaced = this.opts.onKO?.(this, sim) ?? false;
+        this.rig.root.visible = !replaced;
         // Form dressing follows the hidden rig; drop it with the fighter.
         this.setFormKey(null);
-        this.opts.onKO?.(this, sim);
       }
-      this.shadow.visible = false;
+      this.shadow.visible = this.rig.root.visible;
       return;
     }
-    this.koHandled = false;
+    if (this.koHandled) {
+      // Round resets reuse the same FighterSim, so bind()'s new-sim
+      // visibility restore never runs between rounds; leaving the KO
+      // state must bring the rig back or the fighter stays invisible.
+      this.rig.root.visible = true;
+      this.koHandled = false;
+    }
     this.shadow.visible = true;
 
     const onGround = sim.grounded;
