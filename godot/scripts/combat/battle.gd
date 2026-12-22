@@ -538,6 +538,11 @@ func _sim_of(state: Dictionary) -> Variant:
 ## Copy non-contract sim internals the HUD reads (guard/block/combo) into the
 ## shared state dict. Contract keys are already written by FighterSim itself.
 func _mirror_sim(state: Dictionary, sim: Variant) -> void:
+	# Health/stun must flow back too, otherwise the next dict→sim sync in
+	# MatchController overwrites the sim's damage with the stale dict value.
+	state["health"] = float((sim as Object).get("health"))
+	state["hitstun_ticks"] = int((sim as Object).get("hitstun_ticks"))
+	state["state"] = str((sim as Object).get("state_name"))
 	state["guard"] = float((sim as Object).get("guard"))
 	state["block_ticks"] = int((sim as Object).get("block_ticks"))
 	state["blockstun_ticks"] = int((sim as Object).get("blockstun_ticks"))

@@ -116,7 +116,7 @@ static func parse(path: String, text: String) -> Entry:
 		entry.status = STATUS_INVALID
 		return entry
 	entry.schema = int(root.get("schema", 0))
-	if entry.schema != 1:
+	if entry.schema < 1 or entry.schema > 2:
 		entry.valid = false
 		entry.parse_error = "schema %d" % entry.schema
 		entry.status = STATUS_INVALID

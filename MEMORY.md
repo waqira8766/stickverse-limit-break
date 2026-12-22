@@ -1,5 +1,19 @@
 # MEMORY.md — project journal
 
+> Newest entries first.
+
+## 2026-12-22 — Godot-only cleanup and fix pass
+- Removed the legacy TS/Three.js/Vite/Vitest/Playwright prototype; only `godot/` (+ LICENSE) remains.
+- Fixed: `_duck_call` ignored default params (animations never played); battle `_mirror_sim` did not copy health back, so melee damage was overwritten by stale dict state; P1 input sources; FOV/pullback in `fight_camera`; clip snap ease; negative knee flexion; arena theme layer/light parenting; bird mesh leak; audio charge bed skipped when a CC0 file existed; test harness `-s` first-frame tree timing.
+- Attribution audit now ignores generated `.import` sidecars and documents the 6 CC0 ambience beds.
+- Known: 18 leaked RefCounted lambdas at `FightScene` exit (warning only).
+- Next: balance pass, ultimate cinematics per fighter, rebrand before commercial release.
+
+---
+
+## Archive (pre-cleanup notes; `src/` references are historical)
+
+
 > Running engineering memory. Newest entries at the top of the log.
 
 ## Snapshot (2026-12-21, Godot 4.8 rebuild in progress)

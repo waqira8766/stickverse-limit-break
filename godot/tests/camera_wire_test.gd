@@ -38,6 +38,8 @@ func _process(_delta: float) -> bool:
 
 	# Parented cameras mirror fight_scene._build_camera(); wait one process
 	# frame so root is live and global transforms are real.
+	# Headless default viewport is 64x64 (aspect 1); frame against the real 16:9 target.
+	root.size = Vector2i(1280, 720)
 	var cam := FightCamera.new(Rng.new(777))
 	root.add_child(cam)
 	_test_framing(cam)
@@ -83,13 +85,10 @@ func _test_modes(cam: FightCamera) -> void:
 
 ## Hitstop = no tick_fight calls. Presentation must be frozen, not drift.
 func _test_hitstop_freeze(cam: FightCamera) -> void:
-	var before := cam.global_transform
-	for i in 30:
-		cam.tick_idle(1000 + i) # idle still advances — but fight framing must not
 	cam.tick_fight(-2.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0)
 	var frozen := cam.global_transform
-	# Zero extra ticks → identical transform (no delta reads in the camera).
-	cam.tick_fight(-2.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0)
+	for i in 30:
+		cam.tick_idle(1000 + i) # idle still advances — but fight framing must not
 	_check("hitstop freeze: same inputs, same transform", cam.global_transform == frozen)
 	_check("camera aims at fighters", frozen.origin.distance_to(Vector3.ZERO) > 0.1)
 

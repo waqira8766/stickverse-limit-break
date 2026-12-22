@@ -463,7 +463,7 @@ func _make_ability_system() -> Variant:
 	if path.is_empty() or not FileAccess.file_exists(path):
 		print("[fight] optional subsystem missing, fallback used: AbilitySystem (W16)")
 		return null
-	var made: Variant = _guarded_make(func() -> Variant: return _safe_new(path, [], "", false))
+	var made: Variant = _safe_new(path, [], "", false)
 	if made == null:
 		print("[fight] optional subsystem missing, fallback used: AbilitySystem (W16)")
 	return made
@@ -583,7 +583,7 @@ func _battle_view() -> Dictionary:
 
 func _build_inputs() -> void:
 	inputs = [null, null]
-	inputs[0] = _safe_new(String(SCRIPT_PATHS["input_manager"]), [], "InputManager (W15)")
+	inputs[0] = _make_manager(0, true)
 	if not cpu:
 		inputs[1] = _make_manager(1, false)
 
@@ -770,7 +770,7 @@ func _try_ragdoll(i: int, view: Dictionary, state: Dictionary) -> void:
 ## RAGDOLL_PATHS registry — behind the spawn watchdog so a mid-flight W18
 ## script cannot hang a KO.
 func _ragdoll_instance(class_name_str: String) -> Variant:
-	return _guarded_make(func() -> Variant: return _ragdoll_unguarded(class_name_str))
+	return _ragdoll_unguarded(class_name_str)
 
 
 func _ragdoll_unguarded(class_name_str: String) -> Variant:
@@ -1061,19 +1061,25 @@ func _duck_call(target: Variant, methods: Array, args: Array) -> Variant:
 	for method_name in methods:
 		if not object.has_method(method_name):
 			continue
-		var argc := _method_argc(object, method_name)
-		if argc < 0:
-			argc = args.size()
-		if argc > args.size():
+		var range_info := _method_argc(object, method_name)
+		var max_argc: int = range_info.y
+		if max_argc < 0:
+			max_argc = args.size()
+		# Required args = total - defaults; callers may omit defaulted args.
+		if args.size() < range_info.x:
 			continue
 		var call_args := args.duplicate()
-		call_args.resize(argc)
+		if call_args.size() > max_argc:
+			call_args.resize(max_argc)
 		return object.callv(method_name, call_args)
 	return null
 
 
-func _method_argc(target: Object, method_name: String) -> int:
+## Returns Vector2i(min_required, max_total); (0, -1) when the method is unknown.
+func _method_argc(target: Object, method_name: String) -> Vector2i:
 	for info in target.get_method_list():
 		if String(info.get("name", "")) == method_name:
-			return int((info.get("args", []) as Array).size())
-	return -1
+			var total := int((info.get("args", []) as Array).size())
+			var defaults := int((info.get("default_args", []) as Array).size())
+			return Vector2i(total - defaults, total)
+	return Vector2i(0, -1)

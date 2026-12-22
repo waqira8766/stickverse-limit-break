@@ -81,11 +81,21 @@ func advance() -> void:
 		finished = true
 		active = false
 		return
+	if tick == 0:
+		while _beat_index < _beats.size() and int(_beats[_beat_index].tick) <= 0:
+			_fire(_beats[_beat_index])
+			_beat_index += 1
+		if _hold_ticks > 0:
+			return
+		if _beat_index >= _beats.size():
+			finished = true
+			active = false
+			return
 	tick += 1
 	while _beat_index < _beats.size() and int(_beats[_beat_index].tick) <= tick:
 		_fire(_beats[_beat_index])
 		_beat_index += 1
-	if _beat_index >= _beats.size():
+	if _beat_index >= _beats.size() and _hold_ticks <= 0:
 		finished = true
 		active = false
 

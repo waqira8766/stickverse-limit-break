@@ -7,8 +7,8 @@
 # category) from the <!-- MANIFEST:BEGIN/END --> block of
 # godot/docs/ATTRIBUTION_GODOT.md, then checks that EVERY file under
 # godot/assets/ matches at least one pattern, and that per-category counts
-# match the documented expectations. *.import sidecars are audited too, as
-# their own categories.
+# match the documented expectations. *.import sidecars are Godot-generated
+# (gitignored) and therefore skipped.
 #
 # Exit 0 = all files accounted for and counts match.
 # Exit 1 = any unaccounted file or count drift (file list printed).
@@ -42,7 +42,7 @@ if [[ ${#PATTERNS[@]} -eq 0 ]]; then
 fi
 
 cd "$ASSET_ROOT"
-mapfile -t FILES < <(find . -type f | sed 's|^\./||' | sort)
+mapfile -t FILES < <(find . -type f ! -name '*.import' | sed 's|^\./||' | sort)
 
 declare -A COUNT=()
 UNACCOUNTED=()
@@ -61,14 +61,10 @@ for f in "${FILES[@]}"; do
 done
 
 total=${#FILES[@]}
-sidecars=0
-for label in "${ORDER[@]}"; do
-    [[ "$label" == *-import ]] && sidecars=$(( sidecars + ${COUNT[$label]:-0} ))
-done
-content=$(( total - sidecars ))
+content=$total
 
 echo "== attribution audit: godot/assets/ =="
-echo "files scanned: $total ($content content + $sidecars .import sidecars)"
+echo "files scanned: $content"
 for label in "${ORDER[@]}"; do
     got="${COUNT[$label]:-0}"
     want="${EXPECTED[$label]}"

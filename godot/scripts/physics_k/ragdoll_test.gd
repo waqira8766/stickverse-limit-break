@@ -16,6 +16,9 @@ var _count := 0
 
 
 func _initialize() -> void:
+	# In -s mode the root joins the tree on the first frame; wait so
+	# get_global_transform() is valid.
+	await process_frame
 	print("=== physics_k contract tests ===")
 	_test_noop_fallback()
 	_test_fixed_stepping()

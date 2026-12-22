@@ -186,7 +186,8 @@ static func sample(clip: Dictionary, tick: float) -> Dictionary:
 
 	var span := float(b["tick"]) - float(a["tick"])
 	var raw := 1.0 if span <= 0.0 else (t - float(a["tick"])) / span
-	var k := ease_value(String(a["ease"]), raw)
+	var ease_name := "snap" if b["ease"] == "snap" else String(a["ease"])
+	var k := ease_value(ease_name, raw)
 	var qa: Array = a["quats"]
 	var qb: Array = b["quats"]
 	var out := []

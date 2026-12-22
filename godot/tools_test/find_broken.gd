@@ -7,21 +7,20 @@
 # "BROKEN_TOTAL: N". Exit code is always 0 (reporting tool).
 extends SceneTree
 
-func _init() -> void:
+var _checked := 0
+
+func _initialize() -> void:
 	var broken: Array[String] = []
-	var checked := 0
-	for root in ["res://scripts", "res://tests"]:
-		var dir := DirAccess.open(root)
+	for root_path in ["res://scripts", "res://tests"]:
+		var dir := DirAccess.open(root_path)
 		if dir == null:
-			print("BROKEN_ROOT: %s (cannot open)" % root)
+			print("BROKEN_ROOT: %s (cannot open)" % root_path)
 			continue
-		_walk(dir, root, broken)
+		_walk(dir, root_path, broken)
 	print("BROKEN_TOTAL: %d broken of %d checked" % [broken.size(), _checked])
 	for path in broken:
 		print("BROKEN: %s" % path)
 	quit(0)
-
-var _checked := 0
 
 func _walk(dir: DirAccess, prefix: String, broken: Array[String]) -> void:
 	dir.list_dir_begin()

@@ -57,7 +57,6 @@ var _bell_velocity := 0.0
 # Textures painted once per arena and shared by every builder.
 var _floor_tex: ImageTexture
 var _stone_tex: ImageTexture
-var _wood_tex: ImageTexture
 var _glow_tex: ImageTexture
 
 
@@ -67,7 +66,6 @@ func _ready() -> void:
 	_q = U.quality_info(quality)
 	_floor_tex = U.floor_texture()
 	_stone_tex = U.stone_texture()
-	_wood_tex = U.wood_texture()
 	_glow_tex = U.glow_texture(U.rgb("#ffc983"))
 	scenery = Node3D.new()
 	scenery.name = "Scenery"
@@ -345,7 +343,6 @@ func _build_stage() -> void:
 	# Denser flagstone read across the 30 m slab (box faces tile UV 0..1).
 	floor_mat.uv1_scale = Vector3(2.0, 2.0, 1.0)
 	var stone_mat := U.textured("#b4a8b0", _stone_tex, false, 0.94)
-	var wood_mat := U.textured("#c47b55", _wood_tex, false, 0.82)
 	var dark_mat := U.shaded("#2c2839", 0.92)
 	var moss_mat := U.shaded("#577052", 0.95)
 	var inlay_mat := U.unshaded("#e8b963", 0.5, null, true)
@@ -641,7 +638,9 @@ func _build_floating_rocks() -> void:
 		bird_parts.append(_part(U.quad(0.8, 0.09), bird_mat, U.xf(
 			Vector3(sx * 0.38, 0.0, 0.0), Vector3(0.0, 0.0, sx * 0.24))))
 	var merged := U.merge_multi_surface(bird_parts, false)
-	var bird_mm_node := U.make_multimesh(merged.mesh, bird_mat, 7)
+	var bird_mesh := merged.mesh
+	merged.free()
+	var bird_mm_node := U.make_multimesh(bird_mesh, bird_mat, 7)
 	fx.add_child(bird_mm_node)
 	_bird_mm = bird_mm_node.multimesh
 	for i in 7:

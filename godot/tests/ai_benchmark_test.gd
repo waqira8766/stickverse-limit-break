@@ -155,6 +155,8 @@ func _initialize() -> void:
 		"PASS" if hits_gate_ok else "FAIL",
 		"YES" if clean else "NO",
 	])
+	var gates_ok: int = int(ko_gate_ok) + int(hits_gate_ok) + int(clean)
+	print("RESULT: %d/3 passed (0 skipped)" % gates_ok)
 	quit(0 if (ko_gate_ok and hits_gate_ok and clean) else 1)
 
 

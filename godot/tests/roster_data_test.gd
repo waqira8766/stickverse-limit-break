@@ -68,6 +68,7 @@ func _init() -> void:
 	print("fighter files: %d (expected %d), fighters validated: %d" % [ids.size(), EXPECTED_FIGHTER_FILES, checked])
 	if failures.is_empty():
 		print("ALL CHECKS PASSED")
+		print("RESULT: %d/%d passed (0 skipped)" % [checked, checked])
 		quit(0)
 	else:
 		for f in failures:

@@ -21,9 +21,8 @@ const CORE_STAGE_ID := "celestial-torii"
 const STAGE_IDS: Array[String] = [
 	"celestial-torii", "dragonball", "onepiece", "naruto", "jojo", "bleach",
 ]
-## res://data/stages.json is the project-relative path; the second entry
-## covers the res://godot/... spelling some tooling uses.
-const STAGES_JSON_PATHS: Array[String] = ["res://data/stages.json", "res://godot/data/stages.json"]
+## Project-relative stages catalog path.
+const STAGES_JSON_PATHS: Array[String] = ["res://data/stages.json"]
 
 const ArenaScript := preload("res://scripts/arenas/celestial_arena.gd")
 const Themes := preload("res://scripts/arenas/arena_themes.gd")
@@ -258,9 +257,11 @@ func _load_descriptors() -> void:
 func _activate_theme(id: String) -> void:
 	_capture_baseline()
 	_theme_id = id
-	_apply_atmosphere(Themes.atmosphere(id))
 	var rng := Rng.new(Rng.hash_text("arena-theme:" + id))
 	theme_layer = Themes.build_theme(self, id, rng, quality)
+	if theme_layer.get_parent() == null:
+		add_child(theme_layer)
+	_apply_atmosphere(Themes.atmosphere(id))
 
 
 func _deactivate_theme() -> void:
@@ -323,7 +324,8 @@ func _apply_atmosphere(atmo: Dictionary) -> void:
 		light.light_color = U.rgb(String(spec.get("color", "#ffffff")))
 		light.shadow_enabled = false
 		light.name = "arena-theme-light-%s" % _theme_id
-		add_child(light)
+		var parent_node: Node3D = theme_layer if theme_layer != null else self
+		parent_node.add_child(light)
 		_theme_lights.append(light)
 
 

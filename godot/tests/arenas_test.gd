@@ -42,7 +42,7 @@ func _run() -> void:
 	_stage_root = Node3D.new()
 	_stage_root.name = "ArenasTestRoot"
 	root.add_child(_stage_root)
-	_test_platform()
+	await _test_platform()
 	_test_all_stages_build()
 	_test_manager_break_hooks()
 	_test_set_stage_no_leak()
@@ -112,6 +112,7 @@ func _test_platform() -> void:
 	arena.update(1.0 / 60.0, 0.5)
 	arena.update(1.0 / 60.0, 1.5)
 	arena.dispose()
+	await process_frame
 	_check("platform dispose frees itself", not is_instance_valid(arena))
 
 

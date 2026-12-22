@@ -26,7 +26,7 @@ const UNIVERSE_RECOMMENDATION: Dictionary = {
 
 
 static func load_stages() -> Array[Dictionary]:
-	var text := FileAccess.get_file_as_string("res://godot/data/stages.json")
+	var text := FileAccess.get_file_as_string("res://data/stages.json")
 	if text.is_empty():
 		push_warning("[StageBrowser] stages.json missing or empty")
 		return []

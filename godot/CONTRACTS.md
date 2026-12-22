@@ -1,9 +1,8 @@
 # GODOT 4.8 REBUILD — WORKER CONTRACTS
 
-Stickverse: Limit Break — Godot 4.8 rebuild of the verified TypeScript/Three.js
-foundation. This file is the binding contract for every worker. The browser
-project (`src/`) is frozen as a separate functional version; all new work goes
-under `godot/`. Port behavior from the TS sources — do not redesign systems.
+Stickverse: Limit Break — Godot 4.8 project. This file is the binding contract
+for every contributor. The original TypeScript/Three.js prototype (`src/`) has
+been removed; references to `src/...` below are historical provenance only.
 
 ## Non-negotiable rules (from AGENTS.md, apply to the Godot build too)
 

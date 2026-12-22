@@ -35,7 +35,7 @@ for. See `docs/LICENSE_AUDIT.md` for the licence posture summary.
 | `assets/fonts/` | 2 OFL license texts | — | 2 | Third-party OFL |
 | **Total** | **202** | **199** | **401** | |
 
-`assets/audio/ambience/` exists and is intentionally empty (no ambience beds
+`assets/audio/ambience/` holds six CC0 beds (see AUDIO_ASSETS.md); it used to be empty (no ambience beds
 shipped; the score is synthesized in-engine — see `docs/AUDIO_ASSETS.md`).
 
 `.import` sidecars are Godot-generated metadata for their sibling files and
@@ -127,15 +127,12 @@ fails otherwise.
 
 <!-- MANIFEST:BEGIN -->
 - portraits: pattern `^portraits/[a-z0-9]+_(front34|hero|lowhero|profile)\.png$` expected 100 (generated, portrait_gen.gd)
-- portraits-import: pattern `^portraits/[a-z0-9]+_(front34|hero|lowhero|profile)\.png\.import$` expected 100 (sidecar)
 - icons: pattern `^icons/[a-z0-9_]+_(64|128)\.png$` expected 64 (generated, icons_gen.gd)
 - icons-atlas: pattern `^icons/atlas\.(png|json)$` expected 2 (generated, icons_gen.gd)
-- icons-import: pattern `^icons/.*\.png\.import$` expected 65 (sidecar)
 - textures: pattern `^textures/(cloud_gradient|ground_crack|halftone_dots|ink_paper_grain|radial_glow)\.png$` expected 5 (generated, gen_textures.py/.gd)
-- textures-import: pattern `^textures/.*\.png\.import$` expected 5 (sidecar)
 - fonts: pattern `^fonts/OFL-[A-Za-z]+\.txt$` expected 2 (third-party OFL license copies)
-- audio-sfx: pattern `^audio/sfx/[a-z_0-9]+\.ogg$` expected 29 (third-party CC0; per-file source in AUDIO_ASSETS.md)
-- audio-import: pattern `^audio/sfx/.*\.ogg\.import$` expected 29 (sidecar)
+- audio-sfx: pattern `^audio/sfx/[a-z_0-9]+\.ogg$` expected 43 (third-party CC0; per-file source in AUDIO_ASSETS.md)
+- audio-ambience: pattern `^audio/ambience/[a-z_]+\.ogg$` expected 6 (third-party CC0; per-file source in AUDIO_ASSETS.md)
 <!-- MANIFEST:END -->
 
 ## Prohibited sources (documented, by design)

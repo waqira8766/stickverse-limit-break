@@ -23,7 +23,7 @@ func _initialize() -> void:
 	_test_fixed_step_controls()
 	_test_sim_math()
 	_test_quality_settings()
-	_test_debug_api()
+	await _test_debug_api()
 	print("RESULT: %d/%d passed" % [_count - _failures, _count])
 	quit(1 if _failures > 0 else 0)
 
@@ -263,6 +263,8 @@ func _test_debug_api() -> void:
 	if root == null:
 		print("  skip  debug attach (no SceneTree root)")
 		return
+	# Root only joins the tree after the first frame in -s mode.
+	await process_frame
 	var host := Node.new()
 	root.add_child(host)
 	var attached := api.attach(host) and root.has_meta(DebugApiGd.META_KEY)

@@ -45,6 +45,7 @@ var on_pause: Callable = Callable()
 
 var _deadzone: float = DEFAULT_STICK_DEADZONE
 var _last_held: int = 0
+var _poll_held: int = 0
 var _event_latch: int = 0
 ## Set while the Pause button is physically down; dedupes callback reporting.
 var _pause_down: bool = false

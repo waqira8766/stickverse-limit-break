@@ -400,7 +400,8 @@ func play_sfx_ratio(id: String, volume: float = 1.0, pitch: float = 1.0, pan: fl
 		_warned_ids[id] = true
 		push_warning("[AudioEngine] Unknown sfx id \"%s\" — using \"%s\"." % [id, rid])
 	# Licensed replacement preferred when present, synthesis otherwise.
-	if _play_file(rid, vol, pitch, pan):
+	# The charge bed needs a tracked synth voice to fade, so it never uses a file.
+	if rid != "charge_start" and _play_file(rid, vol, pitch, pan):
 		debug_plays += 1
 		_playback_count += 1
 		debug_last_id = rid

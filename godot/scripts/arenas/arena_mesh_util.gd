@@ -32,8 +32,7 @@ static func quality_info(level: int) -> Dictionary:
 ## Color("#rrggbb") with a safe fallback so a typo'd data string cannot crash
 ## a stage build.
 static func rgb(hex: String, fallback := Color(0.5, 0.5, 0.5)) -> Color:
-	var c := Color(hex)
-	return c if c != Color(0, 0, 0, 0) else fallback
+	return Color.from_string(hex, fallback)
 
 
 ## Transform helper matching three's Mesh(position, rotation, scale):

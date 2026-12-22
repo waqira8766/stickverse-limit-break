@@ -124,6 +124,21 @@ func reset() -> void:
 		src.reset_transient()
 
 
+## Poll sources that implement sub-tick edge capture.
+func poll_sources() -> void:
+	for src in sources:
+		if src != null and src.has_method("poll"):
+			src.poll()
+
+
+## Dispose active sources and release references.
+func dispose() -> void:
+	for src in sources:
+		if src != null and src.has_method("dispose"):
+			src.dispose()
+	clear_sources()
+
+
 ## Apply the loaded remap tables to any KeyboardSource in the pool.
 func apply_remaps() -> void:
 	for src in sources:
@@ -154,7 +169,7 @@ func save_remaps() -> bool:
 
 
 func load_remaps() -> void:
-	remaps = {"0": {}, "1": {}}
+	remaps = {0: {}, 1: {}}
 	touch_layout_data = null
 	if not FileAccess.file_exists(REMAP_PATH):
 		return

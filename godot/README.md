@@ -1,9 +1,7 @@
 # Stickverse: Limit Break — Godot 4.8 rebuild
 
-This directory is the **Godot 4.8 rebuild** of the verified browser foundation
-that lives in `../src` (TypeScript + Three.js r186 + Jolt WASM). The browser
-build is frozen as the behavioral reference; porting, not redesigning, is the
-job here. The binding rules for every worker are in
+This directory is the game: a **Godot 4.8** project (it replaced the earlier
+TypeScript/Three.js prototype, which has been removed from this repository). The binding rules for every worker are in
 [`CONTRACTS.md`](CONTRACTS.md); module ownership is in the same file.
 
 > **Snapshot status — in progress.** 2026-12-21T08:34Z: 153 `.gd`, 24

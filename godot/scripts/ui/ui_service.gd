@@ -169,7 +169,9 @@ func go_title() -> void:
 
 func set_screens_visible(is_visible: bool) -> void:
 	for screen in _stack:
-		screen.visible = is_visible
+		screen.visible = false
+	if is_visible and not _stack.is_empty():
+		_stack.back().visible = true
 
 # --- boot / flow -----------------------------------------------------------
 

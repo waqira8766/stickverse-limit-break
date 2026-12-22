@@ -79,6 +79,7 @@ func _check(name: String, condition: bool) -> void:
 func _skip(name: String, why: String) -> void:
 	_count += 1
 	_skipped += 1
+	_section_done = true
 	print("  SKIP ", name, " — ", why)
 
 
@@ -266,6 +267,7 @@ func _test_to_local_point() -> void:
 			offset_ok = false
 	_check("translated node: screen - position", offset_ok)
 	root.remove_child(ctrl)
+	ctrl.free()
 
 
 # --- (3) real fight ----------------------------------------------------------
@@ -288,6 +290,7 @@ func _test_real_fight() -> void:
 	if not bool(controller.get("running")):
 		_check("match started", false)
 		root.remove_child(controller)
+		controller.free()
 		return
 	var manager: Variant = controller.get("inputs")[0]
 	# WIRED-FOR-TEST ONLY: match_controller._build_inputs creates the P1
@@ -338,6 +341,7 @@ func _test_real_fight() -> void:
 		battle.get("fighters")[1]["health"], health0, int(f2["pressed"]), int(f2["held"])])
 	_check("hit landed within the 600-tick window", landed_tick != -1 and landed_tick <= 600)
 	root.remove_child(controller)
+	controller.free()
 
 
 func _load_spec(id: String) -> Dictionary:

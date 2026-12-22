@@ -14,7 +14,7 @@ const DT := SimConst.FIXED_DT
 # src/core/constants.ts CAMERA block.
 const BASE_FOV := 38.0
 const MIN_DISTANCE := 7.4
-const MAX_DISTANCE := 12.5
+const MAX_DISTANCE := 22.0
 const HEIGHT := 3.15
 const LOOK_HEIGHT := 1.05
 
@@ -24,7 +24,7 @@ const SAFE_MAX_X := 10.0
 const SAFE_MIN_Y := 0.5
 const SAFE_MAX_Y := 8.0
 const SAFE_MIN_Z := 5.0
-const SAFE_MAX_Z := 20.0
+const SAFE_MAX_Z := 24.0
 const TELEPORT_THRESHOLD := 3.0
 const TALL_FORM_HEIGHT_MULTIPLIER := 1.4
 const RESULT_DISTANCE := 8.0
@@ -142,7 +142,7 @@ func tick_fight(ax: float, ay: float, avx: float, bx: float, by: float, bvx: flo
 	# pull the camera back so the action stays framed).
 	var speed := (absf(avx) + absf(bvx)) * 0.5
 	var dolly := clampf(speed * 0.18, 0.0, 2.2)
-	var base_distance := MIN_DISTANCE + separation * 0.26 + high * 0.15 + dolly
+	var base_distance := MIN_DISTANCE + separation * 0.45 + high * 0.15 + dolly
 	var distance := clampf(base_distance * height_mult, MIN_DISTANCE + 0.4, MAX_DISTANCE)
 
 	var x := mid_x * 0.72 + 1.0 + _arena_bias + sin(float(sim_tick) * 0.0009) * 0.12
@@ -165,7 +165,7 @@ func tick_fight(ax: float, ay: float, avx: float, bx: float, by: float, bvx: flo
 	var low_zoom := 0.0
 	if _low_health < 0.3:
 		low_zoom = (0.3 - _low_health) / 0.3 * 5.0
-	var target_fov := BASE_FOV - clampf(separation * 0.28, 0.0, 4.4) - low_zoom - impact_zoom * 30.0
+	var target_fov := BASE_FOV + clampf(separation * 0.28, 0.0, 4.4) - low_zoom - impact_zoom * 30.0
 	_damp_fov(target_fov, 5.0)
 
 	_tick_shake()
@@ -232,7 +232,7 @@ func get_framing_distance(ax: float, ay: float, bx: float, by: float) -> float:
 	var tall := ay > 1.5 or by > 1.5
 	var height_mult := TALL_FORM_HEIGHT_MULTIPLIER if tall else 1.0
 	return clampf(
-		(MIN_DISTANCE + separation * 0.26 + high * 0.15) * height_mult,
+		(MIN_DISTANCE + separation * 0.45 + high * 0.15) * height_mult,
 		MIN_DISTANCE + 0.4,
 		MAX_DISTANCE
 	)

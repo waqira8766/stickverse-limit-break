@@ -41,10 +41,12 @@ const RESULT := {
 ## stage reads slightly differently. Mirrors src/arenas stage ids; unknown
 ## arenas fall back to 0.0.
 const ARENA_BIAS := {
-	celestial_torii = 0.35,
-	cloud_sea = -0.25,
-	shrine_night = 0.15,
-	dojo = 0.0,
+	"celestial-torii": 0.35,
+	"dragonball": -0.25,
+	"onepiece": 0.15,
+	"naruto": 0.0,
+	"jojo": 0.2,
+	"bleach": -0.15,
 }
 
 

@@ -31,5 +31,8 @@ func _init() -> void:
 	fx.update(0.016, 999.0)
 	for r in roots:
 		r.free()
+	var total := STAGES.size()
+	var passed := total - _fail
 	print("ARENA_FX_TEST_FAILS=", _fail)
+	print("RESULT: %d/%d passed" % [passed, total])
 	quit(1 if _fail > 0 else 0)

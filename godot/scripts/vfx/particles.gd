@@ -23,7 +23,7 @@ const MAX_SLOTS := {
 	"low": {KIND_SPARK: 4, KIND_EMBER: 3, KIND_INK: 3},
 	"medium": {KIND_SPARK: 6, KIND_EMBER: 4, KIND_INK: 4},
 	"high": {KIND_SPARK: 8, KIND_EMBER: 5, KIND_INK: 5},
-	"ultra": {KIND_SPARK: 8, KIND_EMBER: 6, KIND_INK: 6},
+	"ultra": {KIND_SPARK: 8, KIND_EMBER: 5, KIND_INK: 6},
 }
 const BUDGETS := {
 	"low": {KIND_SPARK: 152, KIND_EMBER: 38, KIND_INK: 49},

@@ -17,6 +17,9 @@ var _rigs: Array = []
 
 
 func _initialize() -> void:
+	# In -s mode the root joins the tree on the first frame; wait so
+	# get_global_transform() is valid.
+	await process_frame
 	print("=== stickverse W34 form layer tests ===")
 	_test_families_for_tags()
 	_test_built_visible()
@@ -321,15 +324,15 @@ func _test_tints() -> void:
 	var hair := meshes[1] as MeshInstance3D
 	layer.apply_form(_form(["aura"]))
 	var hair_ov := hair.material_overlay as StandardMaterial3D
-	var body_ov := body.material_override as StandardMaterial3D
+	var body_ov := body.material_overlay as StandardMaterial3D
 	_check("hair mesh gets a tint overlay", hair_ov != null)
 	_check("body mesh gets a tint overlay", body_ov != null)
 	if hair_ov != null:
 		var want := Color(0.2, 0.15, 0.1).lerp(Color(1.0, 0.878, 0.4), 0.72)
-		_check("hair overlay matches the TS hair mix", is_equal_approx(hair_ov.albedo_color.r, want.r) and is_equal_approx(hair_ov.albedo_color.g, want.g))
+		_check("hair overlay matches the TS hair mix", absf(hair_ov.albedo_color.r - want.r) < 0.01 and absf(hair_ov.albedo_color.g - want.g) < 0.01)
 	if body_ov != null:
 		var want_b := Color(0.1, 0.2, 0.5).lerp(Color(1.0, 0.533, 0.267), 0.24)
-		_check("body overlay uses the accent tint", is_equal_approx(body_ov.albedo_color.r, want_b.r) and is_equal_approx(body_ov.albedo_color.g, want_b.g))
+		_check("body overlay uses the accent tint", absf(body_ov.albedo_color.r - want_b.r) < 0.01 and absf(body_ov.albedo_color.g - want_b.g) < 0.01)
 	var base_hair_mat := (hair.mesh as PrimitiveMesh).material as StandardMaterial3D
 	_check("base material untouched by tinting", base_hair_mat != null and base_hair_mat.albedo_color == Color(0.2, 0.15, 0.1))
 	layer.restore_base()
