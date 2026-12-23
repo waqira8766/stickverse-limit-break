@@ -29,7 +29,6 @@ func _init() -> void:
 	mesh = quad
 	position = Vector3(0.0, GROUND_Y, 0.0)
 	# Draw after opaque ground; no shadows received/cast by the blob itself.
-	render_priority = 1
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	var shader := Shader.new()
@@ -50,6 +49,7 @@ void fragment() {
 """
 	_shader_material = ShaderMaterial.new()
 	_shader_material.shader = shader
+	_shader_material.render_priority = 1
 	material_override = _shader_material
 
 	visible = false

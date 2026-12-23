@@ -232,6 +232,8 @@ func quit_to_title() -> void:
 func _process(delta: float) -> void:
 	if not running or battle == null:
 		return
+	for manager in inputs:
+		_duck_call(manager, ["poll_sources"], [])
 	var steps := _fixed.advance(delta)
 	for _step in steps:
 		_sim_tick()
@@ -288,9 +290,37 @@ func _frame_update(alpha: float) -> void:
 			float(state.get("x", 0.0)),
 			float(state.get("y", 0.0)),
 			float(state.get("z", 0.0)))
-		(node as Node3D).position = prev.lerp(cur, a)
+		var pos := prev.lerp(cur, a)
+		(node as Node3D).position = pos
 		var facing := int(state.get("facing", 1))
-		(node as Node3D).rotation.y = (PI * 0.5) if facing >= 0 else (-PI * 0.5)
+		var yaw := (PI * 0.5) if facing >= 0 else (-PI * 0.5)
+		(node as Node3D).rotation.y = yaw
+		var blob: Variant = view.get("shadow_blob", null)
+		if blob is Object:
+			_duck_call(blob, ["set_target"], [pos.x, pos.z, yaw])
+			_duck_call(blob, ["set_height"], [pos.y])
+		var rig_var: Variant = view.get("rig", null)
+		if rig_var is Dictionary and not (rig_var as Dictionary).is_empty():
+			var rig_dict: Dictionary = rig_var
+			var active_form := int(state.get("form_index", -1)) if bool(state.get("transformed", false)) else -1
+			if active_form != int(view.get("applied_form_index", -2)):
+				var form_value: Variant = null
+				var form_dict: Dictionary = {}
+				if active_form >= 0 and i < specs.size():
+					var forms_arr: Variant = specs[i].get("forms", [])
+					if forms_arr is Array and active_form < (forms_arr as Array).size():
+						var entry: Variant = (forms_arr as Array)[active_form]
+						if entry is Dictionary:
+							form_value = entry
+							form_dict = entry
+				var apply_fn: Variant = rig_dict.get("apply_form", null)
+				if apply_fn is Callable and (apply_fn as Callable).is_valid():
+					(apply_fn as Callable).call(form_dict)
+				_duck_call(view.get("form_layer", null), ["apply_form"], [form_value])
+				view["applied_form_index"] = active_form
+			var energy_fn: Variant = rig_dict.get("set_energy", null)
+			if energy_fn is Callable and (energy_fn as Callable).is_valid():
+				(energy_fn as Callable).call(clampf(float(state.get("meter", 0.0)) / 100.0, 0.0, 1.0))
 	var hud: Variant = _scene_get("hud")
 	if hud is CanvasLayer and hud.has_method("update") and fighters.size() >= 2:
 		hud.call("update", fighters[0], fighters[1], _battle_summary())
@@ -460,7 +490,7 @@ func _on_ability_verb(verb: Variant, _bt: Variant, index: Variant = 0) -> void:
 func _make_ability_system() -> Variant:
 	# Guarded: a mid-flight W16 script must never hang the match loop.
 	var path := String(SCRIPT_PATHS["ability_system"])
-	if path.is_empty() or not FileAccess.file_exists(path):
+	if path.is_empty() or not (ResourceLoader.exists(path) or FileAccess.file_exists(path)):
 		print("[fight] optional subsystem missing, fallback used: AbilitySystem (W16)")
 		return null
 	var made: Variant = _safe_new(path, [], "", false)
@@ -592,7 +622,11 @@ func _make_manager(player: int, p1_touch: bool) -> Variant:
 	var manager: Variant = _safe_new(String(SCRIPT_PATHS["input_manager"]), [], "InputManager (W15)")
 	if not (manager is Object):
 		return null
-	_add_source(manager, String(SCRIPT_PATHS["keyboard_source"]), [player])
+	var kb: Variant = _safe_new(String(SCRIPT_PATHS["keyboard_source"]), [player], "", false)
+	if kb is Object and manager.has_method("add_source"):
+		if player == 0:
+			(kb as Object).set("on_pause", Callable(self, "toggle_pause"))
+		manager.call("add_source", kb)
 	_add_source(manager, String(SCRIPT_PATHS["gamepad_source"]), [player])
 	if p1_touch:
 		var touch: Variant = _scene_get("touch_source")
@@ -1040,7 +1074,7 @@ func _find_bus() -> Node:
 ## (and logs once when `missing_tag` is set) for absent/broken scripts, so a
 ## mid-flight module degrades instead of erroring.
 func _safe_new(path: String, ctor_args: Array = [], missing_tag: String = "", log_missing := true) -> Variant:
-	if path.is_empty() or not FileAccess.file_exists(path):
+	if path.is_empty() or not (ResourceLoader.exists(path) or FileAccess.file_exists(path)):
 		if log_missing and missing_tag != "":
 			print("[fight] optional subsystem missing, fallback used: ", missing_tag)
 		return null

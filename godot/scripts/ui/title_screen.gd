@@ -204,10 +204,10 @@ func _draw() -> void:
 		var slash_height := clampf(height * 0.1, 34.0, 96.0)
 		var y := height * 0.44
 		var points := PackedVector2Array([
-			Vector2(width * 0.34, y),
+			Vector2(0.0, y + height * 0.06),
 			Vector2(width, y - height * 0.13),
 			Vector2(width, y - height * 0.13 + slash_height),
-			Vector2(width * 0.34, y + slash_height * 0.82),
+			Vector2(0.0, y + height * 0.06 + slash_height * 0.85),
 		])
 		draw_colored_polygon(points, UiKit.INK_RAISED)
 		draw_line(points[0], points[1], Color(UiKit.EMBER, 0.55), 2.0, true)

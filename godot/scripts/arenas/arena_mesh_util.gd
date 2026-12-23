@@ -600,10 +600,29 @@ static func _glow_pixel(x: int, y: int, size: float, color: Color, hold := 0.25)
 	return Color(color.r, color.g, color.b, a)
 
 
+static var _tex_cache: Dictionary = {}
+
+
+static func _cache_get(key: String) -> ImageTexture:
+	var hit: Variant = _tex_cache.get(key, null)
+	return hit as ImageTexture if hit is ImageTexture else null
+
+
+static func _cache_put(key: String, tex: ImageTexture) -> ImageTexture:
+	_tex_cache[key] = tex
+	return tex
+
+
 ## Soft radial dot used for energy clouds, bulb glows and particle sprites.
 static func soft_dot_texture(size := 128) -> ImageTexture:
+	if OS.has_feature("web"):
+		size = mini(size, 64)
+	var key := "soft_dot:%d" % size
+	var cached := _cache_get(key)
+	if cached != null:
+		return cached
 	var white := Color(1, 1, 1, 1)
-	return paint(size, size, func(x: int, y: int) -> Color:
+	return _cache_put(key, paint(size, size, func(x: int, y: int) -> Color:
 		var dx := (float(x) + 0.5) / size - 0.5
 		var dy := (float(y) + 0.5) / size - 0.5
 		var d := sqrt(dx * dx + dy * dy) * 2.0
@@ -612,27 +631,42 @@ static func soft_dot_texture(size := 128) -> ImageTexture:
 		if d < 0.35:
 			return white
 		var a := clampf((1.0 - d) / 0.65, 0.0, 1.0)
-		return Color(1, 1, 1, a * a))
+		return Color(1, 1, 1, a * a)))
 
 
 static func glow_texture(color: Color, size := 128) -> ImageTexture:
-	return paint(size, size, func(x: int, y: int) -> Color:
-		return _glow_pixel(x, y, size, color))
+	if OS.has_feature("web"):
+		size = mini(size, 64)
+	var key := "glow:%s:%d" % [color.to_html(true), size]
+	var cached := _cache_get(key)
+	if cached != null:
+		return cached
+	return _cache_put(key, paint(size, size, func(x: int, y: int) -> Color:
+		return _glow_pixel(x, y, size, color)))
 
 
 ## Hand-painted shrine flagstone echo: moss in the seams, broad shading.
 static func floor_texture(size := 256) -> ImageTexture:
-	return paint(size, size, func(x: int, y: int) -> Color:
-		var n := fbm(float(x) * 0.02, float(y) * 0.02, 3)
-		var m := fbm(float(x) * 0.044 + 9.7, float(y) * 0.044 - 4.1, 3)
+	if OS.has_feature("web"):
+		size = mini(size, 96)
+	var key := "floor:%d" % size
+	var cached := _cache_get(key)
+	if cached != null:
+		return cached
+	var k := 256.0 / float(size)
+	return _cache_put(key, paint(size, size, func(x: int, y: int) -> Color:
+		var sx := float(x) * k
+		var sy := float(y) * k
+		var n := fbm(sx * 0.02, sy * 0.02, 3)
+		var m := fbm(sx * 0.044 + 9.7, sy * 0.044 - 4.1, 3)
 		var shade := 0.34 + (n - 0.5) * 0.12 + (m - 0.5) * 0.05
 		var moss := clampf((m - 0.55) * 2.0, 0.0, 1.0)
 		# Irregular flagstone seams on a jittered 64px grid.
 		var tile := 64.0
-		var jitter_x := (fbm(float(x) * 0.03, 3.3, 2) - 0.5) * 10.0
-		var jitter_y := (fbm(7.7, float(y) * 0.03, 2) - 0.5) * 10.0
-		var gx := absf(fposmod(float(x) + jitter_x, tile) - tile * 0.5)
-		var gy := absf(fposmod(float(y) + jitter_y, tile) - tile * 0.5)
+		var jitter_x := (fbm(sx * 0.03, 3.3, 2) - 0.5) * 10.0
+		var jitter_y := (fbm(7.7, sy * 0.03, 2) - 0.5) * 10.0
+		var gx := absf(fposmod(sx + jitter_x, tile) - tile * 0.5)
+		var gy := absf(fposmod(sy + jitter_y, tile) - tile * 0.5)
 		var seam := 1.0
 		if minf(gx, gy) < 3.0:
 			seam = 0.42
@@ -641,28 +675,52 @@ static func floor_texture(size := 256) -> ImageTexture:
 		var r := (58.0 + shade * 120.0) * (1.0 - moss) + 50.0 * moss
 		var g := (54.0 + shade * 108.0) * (1.0 - moss) + 78.0 * moss
 		var b := (67.0 + shade * 100.0) * (1.0 - moss) + 46.0 * moss
-		return Color(r * seam / 255.0, g * seam / 255.0, b * seam / 255.0, 1.0))
+		return Color(r * seam / 255.0, g * seam / 255.0, b * seam / 255.0, 1.0)))
 
 
 static func stone_texture(size := 128) -> ImageTexture:
-	return paint(size, size, func(x: int, y: int) -> Color:
-		var n := fbm(float(x) * 0.05, float(y) * 0.05, 3)
-		var band := sin(float(y) * 0.09 + (n - 0.5) * 10.0) * 0.03
+	if OS.has_feature("web"):
+		size = mini(size, 64)
+	var key := "stone:%d" % size
+	var cached := _cache_get(key)
+	if cached != null:
+		return cached
+	var k := 128.0 / float(size)
+	return _cache_put(key, paint(size, size, func(x: int, y: int) -> Color:
+		var sx := float(x) * k
+		var sy := float(y) * k
+		var n := fbm(sx * 0.05, sy * 0.05, 3)
+		var band := sin(sy * 0.09 + (n - 0.5) * 10.0) * 0.03
 		var v := 0.3 + (n - 0.5) * 0.16 + band
-		return Color((88.0 + v * 140.0) / 255.0, (82.0 + v * 122.0) / 255.0, (94.0 + v * 122.0) / 255.0, 1.0))
+		return Color((88.0 + v * 140.0) / 255.0, (82.0 + v * 122.0) / 255.0, (94.0 + v * 122.0) / 255.0, 1.0)))
 
 
 static func wood_texture(size := 128) -> ImageTexture:
-	return paint(size, size, func(x: int, y: int) -> Color:
-		var grain := sin((float(x) + fbm(float(y) * 0.3, 2.0, 2) * 40.0) * 0.12) * 0.04
-		var n := (fbm(float(x) * 0.06, float(y) * 0.06, 2) - 0.5) * 0.08
+	if OS.has_feature("web"):
+		size = mini(size, 64)
+	var key := "wood:%d" % size
+	var cached := _cache_get(key)
+	if cached != null:
+		return cached
+	var k := 128.0 / float(size)
+	return _cache_put(key, paint(size, size, func(x: int, y: int) -> Color:
+		var sx := float(x) * k
+		var sy := float(y) * k
+		var grain := sin((sx + fbm(sy * 0.3, 2.0, 2) * 40.0) * 0.12) * 0.04
+		var n := (fbm(sx * 0.06, sy * 0.06, 2) - 0.5) * 0.08
 		var v := grain + n
-		return Color((122.0 + v * 420.0) / 255.0, (62.0 + v * 250.0) / 255.0, (42.0 + v * 160.0) / 255.0, 1.0))
+		return Color((122.0 + v * 420.0) / 255.0, (62.0 + v * 250.0) / 255.0, (42.0 + v * 160.0) / 255.0, 1.0)))
 
 
 ## Petal sprite for the drifting instanced petals.
 static func petal_texture(size := 64) -> ImageTexture:
-	return paint(size, size, func(x: int, y: int) -> Color:
+	if OS.has_feature("web"):
+		size = mini(size, 32)
+	var key := "petal:%d" % size
+	var cached := _cache_get(key)
+	if cached != null:
+		return cached
+	return _cache_put(key, paint(size, size, func(x: int, y: int) -> Color:
 		var dx := (float(x) - size * 0.5) / (size * 0.42)
 		var dy := (float(y) - size * 0.5) / (size * 0.46)
 		var d := sqrt(dx * dx + dy * dy)
@@ -673,15 +731,22 @@ static func petal_texture(size := 64) -> ImageTexture:
 		var r := lerpf(1.0, 0.89, t)
 		var g := lerpf(0.89, 0.61, t)
 		var b := lerpf(0.93, 0.71, t)
-		return Color(r, g, b, edge))
+		return Color(r, g, b, edge)))
 
 
 ## Original solar sigil (sun rays / void circle) — no copied motifs.
 static func sigil_texture(kind: String, color: Color, size := 128) -> ImageTexture:
+	if OS.has_feature("web"):
+		size = mini(size, 64)
+	var key := "sigil:%s:%s:%d" % [kind, color.to_html(true), size]
+	var cached := _cache_get(key)
+	if cached != null:
+		return cached
 	var center := size * 0.5
-	return paint(size, size, func(x: int, y: int) -> Color:
-		var dx := float(x) - center
-		var dy := float(y) - center
+	var k := 128.0 / float(size)
+	return _cache_put(key, paint(size, size, func(x: int, y: int) -> Color:
+		var dx := (float(x) - center) * k
+		var dy := (float(y) - center) * k
 		var d := sqrt(dx * dx + dy * dy)
 		if kind == "sun":
 			# 12 tapered rays.
@@ -705,54 +770,70 @@ static func sigil_texture(kind: String, color: Color, size := 128) -> ImageTextu
 			var shard := fposmod(a, TAU / 6.0) / (TAU / 6.0)
 			if d > 40.0 and d < 58.0 and absf(shard - 0.5) < 0.12:
 				return Color(color.r, color.g, color.b, 0.85)
-			return Color(0, 0, 0, 0))
+			return Color(0, 0, 0, 0)))
 
 
 ## Sun/void shrine banner cloth (128x256 echo of createBannerTexture).
 static func banner_texture(side: String) -> ImageTexture:
-	var w := 128
-	var h := 256
+	var w := 64 if OS.has_feature("web") else 128
+	var h := 128 if OS.has_feature("web") else 256
+	var key := "banner:%s:%dx%d" % [side, w, h]
+	var cached := _cache_get(key)
+	if cached != null:
+		return cached
+	var k := 128.0 / float(w)
 	var sun := side == "sun"
 	var bg := rgb("#b53b22") if sun else rgb("#191a33")
 	var accent := rgb("#f3b23b") if sun else rgb("#8b7dff")
 	var fill := rgb("#f6d77a") if sun else rgb("#cfc7ff")
-	return paint(w, h, func(x: int, y: int) -> Color:
+	return _cache_put(key, paint(w, h, func(x: int, y: int) -> Color:
+		var sx := float(x) * k
+		var sy := float(y) * k
 		# Weathering stripes.
-		var brush := fbm(0.5, float(y) * 0.08, 2)
+		var brush := fbm(0.5, sy * 0.08, 2)
 		var weather := 1.0 - clampf(brush * 0.09, 0.0, 0.12)
 		var c := bg
 		# Border.
-		if x > 7 and x < w - 8 and y > 7 and y < h - 8:
-			if x < 12 or x > w - 13 or y < 12 or y > h - 13:
+		if sx > 7.0 and sx < 120.0 and sy > 7.0 and sy < 248.0:
+			if sx < 12.0 or sx > 115.0 or sy < 12.0 or sy > 243.0:
 				c = accent
 			else:
 				# Sigil zone at the top third.
-				if y < 96:
-					var dx := absf(float(x) - w * 0.5)
-					if dx < 28.0 + sin(float(y) * 0.2) * 4.0 and y > 20.0:
+				if sy < 96.0:
+					var dx := absf(sx - 64.0)
+					if dx < 28.0 + sin(sy * 0.2) * 4.0 and sy > 20.0:
 						c = fill
 				else:
 					# Vertical striping below the sigil.
-					if fmod(float(x), 16.0) < 2.0:
+					if fmod(sx, 16.0) < 2.0:
 						c = bg.darkened(0.18)
-		return Color(c.r * weather, c.g * weather, c.b * weather, 1.0))
+		return Color(c.r * weather, c.g * weather, c.b * weather, 1.0)))
 
 
 ## Cloud-sea texture painted with the TS CLOUD_FRAG palette; the arena scrolls
 ## uv1 to drift it (shader-ready: W8 can swap the material for animated noise).
 static func cloud_texture(size := 256) -> ImageTexture:
+	if OS.has_feature("web"):
+		size = mini(size, 96)
+	var key := "cloud:%d" % size
+	var cached := _cache_get(key)
+	if cached != null:
+		return cached
+	var k := 256.0 / float(size)
 	var warm := rgb("#ffd9b7")
 	var cool := rgb("#b6a4c8")
 	var deep := rgb("#55466d")
-	return paint(size, size, func(x: int, y: int) -> Color:
-		var n := fbm(float(x) * 0.035, float(y) * 0.035, 3)
-		var n2 := fbm(float(x) * 0.08 + 5.0, float(y) * 0.08 - 3.0, 2)
+	return _cache_put(key, paint(size, size, func(x: int, y: int) -> Color:
+		var sx := float(x) * k
+		var sy := float(y) * k
+		var n := fbm(sx * 0.035, sy * 0.035, 3)
+		var n2 := fbm(sx * 0.08 + 5.0, sy * 0.08 - 3.0, 2)
 		var cloud := clampf((n - 0.38) / 0.34, 0.0, 1.0)
 		var col := cool.lerp(warm, cloud * 0.8)
 		col = col.lerp(deep, (1.0 - cloud) * 0.6)
 		var contour := clampf((1.0 - absf(n2 - 0.5) * 14.0) * 0.16, 0.0, 1.0)
 		col = col.lerp(deep * 0.7, contour)
-		return Color(col.r, col.g, col.b, 1.0))
+		return Color(col.r, col.g, col.b, 1.0)))
 
 
 ## Pale moon disc with halo and craters (bleach theme).

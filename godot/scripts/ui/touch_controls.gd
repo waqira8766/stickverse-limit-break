@@ -334,9 +334,9 @@ func _draw() -> void:
 	if _stick_touch_index == -1 and _stick_home != Vector2.ZERO:
 		draw_arc(_stick_home, _stick_radius, 0.0, TAU, 48, Color(1, 1, 1, 0.35 * layout.opacity), 2.0, true)
 		draw_circle(_stick_home, _stick_radius, Color(1, 1, 1, 0.05 * layout.opacity))
-	if font != null:
+	if font != null and _stick_home != Vector2.ZERO:
 		var caption := "MOVE"
-		var cap_pos := Vector2(_zone.get_center().x, _zone.position.y + 18.0)
+		var cap_pos := Vector2(_stick_home.x - 40.0, _stick_home.y + _stick_radius + 16.0)
 		draw_string(font, cap_pos, caption, HORIZONTAL_ALIGNMENT_CENTER, 80.0, 12, Color(1, 1, 1, 0.5 * layout.opacity))
 	# Floating base + nub.
 	if _stick_touch_index != -1:

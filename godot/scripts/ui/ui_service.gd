@@ -192,6 +192,9 @@ func start_match(config: Dictionary = {}) -> void:
 		match_config["difficulty"] = "standard"
 	hide_pause()
 	clear_screens()
+	_toast_time = 0.0
+	if _toast_box != null:
+		_toast_box.modulate.a = 0.0
 	match_requested.emit(match_config.duplicate(true))
 
 
@@ -397,7 +400,7 @@ func _instantiate(screen_name: String) -> Control:
 		# then to a labelled placeholder. A missing screen must never take the
 		# boot down (the menus are still being authored in parallel).
 		var script_path := "res://scripts/ui/%s.gd" % screen_name
-		if FileAccess.file_exists(script_path):
+		if ResourceLoader.exists(script_path) or FileAccess.file_exists(script_path):
 			var script := load(script_path) as Script
 			if script != null:
 				var instance: Variant = script.new()

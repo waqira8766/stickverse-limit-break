@@ -224,6 +224,7 @@ func _make_generator_player(bus_name: String, buffer_seconds: float) -> AudioStr
 	var player := AudioStreamPlayer.new()
 	player.stream = generator
 	player.bus = bus_name
+	player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(player)
 	# play() is deferred to the first pump: the engine may be constructed
 	# before entering the scene tree (headless tests, deferred wiring).
@@ -460,17 +461,24 @@ func _play_file(rid: String, vol: float, pitch: float, pan: float) -> bool:
 		# non-empty source file before handing the cue to the loader.
 		var ok := false
 		if ResourceLoader.exists(path) and _file_cue_importable(path):
-			var handle := FileAccess.open(path, FileAccess.READ)
-			# The magic check guards against .import remaps whose source file
-			# vanished (ResourceLoader.exists is true, load() would spam errors).
-			var magic := PackedByteArray()
-			if handle != null:
-				magic = handle.get_buffer(4)
-				handle.seek(0)
-			ok = handle != null and handle.get_length() > 0 and magic.get_string_from_ascii() == "OggS"
-			if handle != null:
-				handle.close()
-		_file_streams[rid] = load(path) if ok else null
+			if FileAccess.file_exists(path):
+				var handle := FileAccess.open(path, FileAccess.READ)
+				# The magic check guards against .import remaps whose source file
+				# vanished (ResourceLoader.exists is true, load() would spam errors).
+				var magic := PackedByteArray()
+				if handle != null:
+					magic = handle.get_buffer(4)
+					handle.seek(0)
+				ok = handle != null and handle.get_length() > 0 and magic.get_string_from_ascii() == "OggS"
+				if handle != null:
+					handle.close()
+				_file_streams[rid] = load(path) if ok else null
+			else:
+				# Exported .pck builds pack imported streams without raw .ogg files.
+				var loaded: Variant = load(path)
+				_file_streams[rid] = loaded if loaded is AudioStream else null
+		else:
+			_file_streams[rid] = null
 	var stream: AudioStream = _file_streams[rid]
 	if stream == null:
 		return false
@@ -640,7 +648,8 @@ func _drain_jobs() -> void:
 			slot.gl = cos(theta)
 			slot.gr = sin(theta)
 			_music_voices.append(slot)
-		if Time.get_ticks_usec() - started > 20000:
+		var budget_us := 4000 if OS.has_feature("web") else 20000
+		if Time.get_ticks_usec() - started > budget_us:
 			break
 
 
@@ -648,9 +657,10 @@ func _mix_and_push() -> void:
 	if _sfx_pb == null or _music_pb == null or _wet_pb == null:
 		return
 	var now := stream_now()
+	var blocks := 0
 	# Gate all three generators together: they share one push cadence and
 	# rate, so the fullest buffer throttles the group and they stay in sync.
-	while _sfx_pb.get_frames_available() >= MIX_BLOCK \
+	while blocks < 8 and _sfx_pb.get_frames_available() >= MIX_BLOCK \
 			and _music_pb.get_frames_available() >= MIX_BLOCK \
 			and _wet_pb.get_frames_available() >= MIX_BLOCK:
 		_mix_dl.fill(0.0)
@@ -665,6 +675,7 @@ func _mix_and_push() -> void:
 		_push_block(_music_pb, _mix_ml, _mix_mr)
 		_push_block(_wet_pb, _mix_wl, _mix_wr)
 		_pushed_frames += MIX_BLOCK
+		blocks += 1
 		_advance_clock()
 
 

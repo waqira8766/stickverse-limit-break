@@ -1,54 +1,54 @@
 # Test Report
 
-- Generated: 2026-12-23 04:23:38 UTC
+- Generated: 2026-12-23 06:27:13 UTC
 - Godot: 4.8.stable.official.6b1d9928d
 - Import step exit: 0
 - Suites: 42  Passed: 2180  Failed: 0  Skipped: 0  Crashed: 0
 
 | suite | passed | failed | skipped | exit | duration |
 | --- | --- | --- | --- | --- | --- |
-| run_tests | 5 | 0 | 0 | 0 | 0s (ok) |
+| run_tests | 5 | 0 | 0 | 0 | 1s (ok) |
 | abilities_test | 76 | 0 | 0 | 0 | 1s (ok) |
-| ai_test | 68 | 0 | 0 | 0 | 2s (ok) |
-| animation_test | 31 | 0 | 0 | 0 | 0s (ok) |
-| audio_test | 78 | 0 | 0 | 0 | 5s (ok) |
-| camera_test | 40 | 0 | 0 | 0 | 1s (ok) |
-| core_test | 76 | 0 | 0 | 0 | 0s (ok) |
+| ai_test | 68 | 0 | 0 | 0 | 3s (ok) |
+| animation_test | 31 | 0 | 0 | 0 | 1s (ok) |
+| audio_test | 78 | 0 | 0 | 0 | 8s (ok) |
+| camera_test | 40 | 0 | 0 | 0 | 0s (ok) |
+| core_test | 76 | 0 | 0 | 0 | 1s (ok) |
 | replay_test | 23 | 0 | 0 | 0 | 0s (ok) |
-| fighter_test | 63 | 0 | 0 | 0 | 0s (ok) |
+| fighter_test | 63 | 0 | 0 | 0 | 1s (ok) |
 | input_test | 38 | 0 | 0 | 0 | 0s (ok) |
-| ragdoll_test | 40 | 0 | 0 | 0 | 1s (ok) |
-| progression_test | 228 | 0 | 0 | 0 | 0s (ok) |
-| build_test | 46 | 0 | 0 | 0 | 8s (ok) |
-| form_layer_test | 86 | 0 | 0 | 0 | 0s (ok) |
-| render_test | 50 | 0 | 0 | 0 | 3s (ok) |
+| ragdoll_test | 40 | 0 | 0 | 0 | 2s (ok) |
+| progression_test | 228 | 0 | 0 | 0 | 1s (ok) |
+| build_test | 46 | 0 | 0 | 0 | 11s (ok) |
+| form_layer_test | 86 | 0 | 0 | 0 | 2s (ok) |
+| render_test | 50 | 0 | 0 | 0 | 2s (ok) |
 | replay_ui_test | 53 | 0 | 0 | 0 | 0s (ok) |
 | hud_test | 48 | 0 | 0 | 0 | 1s (ok) |
-| ai_benchmark_test | 3 | 0 | 0 | 0 | 28s (ok) |
+| ai_benchmark_test | 3 | 0 | 0 | 0 | 49s (ok) |
 | animation_attach_test | 31 | 0 | 0 | 0 | 2s (ok) |
-| arena_fx_test | 6 | 0 | 0 | 0 | 1s (ok) |
-| arenas_test | 84 | 0 | 0 | 0 | 30s (ok) |
-| audio_wire_test | 37 | 0 | 0 | 0 | 9s (ok) |
+| arena_fx_test | 6 | 0 | 0 | 0 | 0s (ok) |
+| arenas_test | 84 | 0 | 0 | 0 | 7s (ok) |
+| audio_wire_test | 37 | 0 | 0 | 0 | 16s (ok) |
 | battle_test | 99 | 0 | 0 | 0 | 1s (ok) |
 | camera_wire_test | 20 | 0 | 0 | 0 | 0s (ok) |
 | combat_data_test | 140 | 0 | 0 | 0 | 1s (ok) |
-| dev_overlay_test | 32 | 0 | 0 | 0 | 0s (ok) |
-| fight_test | 13 | 0 | 0 | 0 | 12s (ok) |
+| dev_overlay_test | 32 | 0 | 0 | 0 | 2s (ok) |
+| fight_test | 13 | 0 | 0 | 0 | 18s (ok) |
 | hud_wire_test | 14 | 0 | 0 | 0 | 1s (ok) |
-| input_wire_test | 55 | 0 | 0 | 0 | 2s (ok) |
-| ko_visibility_test | 115 | 0 | 0 | 0 | 8s (ok) |
-| mobile_boot_test | 43 | 0 | 0 | 0 | 1s (ok) |
-| mobile_test | 29 | 0 | 0 | 0 | 0s (ok) |
-| modes_test | 48 | 0 | 0 | 0 | 1s (ok) |
-| modes_wire_test | 64 | 0 | 0 | 0 | 0s (ok) |
+| input_wire_test | 55 | 0 | 0 | 0 | 3s (ok) |
+| ko_visibility_test | 115 | 0 | 0 | 0 | 14s (ok) |
+| mobile_boot_test | 43 | 0 | 0 | 0 | 0s (ok) |
+| mobile_test | 29 | 0 | 0 | 0 | 1s (ok) |
+| modes_test | 48 | 0 | 0 | 0 | 0s (ok) |
+| modes_wire_test | 64 | 0 | 0 | 0 | 1s (ok) |
 | progression_wire_test | 94 | 0 | 0 | 0 | 1s (ok) |
 | roster_data_test | 25 | 0 | 0 | 0 | 0s (ok) |
-| save_migration_test | 41 | 0 | 0 | 0 | 1s (ok) |
+| save_migration_test | 41 | 0 | 0 | 0 | 0s (ok) |
 | toon_material_test | 23 | 0 | 0 | 0 | 0s (ok) |
-| touch_wire_test | 18 | 0 | 0 | 0 | 0s (ok) |
-| ui_screens_test | 52 | 0 | 0 | 0 | 1s (ok) |
+| touch_wire_test | 18 | 0 | 0 | 0 | 1s (ok) |
+| ui_screens_test | 52 | 0 | 0 | 0 | 2s (ok) |
 | vfx_test | 21 | 0 | 0 | 0 | 1s (ok) |
-| vfx_wire_test | 24 | 0 | 0 | 0 | 0s (ok) |
+| vfx_wire_test | 24 | 0 | 0 | 0 | 1s (ok) |
 
 ## Suite output tails
 ### run_tests (exit 0)
@@ -383,7 +383,7 @@ RESULT: 3/3 passed (0 skipped)
   ok  every clip has duration > 0 and keys (0 bad)
   ok  every fighter owns the 16 common clips match_controller targets
   ok  total clips across 25 fighters == 775 (31 each; got 775)
-       total clips: 775 | worst-case compile: madara 54.58 ms
+       total clips: 775 | worst-case compile: aizen 71.42 ms
   ok  compile_set is deterministic for a fixed spec
 RESULT: 31/31 passed
 ```

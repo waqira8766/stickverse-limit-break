@@ -113,6 +113,8 @@ func focus_default() -> void:
 		target = UiNav.first_focusable(self)
 	if target != null:
 		target.grab_focus()
+	if scroll != null:
+		scroll.set_deferred("scroll_vertical", 0)
 
 
 func request_back() -> void:

@@ -95,6 +95,7 @@ var controller: MatchController = null
 var camera: Camera3D = null
 var hud: CanvasLayer = null
 var screen_fx: CanvasLayer = null
+var stage_manager: Node3D = null
 var impact_fx: Node3D = null
 var fx_layers: Node3D = null
 var particles_fx: Node3D = null
@@ -110,6 +111,7 @@ var _ui_root: Node = null
 var _lighting: Node = null
 var _lighting_rig: Node3D = null
 var _arena_fx: RefCounted = null
+var _audio_attach: RefCounted = null
 var _fx_elapsed := 0.0
 var _vfx_router_on := false
 var _missing_tags := {}
@@ -127,6 +129,13 @@ func _ready() -> void:
 	_build_controller()
 	if auto_start:
 		start_match({})
+
+
+func _exit_tree() -> void:
+	if audio_engine != null:
+		_duck_call(audio_engine, ["dispose"], [])
+		audio_engine = null
+	_audio_attach = null
 
 
 func _process(delta: float) -> void:
@@ -151,6 +160,13 @@ func start_match(config: Dictionary = {}) -> void:
 	}
 	for key in config.keys():
 		merged[key] = config[key]
+	var stage_id := String(merged.get("stage", "celestial-torii"))
+	if stage_manager != null:
+		_duck_call(stage_manager, ["set_stage"], [stage_id])
+	if _lighting_rig != null:
+		_duck_call(_lighting_rig, ["set_theme_palette_name"], [stage_id])
+	if audio_engine != null:
+		_duck_call(audio_engine, ["start_music"], ["battle"])
 	if controller != null:
 		controller.start_match(merged)
 
@@ -203,6 +219,8 @@ func _build_stage() -> void:
 	for class_name_str in ["StageManager", "CelestialArena", "ArenaStage", "ArenaManager"]:
 		var node := _try_spawn_class(class_name_str)
 		if node != null:
+			if node is Node3D:
+				stage_manager = node as Node3D
 			_stage_root.add_child(node)
 			return
 	_log_missing("StageManager (W13)")
@@ -236,6 +254,8 @@ func _build_stage() -> void:
 
 
 func _build_lighting() -> void:
+	if stage_manager != null:
+		return  # StageManager/CelestialArena already owns ArenaEnvironment (BG_SKY) and lights.
 	var node := _try_spawn_class("LightingRig")
 	if node is Node3D:
 		_lighting_rig = node as Node3D
@@ -327,12 +347,18 @@ func _build_audio() -> void:
 		if node is Node:
 			audio_engine = node
 			_ui_root.add_child(node)
+			_duck_call(audio_engine, ["init"], [])
+			var attach_inst: Variant = _safe_instance("res://scripts/audio/audio_attach.gd")
+			var bus := event_bus()
+			if attach_inst is RefCounted and bus != null:
+				_audio_attach = attach_inst as RefCounted
+				_duck_call(_audio_attach, ["attach"], [audio_engine, bus])
 			return
 	_log_missing("AudioEngine (W14)")
 
 
 func _build_touch() -> void:
-	if not (OS.has_feature("android") or OS.has_feature("ios") or DisplayServer.is_touchscreen_available()):
+	if not (OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("web_android") or OS.has_feature("web_ios")):
 		return
 	var src: Variant = _safe_instance("res://scripts/input/touch_source.gd")
 	if src is RefCounted:
@@ -422,6 +448,9 @@ func create_fighter_view(spec: Dictionary, index: int, quality: int) -> Dictiona
 		"clips": {},
 		"rig": {},
 		"raw_moves": _raw_moves_of(spec),
+		"form_layer": null,
+		"applied_form_index": -2,
+		"shadow_blob": null,
 		"ragdoll": null,
 		"ragdoll_attempted": false,
 		"hidden_for_ragdoll": false,
@@ -433,6 +462,18 @@ func create_fighter_view(spec: Dictionary, index: int, quality: int) -> Dictiona
 		view["animator"] = _build_animator(spec, skeleton, rig_root, view, index)
 	else:
 		_log_missing("fighter rig (W6)")
+	var form_layer: Variant = _safe_instance("res://scripts/render_ext/form_layer.gd")
+	var rig_dict: Variant = view.get("rig", {})
+	if form_layer is Object and rig_dict is Dictionary and not (rig_dict as Dictionary).is_empty():
+		_duck_call(form_layer, ["attach"], [rig_dict])
+		view["form_layer"] = form_layer
+	var blob: Variant = _safe_instance("res://scripts/render_ext/shadow_blob.gd")
+	if blob is Node3D and _stage_root != null:
+		var blob_node := blob as Node3D
+		blob_node.name = "ShadowBlobP%d" % (index + 1)
+		_stage_root.add_child(blob_node)
+		_duck_call(blob_node, ["set_enabled"], [true])
+		view["shadow_blob"] = blob_node
 	return view
 
 
@@ -648,6 +689,9 @@ func clear_fighter_views(views: Array) -> void:
 		if not (entry is Dictionary):
 			continue
 		var view: Dictionary = entry
+		var blob: Variant = view.get("shadow_blob", null)
+		if blob is Node and is_instance_valid(blob as Node):
+			(blob as Node).queue_free()
 		var node: Variant = view.get("node", null)
 		if node is Node:
 			(node as Node).queue_free()
@@ -659,6 +703,8 @@ func clear_fighter_views(views: Array) -> void:
 # --------------------------------------------------------------------------- #
 
 func _tick_presentation(delta: float, elapsed: float) -> void:
+	if stage_manager != null:
+		_duck_call(stage_manager, ["update"], [delta, elapsed])
 	if _lighting_rig != null:
 		_duck_call(_lighting_rig, ["update"], [delta, elapsed])
 	if _arena_fx != null:
@@ -669,6 +715,16 @@ func _tick_presentation(delta: float, elapsed: float) -> void:
 		_duck_call(particles_fx, ["advance", "update"], [delta, elapsed])
 	if afterimages_fx != null:
 		_duck_call(afterimages_fx, ["update"], [delta, elapsed])
+	if controller != null and controller.battle != null:
+		var fighters: Array = controller.battle.get("fighters")
+		for i in controller.views.size():
+			var view: Dictionary = controller.views[i]
+			var fl: Variant = view.get("form_layer", null)
+			if fl is Object:
+				var attacking := false
+				if i < fighters.size() and fighters[i] is Dictionary:
+					attacking = String((fighters[i] as Dictionary).get("state", "")) == "attack"
+				_duck_call(fl, ["update"], [delta, elapsed, attacking])
 
 
 ## Bridges SvcEvents "vfx" payloads to the pooled fx nodes until a real
@@ -773,7 +829,7 @@ func _make_unguarded(class_name_str: String) -> Variant:
 ## null. `ctor_args` are forwarded to _init (Script.new semantics). Missing
 ## files are pre-checked so the engine does not spam load errors.
 func _safe_instance(path: String, ctor_args: Array = []) -> Variant:
-	if path.is_empty() or not FileAccess.file_exists(path):
+	if path.is_empty() or not (ResourceLoader.exists(path) or FileAccess.file_exists(path)):
 		return null
 	var script: Variant = load(path)
 	if not (script is Script):

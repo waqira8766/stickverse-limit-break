@@ -58,15 +58,16 @@ func build() -> void:
 	set_heading("CELESTIAL OPEN", "MODE SELECT")
 	set_header_info(_credits_text())
 	set_footer_note("ARROWS / GAMEPAD NAVIGATE · ENTER CONFIRMS · ESC BACK")
+	content.add_theme_constant_override("separation", 8)
 	content.add_child(UiKit.body("Five doors into the tournament. Pick your way in.", 13))
-	content.add_child(UiKit.gap(4))
+	content.add_child(UiKit.gap(2))
 	for mode_index in range(MODES.size()):
 		var mode: Dictionary = MODES[mode_index]
 		content.add_child(_mode_row(mode))
-		content.add_child(UiKit.gap(6))
+		content.add_child(UiKit.gap(2))
 	content.add_child(UiKit.hsep())
 	content.add_child(UiKit.kicker("CPU DIFFICULTY"))
-	content.add_child(UiKit.gap(4))
+	content.add_child(UiKit.gap(2))
 	content.add_child(_difficulty_row())
 	content.add_child(UiKit.gap(2))
 	content.add_child(UiKit.mono("HARDER TIERS READ FASTER AND PUNISH GREED.", 9, UiKit.MUTED))
@@ -84,10 +85,10 @@ func on_screen_resized() -> void:
 
 
 func _mode_row(mode: Dictionary) -> Control:
-	var row := UiKit.panel(14, UiKit.LINE)
-	var box := UiKit.hbox(16)
+	var row := UiKit.panel(10, UiKit.LINE)
+	var box := UiKit.hbox(14)
 	var button := UiKit.button(str(mode.get("label", "")), bool(mode.get("primary", false)))
-	button.custom_minimum_size = Vector2(216, 52)
+	button.custom_minimum_size = Vector2(204, 42)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.pressed.connect(_on_mode_pressed.bind(mode))
 	box.add_child(button)

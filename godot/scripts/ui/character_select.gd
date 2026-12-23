@@ -88,6 +88,7 @@ func build() -> void:
 	_left_column.add_child(_tabs_row())
 	_grid_scroll = ScrollContainer.new()
 	_grid_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_grid_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_grid_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_left_column.add_child(_grid_scroll)
 	_grid = GridContainer.new()
@@ -259,12 +260,29 @@ func _visible_entries() -> Array:
 	return _browser.filter(_universe)
 
 
+func _grid_metrics(count: int) -> Dictionary:
+	var vp := _viewport_size()
+	var base: Dictionary = _browser.grid_layout(maxi(count, 1), vp)
+	var columns := int(base.get("columns", 6))
+	var card := Vector2i(base.get("card_size", Vector2i(150, 190)))
+	var h_margin := 16 if vp.x < 780 else int(clampf(float(vp.x) * 0.045, 28.0, 64.0))
+	var avail_w := float(vp.x - h_margin * 2) - (float(DOSSIER_WIDTH + 28) if _wide_layout else 16.0)
+	if avail_w > 120.0:
+		var sep := 10.0
+		while columns > 2 and float(columns * card.x) + float(columns - 1) * sep > avail_w:
+			columns -= 1
+		var max_card_w := int(floor((avail_w - float(columns - 1) * sep) / float(columns)))
+		if max_card_w > 60 and max_card_w < card.x:
+			var ratio := float(card.y) / float(maxi(card.x, 1))
+			card = Vector2i(max_card_w, int(round(float(max_card_w) * ratio)))
+	return {"columns": maxi(columns, 1), "card_size": card}
+
+
 func _sync_grid_metrics() -> void:
 	var entries := _visible_entries()
-	var layout: Dictionary = _browser.grid_layout(maxi(entries.size(), 1), _viewport_size())
+	var layout := _grid_metrics(entries.size())
 	var columns := int(layout.get("columns", 6))
-	var card_value: Variant = layout.get("card_size", Vector2i(150, 190))
-	var card_size := Vector2i(card_value)
+	var card_size := Vector2i(layout.get("card_size", Vector2i(150, 190)))
 	if columns != _columns or card_size != _card_size:
 		_rebuild_grid()
 
@@ -277,10 +295,9 @@ func _rebuild_grid() -> void:
 	if entries.is_empty():
 		_grid.add_child(UiKit.body("ROSTER DATA PENDING — CARDS APPEAR WHEN THE EXPORT LANDS.", 12, UiKit.MUTED))
 		return
-	var layout: Dictionary = _browser.grid_layout(entries.size(), _viewport_size())
+	var layout := _grid_metrics(entries.size())
 	_columns = int(layout.get("columns", 6))
-	var card_value: Variant = layout.get("card_size", Vector2i(150, 190))
-	_card_size = Vector2i(card_value)
+	_card_size = Vector2i(layout.get("card_size", Vector2i(150, 190)))
 	_grid.columns = maxi(_columns, 1)
 	for entry in entries:
 		var card_entry: Dictionary = entry

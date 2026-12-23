@@ -23,6 +23,8 @@ const UPGRADES_SCRIPT := "res://scripts/progression/upgrades.gd"
 
 var _label: Label
 var _lighting: Node
+var _scaffold_env: Node = null
+var _scaffold_light: Node = null
 var _ui: Node
 var _fight: Node
 var _training: Node
@@ -42,6 +44,8 @@ var _arg_stage := "celestial-torii"
 
 func _ready() -> void:
 	_label = get_node_or_null("DebugLabel") as Label
+	_scaffold_env = get_node_or_null("WorldEnvironment")
+	_scaffold_light = get_node_or_null("DirectionalLight3D")
 	_parse_args()
 	_load_roster()
 	_init_progression()
@@ -150,10 +154,7 @@ func _spawn_fight(config: Dictionary) -> bool:
 	if _fight.has_method("start_match"):
 		_fight.call("start_match", config)
 	_last_match_config = config.duplicate(true)
-	if _lighting is CanvasItem:
-		(_lighting as CanvasItem).visible = false
-	elif _lighting is Node3D:
-		(_lighting as Node3D).visible = false
+	_detach_menu_lighting()
 	if _label != null:
 		_label.visible = false
 	return true
@@ -174,11 +175,28 @@ func _spawn_training() -> bool:
 	_teardown_active_scene()
 	_training = instance
 	add_child(_training)
-	if _lighting is Node3D:
-		(_lighting as Node3D).visible = false
+	_detach_menu_lighting()
 	if _label != null:
 		_label.visible = false
 	return true
+
+
+func _exit_tree() -> void:
+	for node in [_lighting, _scaffold_env, _scaffold_light]:
+		if node != null and is_instance_valid(node) and not (node as Node).is_inside_tree():
+			(node as Node).queue_free()
+
+
+func _detach_menu_lighting() -> void:
+	for node in [_lighting, _scaffold_env, _scaffold_light]:
+		if node != null and is_instance_valid(node) and (node as Node).get_parent() == self:
+			remove_child(node as Node)
+
+
+func _restore_menu_lighting() -> void:
+	for node in [_scaffold_env, _scaffold_light, _lighting]:
+		if node != null and is_instance_valid(node) and (node as Node).get_parent() == null:
+			add_child(node as Node)
 
 
 func _teardown_active_scene() -> void:
@@ -325,14 +343,12 @@ func _on_pause_requested(paused: bool) -> void:
 
 func _on_quit_to_title_requested() -> void:
 	_teardown_active_scene()
-	if _lighting is Node3D:
-		(_lighting as Node3D).visible = true
+	_restore_menu_lighting()
 
 
 func _on_fight_quit_requested() -> void:
 	_teardown_active_scene()
-	if _lighting is Node3D:
-		(_lighting as Node3D).visible = true
+	_restore_menu_lighting()
 	if _ui != null and _ui.has_method("go_title"):
 		_ui.call("go_title")
 
