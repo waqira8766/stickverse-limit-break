@@ -1,6 +1,6 @@
 # Test Report
 
-- Generated: 2026-12-22 20:27:31 UTC
+- Generated: 2026-12-23 04:23:38 UTC
 - Godot: 4.8.stable.official.6b1d9928d
 - Import step exit: 0
 - Suites: 42  Passed: 2180  Failed: 0  Skipped: 0  Crashed: 0
@@ -12,39 +12,39 @@
 | ai_test | 68 | 0 | 0 | 0 | 2s (ok) |
 | animation_test | 31 | 0 | 0 | 0 | 0s (ok) |
 | audio_test | 78 | 0 | 0 | 0 | 5s (ok) |
-| camera_test | 40 | 0 | 0 | 0 | 0s (ok) |
-| core_test | 76 | 0 | 0 | 0 | 1s (ok) |
+| camera_test | 40 | 0 | 0 | 0 | 1s (ok) |
+| core_test | 76 | 0 | 0 | 0 | 0s (ok) |
 | replay_test | 23 | 0 | 0 | 0 | 0s (ok) |
-| fighter_test | 63 | 0 | 0 | 0 | 1s (ok) |
+| fighter_test | 63 | 0 | 0 | 0 | 0s (ok) |
 | input_test | 38 | 0 | 0 | 0 | 0s (ok) |
 | ragdoll_test | 40 | 0 | 0 | 0 | 1s (ok) |
-| progression_test | 228 | 0 | 0 | 0 | 1s (ok) |
-| build_test | 46 | 0 | 0 | 0 | 6s (ok) |
-| form_layer_test | 86 | 0 | 0 | 0 | 1s (ok) |
-| render_test | 50 | 0 | 0 | 0 | 2s (ok) |
+| progression_test | 228 | 0 | 0 | 0 | 0s (ok) |
+| build_test | 46 | 0 | 0 | 0 | 8s (ok) |
+| form_layer_test | 86 | 0 | 0 | 0 | 0s (ok) |
+| render_test | 50 | 0 | 0 | 0 | 3s (ok) |
 | replay_ui_test | 53 | 0 | 0 | 0 | 0s (ok) |
-| hud_test | 48 | 0 | 0 | 0 | 0s (ok) |
-| ai_benchmark_test | 3 | 0 | 0 | 0 | 26s (ok) |
+| hud_test | 48 | 0 | 0 | 0 | 1s (ok) |
+| ai_benchmark_test | 3 | 0 | 0 | 0 | 28s (ok) |
 | animation_attach_test | 31 | 0 | 0 | 0 | 2s (ok) |
-| arena_fx_test | 6 | 0 | 0 | 0 | 0s (ok) |
-| arenas_test | 84 | 0 | 0 | 0 | 28s (ok) |
+| arena_fx_test | 6 | 0 | 0 | 0 | 1s (ok) |
+| arenas_test | 84 | 0 | 0 | 0 | 30s (ok) |
 | audio_wire_test | 37 | 0 | 0 | 0 | 9s (ok) |
 | battle_test | 99 | 0 | 0 | 0 | 1s (ok) |
 | camera_wire_test | 20 | 0 | 0 | 0 | 0s (ok) |
 | combat_data_test | 140 | 0 | 0 | 0 | 1s (ok) |
-| dev_overlay_test | 32 | 0 | 0 | 0 | 1s (ok) |
-| fight_test | 13 | 0 | 0 | 0 | 9s (ok) |
+| dev_overlay_test | 32 | 0 | 0 | 0 | 0s (ok) |
+| fight_test | 13 | 0 | 0 | 0 | 12s (ok) |
 | hud_wire_test | 14 | 0 | 0 | 0 | 1s (ok) |
-| input_wire_test | 55 | 0 | 0 | 0 | 1s (ok) |
-| ko_visibility_test | 115 | 0 | 0 | 0 | 7s (ok) |
+| input_wire_test | 55 | 0 | 0 | 0 | 2s (ok) |
+| ko_visibility_test | 115 | 0 | 0 | 0 | 8s (ok) |
 | mobile_boot_test | 43 | 0 | 0 | 0 | 1s (ok) |
 | mobile_test | 29 | 0 | 0 | 0 | 0s (ok) |
-| modes_test | 48 | 0 | 0 | 0 | 0s (ok) |
-| modes_wire_test | 64 | 0 | 0 | 0 | 1s (ok) |
-| progression_wire_test | 94 | 0 | 0 | 0 | 0s (ok) |
-| roster_data_test | 25 | 0 | 0 | 0 | 1s (ok) |
-| save_migration_test | 41 | 0 | 0 | 0 | 0s (ok) |
-| toon_material_test | 23 | 0 | 0 | 0 | 1s (ok) |
+| modes_test | 48 | 0 | 0 | 0 | 1s (ok) |
+| modes_wire_test | 64 | 0 | 0 | 0 | 0s (ok) |
+| progression_wire_test | 94 | 0 | 0 | 0 | 1s (ok) |
+| roster_data_test | 25 | 0 | 0 | 0 | 0s (ok) |
+| save_migration_test | 41 | 0 | 0 | 0 | 1s (ok) |
+| toon_material_test | 23 | 0 | 0 | 0 | 0s (ok) |
 | touch_wire_test | 18 | 0 | 0 | 0 | 0s (ok) |
 | ui_screens_test | 52 | 0 | 0 | 0 | 1s (ok) |
 | vfx_test | 21 | 0 | 0 | 0 | 1s (ok) |
@@ -383,7 +383,7 @@ RESULT: 3/3 passed (0 skipped)
   ok  every clip has duration > 0 and keys (0 bad)
   ok  every fighter owns the 16 common clips match_controller targets
   ok  total clips across 25 fighters == 775 (31 each; got 775)
-       total clips: 775 | worst-case compile: vegeta 31.28 ms
+       total clips: 775 | worst-case compile: madara 54.58 ms
   ok  compile_set is deterministic for a fixed spec
 RESULT: 31/31 passed
 ```
@@ -504,6 +504,8 @@ RESULT: 32/32 passed
 ```
 ### fight_test (exit 0)
 ```
+  ok  fight scene instantiates
+  ok  controller present
   ok  two sims created
   ok  battle created
       phase=intro round=1
@@ -517,8 +519,6 @@ RESULT: 32/32 passed
   ok  rematch rebuilds sims
   ok  rematch keeps fighters visible
 RESULT: 13/13 passed (0 skipped)
-WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
 ```
 ### hud_wire_test (exit 0)
 ```
@@ -558,6 +558,8 @@ RESULT: 55/55 passed (0 skipped)
 ```
 ### ko_visibility_test (exit 0)
 ```
+  ok  roster obito: visible_rig() reports visible (RigBuilder)
+  ok  roster sanji: 4 meshes, all visible in tree (RigBuilder)
   ok  roster sanji: visible_rig() reports visible (RigBuilder)
   ok  roster sasuke: 6 meshes, all visible in tree (RigBuilder)
   ok  roster sasuke: visible_rig() reports visible (RigBuilder)
@@ -571,8 +573,6 @@ RESULT: 55/55 passed (0 skipped)
   ok  roster zoro: visible_rig() reports visible (RigBuilder)
 ROSTER_SWEEP pass=25 skip=0 fail=0
 RESULT: 115/115 passed, 0 skipped
-WARNING: 17 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2609)
 ```
 ### mobile_boot_test (exit 0)
 ```

@@ -745,11 +745,11 @@ func _try_spawn_class(class_name_str: String) -> Node:
 	return node
 
 
-## ClassDB first, then the SPAWN_PATHS registry, behind a watchdog: a mid-flight
-## module whose script deadlocks the parser (cyclic preloads were observed
-## during integration) must hang a worker thread, never the scene.
+## ClassDB first, then the SPAWN_PATHS registry. Runs synchronously on the main
+## thread (WorkerThreadPool lambdas leaked RefCounted instances and are unsafe
+## in single-threaded WebAssembly exports).
 func _try_make(class_name_str: String) -> Variant:
-	var made: Variant = _guarded_make(func() -> Variant: return _make_unguarded(class_name_str))
+	var made: Variant = _make_unguarded(class_name_str)
 	if made == null:
 		_log_missing(class_name_str)
 	return made
@@ -769,40 +769,6 @@ func _make_unguarded(class_name_str: String) -> Variant:
 	return null
 
 
-## Runs `maker` on a worker thread and polls briefly. Healthy constructions
-## return on the first check (~0 ms); a hung one is abandoned after
-## SPAWN_TIMEOUT_MS and the scene continues without that subsystem.
-const SPAWN_TIMEOUT_MS := 800
-
-var _spawn_mutex := Mutex.new()
-var _spawn_id := 0
-
-
-func _guarded_make(maker: Callable, timeout_ms: int = SPAWN_TIMEOUT_MS) -> Variant:
-	var id := _spawn_id
-	_spawn_id += 1
-	var box := {"done": false, "value": null}
-	WorkerThreadPool.add_task(func() -> void:
-		var value: Variant = maker.call()
-		_spawn_mutex.lock()
-		box["value"] = value
-		box["done"] = true
-		_spawn_mutex.unlock()
-	)
-	var waited := 0
-	while waited < timeout_ms:
-		_spawn_mutex.lock()
-		var ready_now := bool(box["done"])
-		var value: Variant = box["value"]
-		_spawn_mutex.unlock()
-		if ready_now:
-			return value
-		OS.delay_msec(25)
-		waited += 25
-	print("[fight] subsystem spawn timed out (mid-flight script?): skipping")
-	return null
-
-
 ## load() + can_instantiate() guard; returns the constructed instance or
 ## null. `ctor_args` are forwarded to _init (Script.new semantics). Missing
 ## files are pre-checked so the engine does not spam load errors.
@@ -817,31 +783,36 @@ func _safe_instance(path: String, ctor_args: Array = []) -> Variant:
 	return (script as Script).callv("new", ctor_args)
 
 
-## Calls the first method in `methods` whose argument count fits `args`
-## (extra args are truncated; a method needing more args than provided is
-## skipped). Returns null when nothing matched, so gaps degrade to no-ops.
+## Calls the first method in `methods` whose argument range fits `args`
+## (extra args are truncated; required args must be provided; defaulted args may
+## be omitted). Returns null when nothing matched, so gaps degrade to no-ops.
 func _duck_call(target: Object, methods: Array, args: Array) -> Variant:
 	if target == null:
 		return null
 	for method_name in methods:
 		if not target.has_method(method_name):
 			continue
-		var argc := _method_argc(target, method_name)
-		if argc < 0:
-			argc = args.size()
-		if argc > args.size():
+		var range_info := _method_argc(target, method_name)
+		var max_argc: int = range_info.y
+		if max_argc < 0:
+			max_argc = args.size()
+		if args.size() < range_info.x:
 			continue
 		var call_args := args.duplicate()
-		call_args.resize(argc)
+		if call_args.size() > max_argc:
+			call_args.resize(max_argc)
 		return target.callv(method_name, call_args)
 	return null
 
 
-func _method_argc(target: Object, method_name: String) -> int:
+## Returns Vector2i(min_required, max_total); (0, -1) when the method is unknown.
+func _method_argc(target: Object, method_name: String) -> Vector2i:
 	for info in target.get_method_list():
 		if String(info.get("name", "")) == method_name:
-			return int((info.get("args", []) as Array).size())
-	return -1
+			var total := int((info.get("args", []) as Array).size())
+			var defaults := int((info.get("default_args", []) as Array).size())
+			return Vector2i(total - defaults, total)
+	return Vector2i(0, -1)
 
 
 func _log_missing(tag: String) -> void:
