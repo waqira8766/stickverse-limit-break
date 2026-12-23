@@ -27,7 +27,8 @@ bash godot/tools_build/build_web.sh         # web export (needs export templates
 | `godot/tests/`, `godot/scripts/**/*_test.gd` | Headless SceneTree test suites |
 | `godot/docs/` | Design, architecture, testing, build and asset docs |
 | `.github/workflows/godot.yml` | CI: import, test suites, data validation, attribution audit, Linux export artifact |
+| `.github/workflows/pages.yml` | Builds and deploys the Godot 4.8 Web export to GitHub Pages from `main` |
 
-The live web build is published from the `gh-pages` branch.
+The live web build is deployed from `main` via GitHub Actions (`pages.yml`).
 
 See [godot/README.md](godot/README.md) for architecture and [AGENTS.md](AGENTS.md) for contributor rules.

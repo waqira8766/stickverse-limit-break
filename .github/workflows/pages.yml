@@ -1,0 +1,117 @@
+# Deploys the Godot 4.8 Web build to GitHub Pages directly from `main`.
+# This keeps the repository to a single branch (`main`) with no `gh-pages` branch.
+
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'godot/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_TEMPLATE_DIR: 4.8.stable
+  GODOT_ZIP: Godot_v4.8-stable_linux.x86_64.zip
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+
+jobs:
+  build:
+    name: Build Godot 4.8 Web export
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Godot 4.8-stable headless
+        uses: actions/cache@v4
+        with:
+          path: /tmp/godot-bin
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Install Godot headless
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/godot-bin
+          if [ ! -x "/tmp/godot-bin/godot" ]; then
+            curl -fL --retry 3 -o "/tmp/$GODOT_ZIP" "$GODOT_URL"
+            unzip -o "/tmp/$GODOT_ZIP" -d /tmp/godot-bin
+            mv "/tmp/godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64" /tmp/godot-bin/godot
+            chmod +x /tmp/godot-bin/godot
+          fi
+          /tmp/godot-bin/godot --version
+
+      - name: Install Web export templates
+        run: |
+          set -euo pipefail
+          TPL_ZIP="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          TPL_DIR="$HOME/.local/share/godot/export_templates/${GODOT_TEMPLATE_DIR}"
+          mkdir -p "$TPL_DIR" /tmp/godot-tpl
+          curl -fL --retry 3 -o "/tmp/godot-tpl/$TPL_ZIP" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/$TPL_ZIP"
+          unzip -o -j "/tmp/godot-tpl/$TPL_ZIP" 'templates/web_*' -d "$TPL_DIR"
+          rm -rf /tmp/godot-tpl
+
+      - name: Import project (headless)
+        run: /tmp/godot-bin/godot --headless --path godot --import
+
+      - name: Export release (Web preset)
+        run: |
+          set -euo pipefail
+          mkdir -p godot/builds/web
+          /tmp/godot-bin/godot --headless --path godot \
+            --export-release "Web" builds/web/index.html
+          touch godot/builds/web/.nojekyll
+
+      - name: Apply canvas focus patch
+        run: |
+          python3 - <<'PY'
+          path = "godot/builds/web/index.html"
+          html = open(path, encoding="utf-8").read()
+          if "data-w56-focus-patch" not in html:
+              patch = """
+          <script type="text/javascript" data-w56-focus-patch="1">// W56: hand keyboard focus to the canvas as soon as the engine starts.
+          (function() {
+          	var canvas = document.getElementById('canvas');
+          	if (!canvas) return;
+          	canvas.setAttribute('tabindex', '0');
+          	function focusCanvas() { canvas.focus(); }
+          	canvas.addEventListener('mousedown', focusCanvas);
+          	window.addEventListener('message', function() { focusCanvas(); });
+          })();
+          </script>
+          """
+              open(path, "w", encoding="utf-8").write(html.replace("</body>", patch + "</body>"))
+          PY
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: godot/builds/web
+
+  deploy:
+    name: Deploy to GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
